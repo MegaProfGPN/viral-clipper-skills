@@ -1,90 +1,138 @@
 ---
 name: viral-video-clipper-suite
 description: >-
-  All-in-one master video clipper & editorial motion-graphics suite that unifies all 82 installed workspace skills plus 5 cloned GitHub clipper engines (claude-shorts, clipsai, AI-Youtube-Shorts-Generator, openshorts, MoneyPrinterTurbo) into one end-to-end workflow. Use this skill whenever the user wants to clip a YouTube/podcast/long-form video into viral 9:16 TikTok, Instagram Reels, or YouTube Shorts; pick viral timestamps; add 0ms word-synced subtitles, authentic B-roll, hand-drawn Rough.js/Remotion/HyperFrames/Manim/Motion-Canvas animations, faceless stock-footage shorts, active-speaker reframing, copyright-free backsound + SFX with auto-ducking, color grading, CapCut draft export, or mobile-friendly compression — even if they only paste a YouTube URL or say "edit/clip/perbaiki video ini".
+  Master skill 1 rangkap (Zero-Scan & hemat token) yang menyatukan seluruh 82 skill video/clipper + 5 engine GitHub di proyek ini lengkap dengan daftar kegunaan masing-masing secara inline, sehingga AI agent tidak perlu memindai ulang folder `.agents/skills/`. Gunakan skill ini kapan pun user ingin membuat, memotong, memperbaiki, memberi subtitle 0ms, B-roll asli, grafik animasi Anti-AI-Slop, backsound + SFX auto-ducking, color grading, ekspor CapCut, atau kompresi video short 9:16 (TikTok / IG Reels / YouTube Shorts).
 ---
 
-# Viral Video Clipper Suite (All-in-One Master Skill)
+# Viral Video Clipper Suite — Master `SKILL.md` (Zero-Scan / Hemat Token)
 
-This master skill unifies **all 82 workspace skills** installed in `.agents/skills/` and **5 cloned GitHub clipper engines** in `engines/` (`claude-shorts`, `clipsai`, `AI-Youtube-Shorts-Generator`, `openshorts`, `MoneyPrinterTurbo`) into a single, deterministic, Anti-AI-Slop production pipeline for turning long-form videos or scripts into viral, human-edited **9:16 short-form videos** for TikTok, Instagram Reels, and YouTube Shorts.
-
-## Progressive Disclosure Map
-
-Read only what the current task needs:
-- **Full 82-Skill Routing Index:** [references/skills-catalog.md](./references/skills-catalog.md) — exact map to every installed skill across 9 production stages.
-- **5 Integrated GitHub Clipper Engines:** [references/clipper-engines.md](./references/clipper-engines.md) — routing & setup for `claude-shorts`, `clipsai`, `AI-Youtube-Shorts-Generator`, `openshorts`, and `MoneyPrinterTurbo` in `engines/`.
-- **Anti-AI-Slop Visual & Motion Craft:** [references/anti-ai-slop-playbook.md](./references/anti-ai-slop-playbook.md) — editorial art direction, `Rough.js` hand-drawn aesthetics, real B-roll receipts, `motion-doctrine`, `cut-the-curve`, and safe-zone layout.
-- **0ms Subtitles, Backsound, SFX & Delivery Specs:** [references/audio-subtitle-specs.md](./references/audio-subtitle-specs.md) — `faster-whisper` word alignment, zero-blank-frame subtitle rendering, lo-fi/SFX sidechain ducking, `-14 LUFS`, and compact Reels export.
-
-Reusable helper scripts in this package:
-- [scripts/transcribe_clip.py](./scripts/transcribe_clip.py) — local `faster-whisper` word-level transcription via FFmpeg PCM pipe (avoids Windows PyAV bug) + continuous zero-gap phrase builder.
-- [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) — fetches real official YouTube thumbnails + metadata via `yt-dlp` and generates `broll_data.js` base64 data URIs (prevents `file://` canvas taint).
-- [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) — compresses master 1080×1920 MP4 to mobile-friendly ~15–20 MB (`-crf 24 -maxrate 3500k`) and runs `ffmpeg-skill/scripts/check.py --platform reels`.
+> **Aturan Wajib Hemat Token (Zero-Scan):**
+> **JANGAN** memindai/list seluruh folder `.agents/skills/` atau `engines/`. Seluruh **82 skill** dan **5 engine GitHub** beserta kegunaannya sudah tercantum lengkap di bawah ini. Cukup pilih 1–3 skill yang paling sesuai dari tabel ini, lalu baca `SKILL.md` sub-skill tersebut **hanya jika** butuh detail flag atau script spesifiknya.
 
 ---
 
-## Local Environment Contract (Windows)
+## 1. Alur Cepat Produksi Clipper 9:16 (Anti-AI-Slop)
 
-Before running commands, ensure the local tools are resolved cleanly:
-- **FFmpeg (Gyan full build with `libass`):** prepend the installed WinGet `ffmpeg.exe` directory to `$env:PATH`:
-  ```powershell
-  $ffbin = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter "ffmpeg.exe" -Recurse | Select-Object -First 1).DirectoryName
-  $env:PATH = "$ffbin;" + $env:PATH
-  ```
-- **Python Environment:** always invoke `.venv\Scripts\python.exe` (contains `faster-whisper`, `yt-dlp`, `pysrt`, `numpy`, `pyyaml`).
-- **Node & Browser Renderer:** `node` (v24+), `playwright-core`, `roughjs`, and system Google Chrome are installed in the workspace.
+1. **Unduh & Cari Momen Viral:** Ambil metadata + subtitle dulu via `yt-dlp`, pilih Top 5 timestamp (45–75 dtk), lalu unduh hanya potongan terpilih 1080p (`--download-sections`).
+2. **Crop 9:16 & Base 30fps:** Cek framing via `ffmpeg-skill/scripts/look.py` → `cut.py` → `crop.py` → `fit.py` (1080×1920) → `loudness.py --target -14` → conform 30fps + grade tipis + grain halus.
+3. **Subtitle 0 ms (Tanpa Frame Kosong):** Jalankan [scripts/transcribe_clip.py](./scripts/transcribe_clip.py) (`faster-whisper` via FFmpeg PCM pipe, bebas bug PyAV Windows). Tampilkan 100% kata ucapan secara kontinu tanpa celah kosong.
+4. **B-Roll Asli:** Jalankan [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) untuk mengambil thumbnail/artefak nyata + `broll_data.js` base64 (bebas error *canvas taint*).
+5. **Backsound & SFX:** Campur musik instrumental lo-fi (low-pass ≤1800 Hz) + SFX *whoosh/pop* tersinkron ucapan dengan FFmpeg `sidechaincompress` → `-14 LUFS`, `-1.0 dBTP`.
+6. **Animasi Organik Anti-AI-Slop:** Pakai kertas arsip `#F4EFE6`, `Rough.js` (line-boil 6 Hz), easing `power4`, tanpa kotak UI putih kaku/neon gelap. Set `window.SCENES = [{ from:0, to:DURATION, kind:'overlay' }]` saat `SHOW_SUBS = true` agar `render.mjs` menggambar 100% frame.
+7. **QA & Kompresi Ringan:** Jalankan `--check` & `--stills` → render MP4 → kompres ke ~15–20 MB via [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) → verifikasi `check.py --platform reels` & `look.py`.
+
+**Kontrak Environment Windows:**
+- FFmpeg: prepended dari `$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Gyan.FFmpeg*\...\bin`.
+- Python: selalu gunakan `.venv\Scripts\python.exe` (`faster-whisper`, `yt-dlp`, `pysrt`, `numpy`, `pyyaml`).
+- Node: `playwright-core`, `roughjs`, dan Chrome lokal sudah terpasang.
+
+**Helper & Referensi Internal (baca hanya jika perlu):**
+- Playbook Anti-AI-Slop: [references/anti-ai-slop-playbook.md](./references/anti-ai-slop-playbook.md)
+- Spesifikasi Audio & Subtitle 0ms: [references/audio-subtitle-specs.md](./references/audio-subtitle-specs.md)
+- Panduan 5 Engine Clipper (`engines/`): [references/clipper-engines.md](./references/clipper-engines.md)
 
 ---
 
-## Master 9-Stage Clipper Workflow
+## 2. Daftar Lengkap 82 Skill & Kegunaannya (Zero-Scan Index)
 
-Execute stages in order. Never skip visual QA (`look.py` / `--stills`) before final delivery.
+*(Path setiap skill: `.agents/skills/<nama-skill>/SKILL.md`)*
 
-### Stage 1 — Ingest & Viral Timestamp Discovery (`youtube-clipper`)
-1. Fetch metadata & subtitles first (`yt-dlp --skip-download --write-auto-subs`) instead of downloading multi-hour 1080p files upfront.
-2. Parse the full transcript into minute blocks and identify **Top 5 viral timestamp candidates** (45–75s each) ranked by: opening hook strength, concrete numbers/escalations, emotional or counter-intuitive payoff, and visual B-roll potential.
-3. Download only the chosen clip window in 1080p MP4 using `yt-dlp --js-runtimes node --download-sections "*MM:SS-MM:SS" --force-keyframes-at-cuts`.
+### A. Ingest, Auto-Clipper & Talking-Head Cut (16 Skill)
+1. `youtube-clipper` — Unduh video & subtitle YouTube (`yt-dlp`), pecah chapter semantik, potong & burn subtitle.
+2. `shorts` (`engines/claude-shorts`) — Clipper interaktif longform→shortform, skor viralitas segmen, Remotion captions (Bold/Bounce/Clean).
+3. `clipsai` (`engines/clipsai`) — Segmentasi topik NLP (TextTiling + BERT) & active-speaker 9:16 reframing (Pyannote).
+4. `youtube-shorts-generator` (`engines/AI-Youtube-Shorts-Generator`) — Ranking highlight viral 0–100 (hook/emosi/konflik/quote) + auto-crop vertikal.
+5. `openshorts` (`engines/openshorts`) — Clipper full-stack (Docker/API/MCP) dengan face-tracking, restyle caption & auto-publish sosmed.
+6. `moneyprinterturbo-video` (`engines/MoneyPrinterTurbo`) — Buat video short/faceless otomatis dari topik/skrip + stock footage Pexels/Pixabay.
+7. `video-editing` — Alur editing AI end-to-end (cutting, pacing, struktur narasi, polish).
+8. `openchatcut` — Kontrol editor video lokal OpenChatCut (timeline multi-track, transkrip, MCP).
+9. `super-video-maker` — Orkestrasi produksi video AI multi-engine (HeyGen, b-roll, Remotion, HyperFrames, FFmpeg, musik).
+10. `chengfeng-cut` — Deteksi & hapus otomatis salah ucap/gagap (*stutter*), *filler words*, dan jeda kosong video talking-head.
+11. `chengfeng-subtitle` — Sinkronisasi subtitle pasca-cut dari buku potongan (*ledger*) + koreksi kamus istilah.
+12. `chengfeng-visual` — Pasang overlay HTML animasi / sorotan / zoom-in yang terikat ke tiap baris subtitle.
+13. `chengfeng-export` — Render & burn-in seluruh potongan, zoom, subtitle, dan layer visual ke MP4 final.
+14. `chengfeng-videocut-workbench` — Operasi timeline kerja (geser, split, ganti/hapus overlay & ubah rasio kanvas).
+15. `chengfeng-check-updates` — Cek kesiapan & pembaruan environment/runtime `chengfeng-videocut`.
+16. `chengfeng-report-bug` — Laporkan bug runtime `chengfeng-videocut` secara terstruktur.
 
-### Stage 2 — Framing Inspection, 9:16 Crop & 30fps Polish (`ffmpeg-skill`, `color-grading`)
-1. Run `look.py raw.mp4 --tiles 4x3` and visually inspect the contact sheet to measure exact speaker horizontal centers before cropping.
-2. Chain `ffmpeg-skill` tools: `cut.py` → `crop.py --rect 608:1080:X:0` → `fit.py --aspect 9:16 --width 1080` → `loudness.py --target -14`.
-3. Conform to **30 fps CFR** with subtle editorial contrast/warmth (`eq=contrast=1.05:saturation=1.06:brightness=0.01`) and light temporal film grain (`noise=alls=4:allf=t+u`).
-4. Inspect `talk_sheet.png` to record the exact `FACE = [left, top, right, bottom]` bounding box.
+### B. FFmpeg Lokal, Color Grading & CapCut/NLE (4 Skill)
+17. `ffmpeg-skill` — 40+ script FFmpeg deterministik lokal (`cut.py`, `crop.py`, `fit.py`, `loudness.py`, `caption.py`, `audio.py`, `look.py`, `check.py`, `export.py`).
+18. `color-grading` — Eksekusi color grading deterministik (LUT `.cube`, HDR→SDR tone-mapping, white balance, legalize, match camera, ACES/OCIO).
+19. `color-grading-finishing` — Arahan kreatif *color finishing*, *shot matching*, proteksi warna kulit (*skin-tone*), dan QC warna.
+20. `capcut-edit` — Baca & tulis langsung draft proyek **CapCut Desktop Free / JianYing** (subtitle, timing, speed, volume, keyframe Ken Burns).
 
-### Stage 3 — 0ms Word-Accurate Transcription (`faster-whisper`)
-1. Never rely on YouTube auto-caption timing for final subtitles (typically 150–400 ms off).
-2. Run `.venv\Scripts\python.exe .agents\skills\viral-video-clipper-suite\scripts\transcribe_clip.py <talk.mp4> <out_dir>` to produce exact word-level `transcript.json` and continuous zero-gap `sub_phrases.json`.
-3. Include **100% of spoken words** (never summarize into bullet points); connect phrase `end` timestamps seamlessly so subtitles never blink blank between sentences.
+### C. Subtitle 0 ms, Transkripsi & Caption Viral (3 Skill)
+21. `faster-whisper` — Speech-to-text lokal super cepat (`word_timestamps=True` + VAD) untuk subtitle anti-telat 0 ms.
+22. `tiktok-captions` — Pola hook, SEO caption, safe-zone 9:16, dan ritme baca khusus TikTok/Reels.
+23. `remotion-captions` — Transkripsi, tampilan, dan animasi karaoke caption per-kata di Remotion.
 
-### Stage 4 — Authentic B-Roll Sourcing (`find-broll`)
-1. Prefer **real artifacts** (actual YouTube thumbnails, verified screenshots, official headlines, archival media) over synthetic AI-drawn cards.
-2. Run [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) to fetch real 1280×720 thumbnails + real view counts/titles and embed them into `assets/broll_data.js` (zero CORS/canvas taint).
-3. Apply gentle Ken Burns drift (~1.5%/s) and physical editorial framing (taped photo print, subtle paper shadow, concise source credit).
+### D. B-Roll Asli & Overlay Talking-Head (4 Skill)
+24. `find-broll` — Metodologi sourcing B-roll nyata (thumbnail asli, screenshot berita/tweet, cuplikan autentik, kredit sumber, anti-pad).
+25. `talking-head-b-roll` — Engine HTML Canvas + `render.mjs` (Playwright → FFmpeg), validasi otomatis `--check` (`FACE`, cover opaque, jeda kata) & render alpha/MP4.
+26. `lower-thirds` — Buat lower-third / name strap / corner bug transparan (WebM alpha / ProRes 4444).
+27. `media-use` — Pengadaan & pengolahan aset media (musik, SFX, gambar, ikon, cutout, color look, voiceover, mixing).
 
-### Stage 5 — Audio Design: Backsound, SFX & Sidechain Ducking (`soundtrack`, `add-sfx`, `openverse-sfx`, `audio-mixing-mastering`)
-1. Layer a warm, copyright-free instrumental bed (low-passed ≤ 1800 Hz so it never fights vocal clarity) plus subtle organic SFX (*paper-whoosh* on B-roll cuts, warm *pop* on key numbers/beats) aligned to `faster-whisper` timestamps.
-2. Apply FFmpeg `sidechaincompress` so the music bed automatically ducks beneath speech and breathes naturally in pauses, mastered to **`-14.0 ± 0.5 LUFS`** and **`TP <= -1.0 dBTP`**.
+### E. Backsound, SFX & Audio Mastering (4 Skill)
+28. `soundtrack` — Sintesis backsound bebas copyright (Web Audio/WAV) yang sinkron dengan ritme potongan video.
+29. `add-sfx` — Penempatan efek suara transisi (`@remotion/sfx`: whoosh, pop, click, impact) tepat di frame aksi.
+30. `openverse-sfx` — Pencarian SFX & audio bebas royalti CC0/CC-BY dari Openverse + beat-grid & mastering -16/-14 LUFS.
+31. `audio-mixing-mastering` — Standar mixing vokal vs musik (*sidechain auto-ducking*), EQ kejernihan suara, target loudness LUFS & true-peak QC.
 
-### Stage 6 — Anti-AI-Slop Motion Graphics & Subtitles (`no-slop-motion`, `motion-doctrine`, `cut-the-curve`, `hand-drawn-diagrams`, `talking-head-b-roll`)
-1. Follow [references/anti-ai-slop-playbook.md](./references/anti-ai-slop-playbook.md):
-   - No generic neon-on-black or heavy white SaaS cards over the speaker's chest.
-   - Use archival paper textures (`#F4EFE6`), `Rough.js` hand-drawn marker strokes/circles/hachure bars with 6 Hz line-boil, and mirrored `power4` easing.
-   - Over studio video: render floating bold editorial subtitles with tight charcoal outline + warm gold (`#FFD43B`) active word highlight (no clunky black modal box). Over light paper covers: switch to dark ink with a yellow highlighter swipe behind the active word.
-2. Keep all overlays outside `FACE` and all subtitles inside the mobile safe zone (`y = 1380–1520`, `x = 80–960`).
+### F. Anti-AI-Slop Direction, Motion Craft & Hand-Drawn (12 Skill)
+32. `no-slop-motion` — Aturan *10-gate* anti-template AI (buang grid kartu generik/neon gelap, bangun narasi & aset nyata).
+33. `motion-doctrine` — Hukum kontinuitas gerak lintas-scene (*vector law*, satu arah arus, *carrier*, larangan *idle wobble*).
+34. `cut-the-curve` — Katalog 5 teknik transisi *velocity-matched* (`zoom-through`, `inverse-zoom`, `cut-the-curve`, `waterfall`, `rack-focus`) + `power4` easing.
+35. `seam-craft` — Pengamanan komposit transisi antar-scene agar bebas kedip/flash putih.
+36. `hand-drawn-diagrams` — Diagram, panah, lingkaran, dan arsiran bergaya goresan tangan/spidol organik (`Rough.js` / Excalidraw).
+37. `motion-art-direction` — Penentuan bahasa gerak, ritme, hierarki visual, dan konsistensi antar-shot.
+38. `animation-principles` — Pemilihan kurva easing, overshoot, bounce, stagger, dan sinkronisasi gerak ke beat.
+39. `animation-basics` — 12 prinsip dasar animasi dan panduan timing natural.
+40. `video-motion-graphics` — Standar motion graphics broadcast, title, explainer, dan komposisi ala After Effects/Premiere.
+41. `motion-effects` — 16 efek UI/produk/data/tipografi looping 8 detik berbasis HTML (`chart morph`, `masked type`, `elastic type`, `glass focus`, dll).
+42. `reference-to-motion` — Pecah video referensi (reel/iklan) jadi breakdown gerak & prompt/kode scene-by-scene.
+43. `cinematic-camera` — Sistem kamera kontinu sinematik di Remotion dengan aturan anti-neon & QA frame pertama.
 
-### Stage 7 — Automated Validation & Visual QA (`talking-head-b-roll`, `ffmpeg-skill`)
-1. Run `render.mjs page.html --check` with `SHOW_SUBS = false` first — must pass with **0 problems** (opaque covers, zero face collision, speech anchors in word gaps, zero text clipping).
-2. Enable `SHOW_SUBS = true` AND override `window.SCENES = [{ from: 0, to: DURATION, kind: 'overlay' }]` so `render.mjs` renders **100% of frames** (never skipping speaker-only stretches!).
-3. Generate `--stills` for every key beat and inspect them visually before rendering the full MP4. Fix any margin, contrast, or spacing flaw immediately.
+### G. Remotion Video Suite (14 Skill)
+44. `remotion-best-practices` — Router utama best practice Remotion.
+45. `remotion-create` — Inisialisasi proyek video Remotion baru.
+46. `remotion-markup` — Pola konten, animasi, dan efek di komponen React Remotion.
+47. `remotion-elements` — Pasang komponen siap pakai (judul, background, chart, caption) via `npx remotion elements`.
+48. `remotion-interactivity` — Struktur markup agar layer/timing bisa diedit interaktif di Remotion Studio.
+49. `remotion-multimedia` — Pemrosesan durasi, dimensi, dan media video/audio di Remotion.
+50. `remotion-maps` — Animasi peta & rute geografis di Remotion.
+51. `remotion-render` — Render MP4, still image, video transparan, atau ekspor timeline OpenTimelineIO.
+52. `remotion-studio` — Preview & debugging komposisi di Remotion Studio.
+53. `remotion-video` — Pembuatan video data-driven/programatik React dengan `useCurrentFrame`/`spring`/`interpolate`.
+54. `remotion-saas` — Integrasi Remotion Player & rendering ke aplikasi web/SaaS.
+55. `remotion-docs` — Pencarian dokumentasi resmi Remotion.
+56. `remotion-upgrade` — Upgrade versi paket Remotion.
+57. `remotion-license` — Informasi lisensi & manajemen member Remotion.
 
-### Stage 8 — Final Render, Mobile Compression & Compliance Check (`ffmpeg-skill`, `capcut-edit`)
-1. Render the 1080×1920 30fps master MP4 via `render.mjs`.
-2. Run [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) to produce a crisp ~15–20 MB upload-ready MP4 while preserving the master file.
-3. Verify the final MP4 with `ffmpeg-skill/scripts/check.py --platform reels` (0 FAIL) and `look.py --tiles 4x3` (visually confirm all 12 frames carry live subtitles and clean framing).
-4. Optional NLE handoff: use `capcut-edit` (works with CapCut Desktop Free) or `ffmpeg-skill` `render.py --export-timeline` if the user wants to tweak manually in CapCut/Premiere/Resolve.
+### H. HyperFrames Suite & Block Animasi Siap Pakai (14 Skill)
+58. `hyperframes` — Framework render HTML/CSS/JS menjadi MP4 untuk launch film, explainer, title card, dan klip vertikal.
+59. `hyperframes-cli` — CLI scaffold, inspeksi frame, edit timeline, preview, dan render HyperFrames.
+60. `hyperframes-registry` — Katalog ~450 block siap pakai (CRT scanlines, glitch, film grain, chart, kinetic type, transisi).
+61. `reverse-any-video` — Rekonstruksi/remake video apa pun menjadi proyek HyperFrames yang bisa diedit frame-by-frame.
+62. `style-sampling` — Buat episode baru mengikuti gaya proven (Collage Explainer, Finance, Science, 3D Brand, True Crime).
+63. `remotion-to-hyperframes` — Migrasi kode/render dari Remotion, Motion Canvas, Lottie, Manim, atau After Effects ke HyperFrames.
+64. `slideshow` — Presentasi live interaktif dengan fragment reveal & speaker notes (`hyperframes present`).
+65. `figma` — Impor desain, brand token, dan frame Figma ke animasi HyperFrames.
+66. `canopy-part-title` — Block title: daun menyapu frame dan terbuka menampilkan headline.
+67. `code-slice-hero` — Block title: grid permukaan terbalik sel demi sel mengungkap headline kedua.
+68. `cuboid-carousel` — Block carousel 3D: rangkaian kuboid bergelombang untuk showcase konten.
+69. `frost-sequence-camera-orbit` — Block 3D: kamera orbit mengikuti logo es pecah lalu membentuk teks.
+70. `glass-shard-title` — Block title: pecahan kaca terbang menembus kabut menyusun headline.
+71. `orbit-card` — Block 3D: kartu fitur mengorbit bola titik dengan gerak kamera Blender.
+72. `wireframe-portal-title` — Block title: portal wireframe terbuka lalu huruf berubah ke frasa kedua.
 
-### Stage 9 — Delivery Format
-Always hand over:
-- Clickable links to the compact upload-ready MP4, contact sheet PNG, and interactive `page.html` preview.
-- Verified technical summary (`Done / Steps / Check / Look`).
-- Ready-to-post social caption & hashtags (and remaining viral timestamp picks if from a long video).
+### I. Explainer Berbasis Kode, Grafik Data, Manim & Motion Canvas (10 Skill)
+73. `javascript-animation` — Animasi 100% digambar di HTML Canvas (tanpa aset gambar) dengan render MP4 deterministik.
+74. `animated-infographic` — Infografis animasi berurutan (ikon, statistik, counter angka, konektor alur).
+75. `chart-animation` — Visualisasi data bergerak (bar chart race, CSV→video, grafik tren, ranking angka).
+76. `explainer-video` — Produksi video explainer 30–90 detik (skrip → storyboard → narasi → sinkronisasi caption).
+77. `repo-launch-video` — Video demo/rilis 15–30 detik otomatis dari isi README/kode sebuah repositori software.
+78. `manim-composer` — Perencanaan adegan (*scenes.md*) untuk video edukasi/sains ala 3Blue1Brown sebelum coding Manim.
+79. `manimce-best-practices` — Best practice coding animasi Python dengan Manim Community Edition (`from manim import *`).
+80. `manimgl-best-practices` — Best practice animasi OpenGL interaktif dengan ManimGL (`from manimlib import *`).
+81. `motion-canvas` — Framework animasi 2D TypeScript (generator, signal, ref, kamera, transisi) dengan live preview.
+82. `motion-canvas-agent` — Otomasi kontrol editor Motion Canvas (seek, screenshot, inspeksi scene graph, render via HTTP API).
