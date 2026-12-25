@@ -1,0 +1,458 @@
+#!/usr/bin/env python3
+"""
+Automatic skill discovery, validation, indexing, and safe onboarding tool.
+
+Supports both repository layouts (`skills/`) and installed layouts (`.agents/skills/`).
+
+Commands:
+  python tools/sync_skills.py [--skills-dir PATH]          Regenerate SUITE/references/skills-index.md
+  python tools/sync_skills.py --check [--skills-dir PATH]  Validate names, duplicates, descriptions, relative links, and index freshness
+  python tools/sync_skills.py add <folder-or-url> [--skills-dir PATH] [--lock-file PATH] [--yes]
+                                                           Inspect contents/scripts, ask confirmation, copy without overwriting,
+                                                           update skills-lock.json, and regenerate skills-index.md
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from urllib.parse import urlparse
+
+
+SUITE_NAME = "viral-video-clipper-suite"
+MAX_DESC_LEN = 1024
+SCRIPT_EXTS = {".py", ".js", ".mjs", ".cjs", ".ps1", ".sh", ".bat", ".cmd", ".ts"}
+
+
+def detect_skills_dir(repo_root: pathlib.Path, explicit: str | None = None) -> pathlib.Path:
+    if explicit:
+        return pathlib.Path(explicit).resolve()
+    for candidate in (repo_root / "skills", repo_root / ".agents" / "skills"):
+        if candidate.is_dir():
+            return candidate.resolve()
+    return (repo_root / "skills").resolve()
+
+
+def detect_index_path(skills_dir: pathlib.Path, explicit: str | None = None) -> pathlib.Path:
+    if explicit:
+        return pathlib.Path(explicit).resolve()
+    return skills_dir / SUITE_NAME / "references" / "skills-index.md"
+
+
+def parse_frontmatter(text: str) -> dict[str, str]:
+    """
+    Parse YAML frontmatter (`name` and `description`) from a SKILL.md string.
+    Uses PyYAML when installed, with a pure-stdlib fallback for zero-dependency runs.
+    """
+    m = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.DOTALL)
+    if not m:
+        raise ValueError("Missing YAML frontmatter delimited by ---")
+    raw = m.group(1)
+
+    try:
+        import yaml  # type: ignore
+
+        data = yaml.safe_load(raw)
+        if not isinstance(data, dict):
+            raise ValueError("Frontmatter must be a YAML mapping")
+        return {
+            "name": "" if data.get("name") is None else str(data.get("name")).strip(),
+            "description": "" if data.get("description") is None else str(data.get("description")).strip(),
+        }
+    except ImportError:
+        pass
+
+    # Pure-stdlib fallback for simple YAML frontmatter keys (`name`, `description`)
+    lines = raw.splitlines()
+    result: dict[str, str] = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        km = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if not km:
+            i += 1
+            continue
+        key, val = km.group(1), km.group(2).strip()
+        if val in (">-", ">", "|-", "|"):
+            fold = val.startswith(">")
+            block: list[str] = []
+            i += 1
+            while i < len(lines) and (lines[i].startswith(" ") or lines[i].startswith("\t") or lines[i].strip() == ""):
+                block.append(lines[i].strip())
+                i += 1
+            if fold:
+                joined = " ".join(part for part in block if part)
+            else:
+                joined = "\n".join(block).strip()
+            result[key] = joined.strip()
+            continue
+        if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+            val = val[1:-1]
+        result[key] = val.strip()
+        i += 1
+    return {
+        "name": result.get("name", "").strip(),
+        "description": result.get("description", "").strip(),
+    }
+
+
+def strip_code_spans(md_text: str) -> str:
+    """Remove fenced code blocks and inline code spans before scanning markdown links."""
+    no_fences = re.sub(r"```.*?```", "", md_text, flags=re.DOTALL)
+    no_tildes = re.sub(r"~~~.*?~~~", "", no_fences, flags=re.DOTALL)
+    return re.sub(r"`[^`\r\n]*`", "", no_tildes)
+
+
+def find_broken_relative_links(md_path: pathlib.Path, md_text: str) -> list[str]:
+    cleaned = strip_code_spans(md_text)
+    broken: list[str] = []
+    for lm in re.finditer(r"\[[^\]]+\]\((?!https?://|#|mailto:)([^)]+)\)", cleaned):
+        raw_target = lm.group(1).strip()
+        if raw_target.startswith("<") and raw_target.endswith(">"):
+            raw_target = raw_target[1:-1].strip()
+        # Strip optional markdown link title
+        target = raw_target.split()[0] if raw_target else ""
+        target = target.split("#", 1)[0].split("?", 1)[0]
+        if not target:
+            continue
+        resolved = md_path.parent / target
+        if not resolved.exists():
+            broken.append(target)
+    return broken
+
+
+def short_desc(desc: str, max_len: int = 120) -> str:
+    single = re.sub(r"\s+", " ", desc).strip().replace("|", "\\|")
+    if len(single) <= max_len:
+        return single
+    cut = single[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return (cut if cut else single[: max_len - 1]) + "…"
+
+
+def scan_skills(skills_dir: pathlib.Path) -> tuple[list[dict], list[str]]:
+    """Scan all skill directories and return (records, validation_errors)."""
+    if not skills_dir.is_dir():
+        return [], [f"Skills directory not found: {skills_dir}"]
+
+    records: list[dict] = []
+    errors: list[str] = []
+    seen_names: dict[str, str] = {}
+
+    for entry in sorted(skills_dir.iterdir(), key=lambda p: p.name.lower()):
+        if not entry.is_dir() or entry.name.startswith(".") or entry.name == "__pycache__":
+            continue
+        skill_md = entry / "SKILL.md"
+        if not skill_md.exists():
+            errors.append(f"Missing SKILL.md in folder: {entry.name}")
+            continue
+        text = skill_md.read_text(encoding="utf-8-sig", errors="replace")
+        try:
+            fm = parse_frontmatter(text)
+        except ValueError as exc:
+            errors.append(f"{entry.name}/SKILL.md: {exc}")
+            continue
+
+        name = fm["name"]
+        desc = fm["description"]
+
+        if not name:
+            errors.append(f"{entry.name}/SKILL.md: frontmatter 'name' is empty")
+        elif name != entry.name:
+            errors.append(f"Name mismatch: folder '{entry.name}' != frontmatter name '{name}'")
+
+        if name:
+            if name in seen_names:
+                errors.append(f"Duplicate skill name '{name}' in '{seen_names[name]}' and '{entry.name}'")
+            else:
+                seen_names[name] = entry.name
+
+        if not desc:
+            errors.append(f"{entry.name}/SKILL.md: frontmatter 'description' is empty")
+        elif len(desc) > MAX_DESC_LEN:
+            errors.append(
+                f"{entry.name}/SKILL.md: description length {len(desc)} exceeds {MAX_DESC_LEN} chars"
+            )
+
+        for rel in find_broken_relative_links(skill_md, text):
+            errors.append(f"Broken relative link in {entry.name}/SKILL.md -> {rel}")
+
+        records.append({
+            "folder": entry.name,
+            "name": name or entry.name,
+            "description": desc,
+            "path": f"{entry.name}/SKILL.md",
+            "rel_link": f"../../{entry.name}/SKILL.md",
+        })
+
+    return records, errors
+
+
+def render_index(records: list[dict]) -> str:
+    """Render deterministic markdown index for SUITE/references/skills-index.md."""
+    lines = [
+        "# Indeks Skill Otomatis (`skills-index.md`)",
+        "",
+        "> File ini dibuat otomatis oleh `tools/sync_skills.py`. Jangan sunting manual.",
+        "> Jika skill yang dibutuhkan belum tercantum, jalankan `python tools/sync_skills.py`.",
+        "",
+        f"**Jumlah skill:** {len(records)}",
+        "",
+        "| Nama | Deskripsi singkat | Path |",
+        "| :--- | :--- | :--- |",
+    ]
+    for rec in records:
+        lines.append(
+            f"| `{rec['name']}` | {short_desc(rec['description'])} | [`{rec['path']}`]({rec['rel_link']}) |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def hash_directory(folder: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    for p in sorted(folder.rglob("*")):
+        if not p.is_file() or "__pycache__" in p.parts or ".git" in p.parts:
+            continue
+        rel = p.relative_to(folder).as_posix()
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def is_url(source: str) -> bool:
+    parsed = urlparse(source)
+    return parsed.scheme in ("http", "https") or source.startswith("git@")
+
+
+def parse_github_url(url: str) -> tuple[str, str | None, str | None]:
+    """
+    Parse GitHub repo/tree URL into (clone_url, branch_or_None, subpath_or_None).
+    Example: https://github.com/owner/repo/tree/main/skills/my-skill
+    """
+    m = re.match(r"^(https://github\.com/[^/]+/[^/]+?)(?:\.git)?/tree/([^/]+)/(.*)$", url.rstrip("/"))
+    if m:
+        return f"{m.group(1)}.git", m.group(2), m.group(3).strip("/")
+    m_repo = re.match(r"^(https://github\.com/[^/]+/[^/]+?)(?:\.git)?$", url.rstrip("/"))
+    if m_repo:
+        return f"{m_repo.group(1)}.git", None, None
+    return url, None, None
+
+
+def list_skill_contents(skill_dir: pathlib.Path) -> tuple[list[str], list[str]]:
+    files: list[str] = []
+    scripts: list[str] = []
+    for p in sorted(skill_dir.rglob("*")):
+        if not p.is_file() or ".git" in p.parts or "__pycache__" in p.parts:
+            continue
+        rel = p.relative_to(skill_dir).as_posix()
+        files.append(rel)
+        if p.suffix.lower() in SCRIPT_EXTS:
+            scripts.append(rel)
+    return files, scripts
+
+
+def update_skills_lock(
+    lock_path: pathlib.Path,
+    skill_name: str,
+    entry: dict,
+) -> None:
+    if lock_path.exists():
+        data = json.loads(lock_path.read_text(encoding="utf-8"))
+    else:
+        data = {"skills": {}, "version": 1}
+    data.setdefault("skills", {})[skill_name] = entry
+    # Keep deterministic sorted keys for clean git diffs
+    data["skills"] = dict(sorted(data["skills"].items(), key=lambda kv: kv[0].lower()))
+    lock_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: bool) -> int:
+    records, errors = scan_skills(skills_dir)
+    expected = render_index(records)
+
+    if check_only:
+        if not index_path.exists():
+            errors.append(f"Index file missing: {index_path} (run: python tools/sync_skills.py)")
+        else:
+            current = index_path.read_text(encoding="utf-8")
+            if current.replace("\r\n", "\n") != expected.replace("\r\n", "\n"):
+                errors.append(f"Index file is stale: {index_path} (run: python tools/sync_skills.py)")
+        if errors:
+            print(f"SYNC CHECK FAILED ({len(errors)} issue(s)):", file=sys.stderr)
+            for err in errors:
+                print(f"  - {err}", file=sys.stderr)
+            return 1
+        print(f"SYNC CHECK OK: {len(records)} skills validated, index up to date ({index_path})")
+        return 0
+
+    if errors:
+        print(f"WARNING: {len(errors)} validation issue(s) found during sync:", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(expected, encoding="utf-8", newline="\n")
+    print(f"Wrote {index_path} ({len(records)} skills)")
+    return 0
+
+
+def cmd_add(
+    source: str,
+    skills_dir: pathlib.Path,
+    index_path: pathlib.Path,
+    lock_path: pathlib.Path,
+    assume_yes: bool = False,
+    input_fn=input,
+    print_fn=print,
+) -> int:
+    tmp_dir: pathlib.Path | None = None
+    try:
+        commit_sha = None
+        lock_source = source
+        source_type = "local"
+        skill_rel_path = "SKILL.md"
+
+        if is_url(source):
+            clone_url, branch, subpath = parse_github_url(source)
+            tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="skill-add-"))
+            clone_cmd = ["git", "clone", "--depth", "1"]
+            if branch:
+                clone_cmd.extend(["--branch", branch])
+            clone_cmd.extend([clone_url, str(tmp_dir)])
+            res = subprocess.run(clone_cmd, capture_output=True, text=True)
+            if res.returncode != 0:
+                print_fn(f"ERROR: git clone failed: {res.stderr.strip()}")
+                return 1
+            sha_res = subprocess.run(
+                ["git", "-C", str(tmp_dir), "rev-parse", "HEAD"],
+                capture_output=True, text=True,
+            )
+            if sha_res.returncode == 0:
+                commit_sha = sha_res.stdout.strip()
+            src_dir = (tmp_dir / subpath) if subpath else tmp_dir
+            skill_rel_path = f"{subpath}/SKILL.md" if subpath else "SKILL.md"
+            gh_match = re.match(r"^https://github\.com/([^/]+/[^/]+?)(?:\.git)?$", clone_url)
+            lock_source = gh_match.group(1) if gh_match else source
+            source_type = "github"
+        else:
+            src_dir = pathlib.Path(source).resolve()
+            lock_source = str(src_dir)
+
+        skill_md = src_dir / "SKILL.md"
+        if not src_dir.is_dir() or not skill_md.exists():
+            print_fn(f"ERROR: Source must be a directory containing SKILL.md: {src_dir}")
+            return 1
+
+        text = skill_md.read_text(encoding="utf-8-sig", errors="replace")
+        try:
+            fm = parse_frontmatter(text)
+        except ValueError as exc:
+            print_fn(f"ERROR: Invalid frontmatter in {skill_md}: {exc}")
+            return 1
+
+        skill_name = fm["name"]
+        desc = fm["description"]
+        if not skill_name:
+            print_fn("ERROR: Frontmatter 'name' is empty.")
+            return 1
+        if not desc or len(desc) > MAX_DESC_LEN:
+            print_fn(f"ERROR: Description must be 1..{MAX_DESC_LEN} chars (got {len(desc)}).")
+            return 1
+
+        dest_dir = skills_dir / skill_name
+        if dest_dir.exists():
+            print_fn(f"ERROR: Skill '{skill_name}' already exists at {dest_dir}; refusing to overwrite.")
+            return 1
+
+        files, scripts = list_skill_contents(src_dir)
+        print_fn(f"Skill candidate: {skill_name}")
+        print_fn(f"Source: {source}")
+        print_fn(f"Description ({len(desc)} chars): {short_desc(desc, 160)}")
+        print_fn(f"Files ({len(files)}):")
+        for rel in files:
+            print_fn(f"  - {rel}")
+        if scripts:
+            print_fn(f"Scripts detected ({len(scripts)}):")
+            for sc in scripts:
+                print_fn(f"  ! {sc}")
+        else:
+            print_fn("Scripts detected: none")
+
+        if not assume_yes:
+            reply = input_fn(f"Install skill '{skill_name}' into {dest_dir}? [y/N]: ").strip().lower()
+            if reply not in ("y", "yes"):
+                print_fn("Aborted by user.")
+                return 1
+
+        skills_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(
+            src_dir,
+            dest_dir,
+            ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
+        )
+
+        lock_entry: dict = {
+            "computedHash": hash_directory(dest_dir),
+            "installMode": "copy",
+            "skillPath": skill_rel_path,
+            "source": lock_source,
+            "sourceType": source_type,
+        }
+        if commit_sha:
+            lock_entry["commit"] = commit_sha
+        update_skills_lock(lock_path, skill_name, lock_entry)
+
+        cmd_sync(skills_dir, index_path, check_only=False)
+        print_fn(f"Added skill '{skill_name}' -> {dest_dir} (lock updated: {lock_path})")
+        return 0
+    finally:
+        if tmp_dir and tmp_dir.exists():
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Auto-index, validate, and safely add agent skills.")
+    parser.add_argument("command", nargs="?", default="sync", help="Optional subcommand: 'sync' (default) or 'add'")
+    parser.add_argument("source", nargs="?", default=None, help="Folder path or Git URL (for 'add')")
+    parser.add_argument("--check", action="store_true", help="Fail if any skill metadata/link or index is invalid/stale")
+    parser.add_argument("--skills-dir", default=None, help="Path to skills/ or .agents/skills/")
+    parser.add_argument("--index-path", default=None, help="Override path to skills-index.md")
+    parser.add_argument("--lock-file", default=None, help="Override path to skills-lock.json")
+    parser.add_argument("--yes", action="store_true", help="Skip interactive confirmation prompt for 'add'")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    skills_dir = detect_skills_dir(repo_root, args.skills_dir)
+    index_path = detect_index_path(skills_dir, args.index_path)
+    lock_path = pathlib.Path(args.lock_file).resolve() if args.lock_file else (repo_root / "skills-lock.json")
+
+    if args.command == "add":
+        if not args.source:
+            print("ERROR: 'add' requires <folder-or-url>", file=sys.stderr)
+            return 1
+        return cmd_add(
+            source=args.source,
+            skills_dir=skills_dir,
+            index_path=index_path,
+            lock_path=lock_path,
+            assume_yes=args.yes,
+        )
+    if args.command != "sync":
+        print(f"ERROR: Unknown command '{args.command}'. Use 'sync' or 'add'.", file=sys.stderr)
+        return 1
+    return cmd_sync(skills_dir=skills_dir, index_path=index_path, check_only=args.check)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
