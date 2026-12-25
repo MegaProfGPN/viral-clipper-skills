@@ -177,6 +177,51 @@ class TestFetchBrollThumb(unittest.TestCase):
                     run(["a=new", "b=newer"], 2)
             self.assertEqual(snapshot(), old)
 
+    def test_locked_rollback_keeps_recovery_and_original_error(self):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            assets = pathlib.Path(td)
+            for name in ("a.jpg", "broll_meta.json", "broll_data.js"):
+                (assets / name).write_bytes(b"previous version")
+            replace = fb.os.replace
+
+            def locked(src, dest):
+                if dest == assets / "broll_data.js":
+                    raise PermissionError("publish failed")
+                if src.parent.name == "previous" and dest == assets / "a.jpg":
+                    raise PermissionError("image locked")
+                replace(src, dest)
+
+            log = io.StringIO()
+            with patch.object(fb.os, "replace", side_effect=locked), contextlib.redirect_stderr(log):
+                with self.assertRaisesRegex(PermissionError, "publish failed"):
+                    fb.process_items(assets, ["a=test"], extractor=lambda q: {"id": "test"},
+                                     downloader=lambda url, dest: self.image(dest), print_fn=lambda *args: None)
+            saved, = assets.glob(".broll-recovery-*/previous/a.jpg")
+            self.assertEqual(saved.read_bytes(), b"previous version")
+            self.assertIn(str(saved.parent.resolve()), log.getvalue())
+            self.assertIn("restore a.jpg", log.getvalue())
+            self.assertTrue((assets / ".broll-failed").exists())
+
+    def test_interruption_leaves_marker_until_verified_retry(self):
+        with tempfile.TemporaryDirectory() as td:
+            assets = pathlib.Path(td)
+            marker = assets / ".broll-failed"
+            (assets / "broll_data.js").write_bytes(b"old")
+            def interrupt(_):
+                self.assertTrue(marker.exists())
+                raise KeyboardInterrupt()
+            with self.assertRaises(KeyboardInterrupt):
+                fb.process_items(assets, ["one=test"], extractor=interrupt)
+            self.assertTrue(marker.exists())
+            self.assertEqual((assets / "broll_data.js").read_bytes(), b"old")
+            fb.process_items(assets, ["one=test"], extractor=lambda q: {"id": "ok"},
+                             downloader=lambda url, dest: self.image(dest), print_fn=lambda *args: None)
+            self.assertFalse(marker.exists())
+            self.assertFalse(list(assets.glob(".broll-recovery-*")))
+
     def test_sanitize_broll_var(self):
         self.assertEqual(fb.sanitize_broll_var("my-key"), "BROLL_MY_KEY")
         self.assertEqual(fb.sanitize_broll_var("  mr.beast / 2026! "), "BROLL_MR_BEAST_2026")

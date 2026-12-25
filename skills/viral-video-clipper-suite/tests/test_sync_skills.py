@@ -53,6 +53,21 @@ class TestSyncSkills(unittest.TestCase):
             index_path.write_text(content + "\nstale line\n", encoding="utf-8")
             self.assertEqual(ss.cmd_sync(skills_dir, index_path, check_only=True), 1)
 
+    def test_index_bootstrap_defers_only_generated_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / "skills"
+            master = make_skill(root, ss.SUITE_NAME, ss.SUITE_NAME, "Suite",
+                                "[Index](./references/skills-index.md)")
+            index = ss.detect_index_path(root)
+            self.assertEqual(ss.cmd_sync(root, index, True), 1)
+            self.assertEqual(ss.cmd_sync(root, index, False), 0)
+            self.assertEqual(ss.cmd_sync(root, index, True), 0)
+            index.unlink()
+            with (master / "SKILL.md").open("a", encoding="utf-8") as f:
+                f.write("[Missing](./references/other.md)")
+            self.assertEqual(ss.cmd_sync(root, index, False), 1)
+            self.assertFalse(index.exists())
+
     def test_check_catches_name_mismatch_dup_desc_and_broken_link(self):
         with tempfile.TemporaryDirectory() as td:
             skills_dir = pathlib.Path(td) / "skills"

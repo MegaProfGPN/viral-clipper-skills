@@ -50,9 +50,9 @@ uv pip install --python .venv\Scripts\python.exe faster-whisper yt-dlp pysrt num
 ### Updates and Checks
 
 - For projects with an older version, run `.\skills\clipper\scripts\install.ps1 -Workspace $project -UpdateCore` from the bundle root. Review any local changes to the two core skills before updating, and restore custom edits from the backup if needed.
-- The installer includes `.agents/tools/sync_skills.py`. Verify with `python .agents/tools/sync_skills.py --check`. If the index is stale due to local skills, run the command without `--check` to regenerate it, then verify again.
+- The installer includes `.agents/tools/sync_skills.py`. Verify with `python .agents/tools/sync_skills.py --check`. If the index is missing or stale, run the command without `--check` to regenerate it, then verify again.
 - The Git option takes `-Revision` with a full 40-character published commit SHA. The installer creates a unique temporary directory and stops if Git fails. For unpublished changes, use a local bundle.
-- From the repository root, run tests with `npm test`, `npm run test:render`, and `npm run test:integration`. Activate a virtual environment that includes `Pillow` and `PyYAML`. Media tests use PowerShell 7 or Windows PowerShell 5.1, Chrome, Node, Playwright, FFmpeg, and `ffprobe`.
+- From the repository root, run tests with `npm test`, `npm run test:render`, and `npm run test:integration`. Activate a virtual environment that includes `Pillow` and `PyYAML`. Media tests use Chrome, Node, Playwright, FFmpeg and ffprobe. The installer tests explicitly run powershell.exe (5.1) and pwsh (7). Missing shells are skipped locally. Windows CI requires both, and Python CI covers 3.10 and 3.13.
 
 ## Usage
 
@@ -94,8 +94,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Render failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Export or validation failed' }
 ```
 
-- A failed B-roll download preserves the previous valid batch and writes `assets/.broll-failed`. Retry the download to clear the marker, or remove it manually only after verifying you intentionally want to reuse the old assets.
-- Compression converts SDR pixels to BT.709. When color tags are missing, the script warns and uses the single recognized standard or BT.709; pass `-UntaggedColor smpte170m` or `bt470bg` to override. HDR/BT.2020 inputs are rejected and require separate tone mapping.
+- Direct MP4, MOV and WebM exports always check B-roll coverage and text bounds. --no-subs skips only the subtitle layer. Every requested subtitle phrase must have a valid time range and appear in at least one frame. A final tail of up to one frame is tolerated.
+- A refresh creates assets/.broll-failed before the first download and clears it only after success. A cancellation also leaves the marker. Run only one refresh at a time per assets directory.
+- If rollback fails, the error lists the files requiring recovery. Close applications holding the files open. Recover from the reported assets/.broll-recovery-*/previous directory and verify both manifests and JPEGs together. Retry the complete batch, or clear the marker manually only after verifying the restored batch.
+- Compression converts SDR pixels to BT.709. When color tags are missing, the script warns and uses the single recognized standard or BT.709; pass `-UntaggedColor smpte170m` or `bt470bg` to override. A BT.2020 matrix with missing transfer or primaries is rejected before any fallback. Confirm the source profile and normalize to SDR first. HDR footage needs tone mapping.
 - If the validator script is missing, pass `-CheckScript` with the correct path. `-SkipCheck` produces an unchecked output with an explicit warning.
 
 ## Adding Skills
