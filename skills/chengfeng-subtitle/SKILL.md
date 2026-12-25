@@ -19,9 +19,9 @@ user-invocable: true
 
 干完就停，**不指挥用户下一步**。
 
-先读取并执行 [业务 Skill 的阶段合同](../../references/business-workflow-contract.md)，
+先读取并执行 [业务 Skill 的阶段合同](https://github.com/Agentchengfeng/chengfeng-videocut-skills/blob/main/references/business-workflow-contract.md)（上游仓库文档），
 判据见 [字幕校对规则](references/subtitle-correction.md)，专名写法见
-[AI 用词词典](../../references/ai-term-dictionary.md)。
+[AI 用词词典](https://github.com/Agentchengfeng/chengfeng-videocut-skills/blob/main/references/ai-term-dictionary.md)（上游仓库文档，未随本地 bundle 打包）。
 
 ## 谁说了算什么
 

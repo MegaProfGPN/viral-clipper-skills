@@ -5,7 +5,7 @@ description: Add a new sound effect to @remotion/sfx
 
 ## Prerequisites
 
-Sound effects must first be added to the [remotion.media](./packages/remotion-media) package.  
+Sound effects must first be added to the [remotion.media](https://github.com/remotion-dev/remotion/tree/main/packages/remotion-media) package (upstream `remotion-dev/remotion` repo; not bundled locally).  
 Then it can be deployed using `bun run build`. The `.env` may be missing if we are in a worktree, but on the main non-worktree branch it should be present.
 
 The source of truth is `generate.ts` in that repo. A sound effect must exist there before it can be added to `@remotion/sfx`.

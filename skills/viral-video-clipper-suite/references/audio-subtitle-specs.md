@@ -1,17 +1,19 @@
-# 0ms Subtitles, Audio Mixing & Delivery Specifications
+# Word-Synced Subtitles, Audio Mixing & Delivery Specifications
 
 Consolidated technical rules from `faster-whisper`, `soundtrack`, `add-sfx`, `openverse-sfx`, `audio-mixing-mastering`, `tiktok-captions`, `remotion-captions`, and `ffmpeg-skill`.
 
 ---
 
-## 1. Zero-Lag Word Alignment (`faster-whisper`)
+## 1. Local Word-Level Alignment (`faster-whisper`)
 
 - **Why not YouTube `json3`/`vtt`?** Auto-captions drift 150–400 ms on fast speech and colloquial Indonesian.
 - **Windows PyAV workaround:** PyAV 19.x raises `TypeError: open() got an unexpected keyword argument 'metadata_errors'` inside `faster_whisper.decode_audio`. Always decode to 16 kHz mono `float32` PCM via FFmpeg pipe and pass the NumPy array directly to `WhisperModel.transcribe(...)` (implemented in `scripts/transcribe_clip.py`).
 - **Recommended settings:** `WhisperModel("small", device="cpu", compute_type="int8")`, `language="id"` (or target language), `word_timestamps=True`, `vad_filter=True`, `initial_prompt` seeded with proper nouns & numbers.
-- **100% Continuous Zero-Gap Subtitles:**
-  - Include **every spoken word** (merge split tokens like `kroco` + `-kroco`, `2` + `.000`, `Ronaldo` + `nya,`, and fix obvious ASR typos without omitting speech).
-  - Set `phrases[i].end = phrases[i + 1].start` across natural speech so subtitles never blink blank.
+- **Phrase Bridging & Continuation Rules (`transcribe_clip.py`):**
+  - Merge repeated continuation tokens (`"2"`, `".000"`, `".000."` → `"2.000.000."`; hyphen/suffix chains).
+  - First phrase starts when the first word is spoken (never forced to `0.0`).
+  - Bridge consecutive phrases only when the silence gap is `<= --max-gap` (default `0.7s`); otherwise end at `word_end + 0.2s` (clamped to clip duration).
+  - Emit `transcript.json`, `sub_phrases.json`, and `sub_data.js` (`window.SUBS`) for `file://` HTML rendering.
 
 ---
 

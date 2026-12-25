@@ -17,7 +17,7 @@ user-invocable: true
 
 干完就停，**不指挥用户下一步**。
 
-先读取并执行 [业务 Skill 的阶段合同](../../references/business-workflow-contract.md)。
+先读取并执行 [业务 Skill 的阶段合同](https://github.com/Agentchengfeng/chengfeng-videocut-skills/blob/main/references/business-workflow-contract.md)（上游仓库文档，未随本地 bundle 打包）。
 模块写法的硬规矩见 [模块契约](references/visual-module-contract.md)，
 判断规则见 [画面判断](references/visual-judgment.md)。
 

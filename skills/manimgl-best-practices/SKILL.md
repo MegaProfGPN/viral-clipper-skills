@@ -48,11 +48,13 @@ Read individual rule files for detailed explanations and code examples:
 
 Complete, tested example files demonstrating common patterns:
 
-- [examples/basic_animations.py](examples/basic_animations.py) - Basic shapes, text, and animations
-- [examples/math_visualization.py](examples/math_visualization.py) - LaTeX equations and mathematical content
-- [examples/graph_plotting.py](examples/graph_plotting.py) - Axes, functions, and graphing
-- [examples/3d_visualization.py](examples/3d_visualization.py) - 3D scenes with camera control and surfaces
-- [examples/updater_patterns.py](examples/updater_patterns.py) - Dynamic animations with updaters
+*(Note: `examples/*.py` are not bundled locally in this package; see upstream [adithya-s-k/manim_skill](https://github.com/adithya-s-k/manim_skill) or use the local `templates/*.py` below.)*
+
+- `examples/basic_animations.py` (upstream) - Basic shapes, text, and animations
+- `examples/math_visualization.py` (upstream) - LaTeX equations and mathematical content
+- `examples/graph_plotting.py` (upstream) - Axes, functions, and graphing
+- `examples/3d_visualization.py` (upstream) - 3D scenes with camera control and surfaces
+- `examples/updater_patterns.py` (upstream) - Dynamic animations with updaters
 
 ## Scene Templates
 

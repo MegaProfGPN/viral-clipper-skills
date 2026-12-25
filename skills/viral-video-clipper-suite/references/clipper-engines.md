@@ -1,12 +1,12 @@
-# Integrated GitHub Clipper Engines (`engines/`)
+# Optional External GitHub Clipper Engines (`engines/`)
 
-All 5 requested standalone GitHub video-clipping engines are cloned into `engines/` at the workspace root and wired into `.agents/skills/` as native sub-skills under `viral-video-clipper-suite`.
+> **Catatan:** Folder `engines/` **tidak disertakan** di dalam repo `viral-clipper-skills`. Kelima engine di bawah ini bersifat **opsional** dan hanya perlu di-clone secara terpisah oleh pengguna jika ingin memakai pipeline eksternal di luar alur inti `viral-video-clipper-suite`.
 
 ---
 
-## Engine Routing Table
+## Optional Setup & Engine Routing Table
 
-| # | Engine Repo | Local Clone Path | Installed Sub-Skill | Best Used For |
+| # | Engine Repo | Suggested Local Clone Path | Installed Sub-Skill | Best Used For |
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | `AgriciDaniel/claude-shorts` | `engines/claude-shorts/` | [`shorts`](../../shorts/SKILL.md) | Interactive longform-to-shortform scoring + Remotion animated captions (Bold/Bounce/Clean) + FFmpeg export |
 | 2 | `ClipsAI/clipsai` | `engines/clipsai/` | [`clipsai`](../../clipsai/SKILL.md) | NLP topic segmentation (TextTiling + BERT) & Pyannote active-speaker 9:16 reframing for multi-speaker podcasts |
@@ -16,10 +16,20 @@ All 5 requested standalone GitHub video-clipping engines are cloned into `engine
 
 ---
 
+## Cara Pasang Opsional (Jika Diperlukan)
+
+Jalankan hanya untuk engine yang memang ingin dipakai:
+
+```powershell
+New-Item -ItemType Directory -Force -Path engines | Out-Null
+# Contoh:
+git clone https://github.com/AgriciDaniel/claude-shorts.git engines/claude-shorts
+```
+
 ## Decision Guide: Which Engine to Pick?
 
-- **Editorial / Anti-AI-Slop Podcast Clipper (Highest Quality, Local CPU):** Use `viral-video-clipper-suite` core (`faster-whisper` + `ffmpeg-skill` + `talking-head-b-roll` + `Rough.js` + real `find-broll` thumbnails).
-- **Interactive Clip Picker + Remotion Captions:** Delegate to `shorts` (`engines/claude-shorts`).
-- **Multi-Speaker Podcast Active-Speaker Face Tracking:** Use `openshorts` (`engines/openshorts`, Docker/MCP) or `clipsai` (`engines/clipsai`, Pyannote).
-- **Fast Top-N Viral Scoring from YouTube Link:** Use `youtube-shorts-generator` (`engines/AI-Youtube-Shorts-Generator`) virality rubric (hook / emotional peak / opinion bomb / revelation / conflict / quotable / story peak / practical value).
-- **Faceless / Automated Stock B-Roll Shorts from Topic or Script:** Use `moneyprinterturbo-video` (`engines/MoneyPrinterTurbo`, managed with `uv`).
+- **Editorial / Anti-AI-Slop Podcast Clipper (Default, Tanpa `engines/`):** Gunakan alur inti `viral-video-clipper-suite` (`faster-whisper` + `ffmpeg-skill` + `SUITE/scripts/render.mjs` + `SUITE/templates/subtitled.html` + `Rough.js` + `find-broll`).
+- **Interactive Clip Picker + Remotion Captions:** Opsional via `shorts` (`engines/claude-shorts`).
+- **Multi-Speaker Podcast Active-Speaker Face Tracking:** Opsional via `openshorts` (`engines/openshorts`, Docker/MCP) atau `clipsai` (`engines/clipsai`, Pyannote).
+- **Fast Top-N Viral Scoring from YouTube Link:** Opsional via `youtube-shorts-generator` (`engines/AI-Youtube-Shorts-Generator`).
+- **Faceless / Automated Stock B-Roll Shorts:** Opsional via `moneyprinterturbo-video` (`engines/MoneyPrinterTurbo`).
