@@ -34,9 +34,9 @@ description: >-
 **Aturan produksi**
 
 - Samakan DURATION dengan durasi stream video. Scene harus berada di dalam durasi asli dan memiliki frame yang terlihat setelah pergeseran visual. Gunakan template baru ketika memigrasi halaman lama.
-- Gunakan --no-subs pada setiap perintah bila subtitle sengaja dinonaktifkan. Untuk ekspor bersubtitle gunakan --require-subtitles. Pemeriksaan gagal bila tidak ada frame subtitle yang terlihat.
-- Jika assets/.broll-failed muncul, ulangi unduhan. Hapus penanda secara manual hanya setelah memeriksa dan memilih kembali aset lama. Kesalahan input sebelum unduhan tidak mengubah aset.
-- Periksa kode keluar kompresi. Gunakan -CheckScript untuk validator khusus. -SkipCheck hanya untuk keluaran sementara yang tidak diverifikasi. Lakukan tone mapping HDR ke SDR lebih dulu.
+- Gunakan --no-subs pada setiap perintah bila subtitle sengaja dinonaktifkan. Untuk ekspor bersubtitle gunakan --require-subtitles. Setiap frasa harus memiliki waktu valid dan muncul pada setidaknya satu frame. Pemeriksaan B-roll tetap berjalan pada ekspor langsung dengan --no-subs.
+- Saat assets/.broll-failed muncul, pastikan proses lain sudah selesai. Jika pemulihan gagal, cek berkas yang dilaporkan dalam assets/.broll-recovery-*/previous sebelum mencoba kembali. Hapus penanda secara manual hanya setelah memeriksa dan memilih kembali aset lama. Kesalahan input sebelum unduhan tidak mengubah aset.
+- Periksa kode keluar kompresi. Gunakan -CheckScript untuk validator khusus. -SkipCheck hanya untuk keluaran sementara yang tidak diverifikasi. Verifikasi metadata BT.2020 yang tidak lengkap dan normalisasi sumber. Lakukan tone mapping HDR ke SDR lebih dulu.
 
 **Kontrak Environment Windows:**
 - FFmpeg: prepended dari `$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Gyan.FFmpeg*\...\bin`.
