@@ -24,6 +24,8 @@ def is_continuation_token(token: str) -> bool:
     return (
         token.startswith("-")
         or token.startswith(".")
+        or token.startswith(",")
+        or token.startswith("%")
         or token in CONTINUATION_EXACT
     )
 

@@ -12,21 +12,22 @@ When triggered in **any workspace or new conversation**, follow these exact step
 Check if `.agents/skills/viral-video-clipper-suite/SKILL.md` exists in the current working directory.
 
 - **If it ALREADY exists:** skip directly to Step 2.
-- **If NOT yet installed in this workspace:** **ask the user for confirmation first** before running any `npx` / `git` / `npm` installation command. Once approved, install from a pinned release tag (e.g. `v1.0.0`) or commit SHA:
+- **If NOT yet installed in this workspace:** **ask the user for confirmation first** before running any `git` / `npx` / `npm` installation command. Once approved, clone the `main` branch and create `.agents\skills` before copying:
   ```powershell
-  # Option A (pinned Git tag via skills CLI — ask user before running npx):
-  npx skills add MegaProfGPN/viral-clipper-skills#v1.0.0 -s '*' -a antigravity --copy
-
-  # Option B (pinned shallow git clone, then copy skills/ -> .agents/skills/):
-  git clone --branch v1.0.0 --depth 1 https://github.com/MegaProfGPN/viral-clipper-skills.git .tmp-clipper-skills
+  # Option A (shallow clone of branch main — ask user before running):
+  git clone --branch main --depth 1 https://github.com/MegaProfGPN/viral-clipper-skills.git .tmp-clipper-skills
+  New-Item -ItemType Directory -Force -Path .agents\skills | Out-Null
   Copy-Item -Recurse -Force .tmp-clipper-skills\skills\* .agents\skills\
   Remove-Item -Recurse -Force .tmp-clipper-skills
+
+  # Option B (skills CLI — ask user before running npx):
+  npx skills add MegaProfGPN/viral-clipper-skills -s '*' -a antigravity --copy
   ```
-  *(If offline and a local mirror directory is set via `$env:CLIPPER_SKILLS_DIR`, copy from `$env:CLIPPER_SKILLS_DIR` into `.agents\skills\` instead.)*
+  *(If offline and a local mirror directory is set via `$env:CLIPPER_SKILLS_DIR`, run `New-Item -ItemType Directory -Force -Path .agents\skills | Out-Null` and copy from `$env:CLIPPER_SKILLS_DIR` into `.agents\skills\` instead.)*
 
 ## Step 2 — Load ONLY the Zero-Scan Master `SKILL.md`
-Read `.agents/skills/viral-video-clipper-suite/SKILL.md` (lists all 82 sub-skills inline).
-- **DO NOT** scan/list `.agents/skills/` with `ls`/`glob` — pick only the 1–3 sub-skills needed from the inline index inside `viral-video-clipper-suite/SKILL.md`.
+Read `.agents/skills/viral-video-clipper-suite/SKILL.md`, which routes to the auto-generated `.agents/skills/viral-video-clipper-suite/references/skills-index.md`.
+- **DO NOT** scan/list `.agents/skills/` with `ls`/`glob` — read `skills-index.md` and pick only the 1–3 sub-skills needed.
 
 ## Step 3 — Resolve Local Toolchain (Ask Before Installing)
 - **FFmpeg (Windows WinGet):**

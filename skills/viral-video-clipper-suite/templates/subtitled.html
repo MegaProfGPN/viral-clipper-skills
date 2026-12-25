@@ -30,12 +30,12 @@ const VISUAL_LEAD_FRAMES = 6;                 // B-roll structure lead only; sub
 const FPS = 30, DURATION = 30;                // match your recording's fps & duration
 
 // Speaker face bounding box [left, top, right, bottom] as fractions of the frame.
-// Verify with: node render.mjs page.html check --stills 2s --face
+// Verify with: node scripts/render.mjs page.html face --stills 2s --face
 const FACE = [0.22, 0.14, 0.78, 0.48];
 
 // ─── Real B-roll plan (NO fake full-span overlay hack needed!) ───────────────
-// kind 'overlay': drawn over the speaker (must stay out of FACE).
-// kind 'cover': fills the whole frame opaquely.
+// kind 'overlay': drawn over the speaker (must stay out of FACE & subtitle zone).
+// kind 'cover': fills the whole frame opaquely; set tone: 'light' | 'dark' for subtitle contrast.
 const SCENES = [
   { from: 2.0, to: 5.0, kind: 'overlay', draw: keyword('Contoh', 'catatan singkat', 2.2) },
 ];
@@ -96,14 +96,14 @@ function keyword(word, note, said) {
 
 // ─── B-Roll Frame Pass (checked independently by render.mjs --check) ─────────
 const IN = 0.35, OUT = 0.28;
-let lastLightCover = false;
+let lastCoverTone = null;
 
 function draw(frame) {
   const t = (frame + VISUAL_LEAD_FRAMES) / FPS;
   const audioNow = frame / FPS;
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  lastLightCover = false;
+  lastCoverTone = null;
   for (const sc of SCENES) {
     if (t < sc.from || t >= sc.to) continue;
     const dur = sc.to - sc.from, lt = t - sc.from;
@@ -112,7 +112,9 @@ function draw(frame) {
       in: move(lt, 0, IN),
       out: 1 - move(lt, dur - OUT, OUT, ease.in),
     };
-    if (sc.kind === 'cover' && Math.min(s.in, s.out) > 0.45) lastLightCover = true;
+    if (sc.kind === 'cover' && Math.min(s.in, s.out) > 0.45) {
+      lastCoverTone = sc.tone === 'dark' ? 'dark' : 'light';
+    }
     ctx.save(); sc.draw(lt, s); ctx.restore();
   }
   if (showFace && !SCENES.some(sc => t >= sc.from && t < sc.to && sc.kind === 'cover')) {
@@ -172,7 +174,7 @@ function drawSubtitles(frame) {
     ln.forEach(item => {
       const isActive = item.idx === activeIdx;
       ctx.save();
-      if (lastLightCover) {
+      if (lastCoverTone === 'light') {
         if (isActive) {
           const pop = move(audioNow, item.wt - 0.02, 0.10, ease.out);
           ctx.fillStyle = LOOK.highlighter;
@@ -220,10 +222,11 @@ window.draw = draw;
 window.drawSubtitles = drawSubtitles;
 window.FPS = FPS;
 window.FRAMES = Math.round(DURATION * FPS);
-window.SCENES = SCENES.map(({ from, to, kind }) => ({
+window.SCENES = SCENES.map(({ from, to, kind, tone }) => ({
   from: Math.max(0, from - VISUAL_LEAD_FRAMES / FPS),
   to: Math.min(DURATION, to - VISUAL_LEAD_FRAMES / FPS),
   speechFrom: from, speechTo: to, kind,
+  ...(kind === 'cover' ? { tone: tone === 'dark' ? 'dark' : 'light' } : {}),
 })).filter(sc => sc.to > sc.from);
 window.VISUAL_LEAD_FRAMES = VISUAL_LEAD_FRAMES;
 Object.assign(window, { VIDEO, FACE, W, H, IN, OUT });

@@ -39,6 +39,24 @@ class TestTranscribeClip(unittest.TestCase):
         merged = tc.merge_continuation_tokens(words)
         self.assertEqual(merged, [("kroco-kroconya,", 0.5, 1.3)])
 
+    def test_merge_comma_decimal_and_percent_tokens(self):
+        words = [
+            {"text": "2", "start": 0.0, "end": 0.2},
+            {"text": ",5", "start": 0.2, "end": 0.4},
+            {"text": "atau", "start": 0.5, "end": 0.7},
+            {"text": "50", "start": 0.8, "end": 1.0},
+            {"text": "%", "start": 1.0, "end": 1.2},
+            {"text": "hingga", "start": 1.3, "end": 1.5},
+            {"text": "2", "start": 1.6, "end": 1.8},
+            {"text": ",5", "start": 1.8, "end": 2.0},
+            {"text": "%.", "start": 2.0, "end": 2.2},
+        ]
+        merged = tc.merge_continuation_tokens(words)
+        self.assertEqual(
+            [m[0] for m in merged],
+            ["2,5", "atau", "50%", "hingga", "2,5%."],
+        )
+
     def test_gap_above_threshold_ends_at_word_end_plus_0_2(self):
         merged = [
             ("Halo", 2.0, 2.9),
@@ -111,8 +129,40 @@ class TestFetchBrollThumb(unittest.TestCase):
                     downloader=tiny_downloader,
                     print_fn=lambda *a, **k: None,
                 )
-            # Must NOT have written broll_data.js using stale file
+            # Must NOT leave stale broll_data.js or broll_meta.json behind
             self.assertFalse((assets / "broll_data.js").exists())
+            self.assertFalse((assets / "broll_meta.json").exists())
+
+    def test_failed_run_removes_stale_data_and_meta(self):
+        with tempfile.TemporaryDirectory() as td:
+            assets = pathlib.Path(td)
+            (assets / "broll_data.js").write_text('window.BROLL_OLD = "stale";\n', encoding="utf-8")
+            (assets / "broll_meta.json").write_text('{"old": {}}\n', encoding="utf-8")
+
+            def failing_downloader(url, dest):
+                raise OSError("network down")
+
+            with self.assertRaises(RuntimeError):
+                fb.process_items(
+                    assets=assets,
+                    item_specs=["new-key=ytsearch1:test"],
+                    extractor=lambda q: {"id": "xyz", "title": "New", "channel": "Chan"},
+                    downloader=failing_downloader,
+                    print_fn=lambda *a, **k: None,
+                )
+            self.assertFalse((assets / "broll_data.js").exists())
+            self.assertFalse((assets / "broll_meta.json").exists())
+
+    def test_clipper_skill_creates_dir_before_copy_and_uses_main(self):
+        clipper_md = (
+            SCRIPTS_DIR.parent.parent / "clipper" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("v1.0.0", clipper_md)
+        self.assertIn("--branch main", clipper_md)
+        mkdir_pos = clipper_md.find("New-Item -ItemType Directory -Force -Path .agents\\skills")
+        copy_pos = clipper_md.find("Copy-Item -Recurse -Force .tmp-clipper-skills\\skills\\*")
+        self.assertGreaterEqual(mkdir_pos, 0, "Missing New-Item for .agents\\skills")
+        self.assertGreater(copy_pos, mkdir_pos, "New-Item must come BEFORE Copy-Item")
 
     def test_displays_candidates_and_supports_pick(self):
         with tempfile.TemporaryDirectory() as td:
