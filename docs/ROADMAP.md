@@ -2,6 +2,18 @@
 
 Seluruh bug yang dipetakan sebelumnya serta batch perbaikan A–C telah dikerjakan dan diuji.
 
+## Audit D1–D8 pada 01dcd09
+
+| ID | Perbaikan | Tes regresi |
+|---|---|---|
+| D1 | Validasi B-roll pada ekspor langsung tanpa subtitle | test_no_subs_export_still_checks_face |
+| D2, D7 | Cadangan bertahan saat pemulihan gagal dan diagnostik tersedia pada Python 3.10 | test_locked_rollback_keeps_recovery_and_original_error |
+| D3 | Validasi waktu dan visibilitas tiap frasa | test_every_subtitle_needs_its_own_visible_frame |
+| D4 | Pembuatan ulang indeks yang hilang, pemeriksaan tautan lain tetap aktif | test_index_bootstrap_defers_only_generated_link |
+| D5 | Penanda aset dipertahankan saat Ctrl+C | test_interruption_leaves_marker_until_verified_retry |
+| D6 | Penolakan metadata matriks BT.2020 parsial | test_incomplete_bt2020_matrix_rejected |
+| D8 | Proses installer dijalankan terpisah pada PowerShell 5.1 dan 7 | test_installer_default_source_skills_ps51, test_installer_default_source_skills_ps7 |
+
 ## Perbaikan lanjutan dari audit 8875243
 
 - 1 dan 13 — Installer melindungi folder pengguna dan memasang alat sinkronisasi.

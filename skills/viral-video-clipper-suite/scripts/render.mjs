@@ -160,9 +160,29 @@ const kindAt = f => meta.SCENES.find(s => f >= firstFrame(s.from) && f < firstFr
 const over = async (f, width, label, face) => Buffer.from(await page.evaluate(([f, bg, label, width, face]) => window.__over(f, bg, label, width, face), [f, videoFrame(f, width), label, width, face]), 'base64');
 const tile = (cols, rows, width, out) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(tmp, 'f%04d.jpg'), '-vf', `scale=${width}:-2,tile=${cols}x${rows}:padding=6:color=white`, '-frames:v', '1', out]);
 
-if (mode === 'check' || strict || (mode === 'video' && !noSubs && meta.hasSubtitles)) {
+// --no-subs disables only subtitle checks. B-roll QC applies to every export.
+if (mode === 'check' || strict || mode === 'video') {
   const problems = [], warnings = [], notes = [];
   const dur = meta.FRAMES / meta.FPS;
+
+  // Validate the data from the final (possibly rescaled) page before invoking
+  // the canvas callbacks. A malformed phrase must not crash the drawing loop.
+  const phrases = noSubs ? [] : await page.evaluate(() =>
+    Array.isArray(window.SUBS) ? window.SUBS.map(p => ({
+      start: p?.start, end: p?.end,
+      validWords: Array.isArray(p?.words) && p.words.length > 0 && p.words.every(w =>
+        Array.isArray(w) && typeof w[0] === 'string' && w[0].trim() && Number.isFinite(w[1]))
+    })) : []);
+  for (const [i, p] of phrases.entries()) {
+    if (!p.validWords || !Number.isFinite(p.start) || !Number.isFinite(p.end) ||
+        p.start < 0 || p.end <= p.start || p.start >= vid.duration || p.end > vid.duration + 1 / meta.FPS) {
+      problems.push('No visible subtitles: invalid SUBS[' + i + '] at ' + p.start + '–' + p.end + 's. Check words and video duration.');
+    }
+  }
+  if (problems.length) {
+    problems.forEach(p => console.error('✗ ' + p));
+    await done(2);
+  }
 
   // Pass 1: B-roll scenes only (window.draw)
   // Pass 2: Dedicated subtitle layer (window.drawSubtitles), checked across ALL frames for:
@@ -282,6 +302,22 @@ if (mode === 'check' || strict || (mode === 'video' && !noSubs && meta.hasSubtit
   if (meta.hasSubtitles && !noSubs) {
     subFramesDrawn = subFrames.filter(x => x.any > 0).length;
     if (meta.subsCount && !subFramesDrawn) problems.push('No visible subtitles in the video. Check SUBS timestamps and drawSubtitles().');
+    // Match the template: if two phrases share a boundary, the last active
+    // phrase owns that frame. Never credit the same pixels to both phrases.
+    const visible = new Set();
+    subFrames.forEach((frame, f) => {
+      if (!frame.any) return;
+      const now = f / meta.FPS;
+      for (let i = phrases.length - 1; i >= 0; i--) {
+        if (now >= phrases[i].start && now <= phrases[i].end) {
+          visible.add(i);
+          break;
+        }
+      }
+    });
+    phrases.forEach((p, i) => {
+      if (!visible.has(i)) problems.push('SUBS[' + i + '] has no visible frame at ' + p.start + '–' + p.end + 's.');
+    });
     const worstSubFace = subFrames.reduce((m, x, f) => x.face > m.v ? { v: x.face, f } : m, { v: 0, f: 0 });
     if (worstSubFace.v > .03) {
       problems.push(`subtitle layer covers ${(worstSubFace.v * 100).toFixed(0)}% of FACE at ${t(worstSubFace.f)}. Move subtitles below FACE.`);

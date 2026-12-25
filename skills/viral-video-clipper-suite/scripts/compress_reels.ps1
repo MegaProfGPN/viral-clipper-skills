@@ -47,8 +47,15 @@ if ($null -eq $video) { throw 'Input has no video stream.' }
 $hasDovi = @($video.side_data_list | Where-Object {
     $null -ne $_.dv_profile -or ([string]$_.side_data_type) -match 'DOVI'
 }).Count -gt 0
+# A BT.2020 matrix alone does not establish HDR or the input transfer.
+# Never guess BT.709 for the missing fields, even when -SkipCheck is set.
+if ($video.color_space -match '^bt2020' -and
+    (-not $video.color_primaries -or $video.color_primaries -in @('unknown','unspecified') -or
+     -not $video.color_transfer -or $video.color_transfer -in @('unknown','unspecified'))) {
+    throw 'Incomplete BT.2020 metadata. Verify primaries and transfer, then supply a normalized SDR source.'
+}
 if ($hasDovi -or $video.color_transfer -in @('smpte2084', 'arib-std-b67', 'bt2020-10', 'bt2020-12') -or
-    $video.color_primaries -eq 'bt2020') {
+    $video.color_primaries -eq 'bt2020' -or $video.color_space -match '^bt2020') {
     throw 'HDR/BT.2020 input needs tone mapping to SDR before Reels compression.'
 }
 

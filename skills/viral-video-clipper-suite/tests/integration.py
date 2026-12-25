@@ -100,6 +100,30 @@ class Pipeline(unittest.TestCase):
         self.render("film.mp4", code=2, contains="No visible subtitles")
         self.assertFalse((self.root / "film.mp4").exists())
 
+    def test_no_subs_export_still_checks_face(self):
+        self.video()
+        self.page("""{from:0.3,to:1,kind:"overlay",draw:()=>{
+          ctx.fillStyle="white";ctx.fillRect(200,240,680,740);
+        }}""")
+        for name in ("--check", "face.mp4", "face.mov", "face.webm"):
+            with self.subTest(output=name):
+                self.render(name, "--no-subs", code=2, contains="% of FACE")
+                self.assertFalse((self.root / name).exists())
+
+    def test_every_subtitle_needs_its_own_visible_frame(self):
+        self.video()
+        self.page()
+        first = {"start":0.1, "end":0.4, "words":[["ONE",0.1]]}
+        for start, end in [(2, 2.5), (0.51, 0.52), (0.8, 1.4)]:
+            with self.subTest(start=start):
+                second = {"start":start, "end":end, "words":[["TWO",start]]}
+                (self.root / "sub_data.js").write_text("window.SUBS=" + json.dumps([first, second]))
+                self.render("film.mp4", "--require-subtitles", code=2, contains="SUBS[1]")
+                self.assertFalse((self.root / "film.mp4").exists())
+        second = {"start":0.4, "end":1.0, "words":[["TWO",0.4]]}
+        (self.root / "sub_data.js").write_text("window.SUBS=" + json.dumps([first, second]))
+        self.render("--check")
+
     def test_no_subs_disables_nonempty_data(self):
         self.video()
         self.page()
@@ -166,6 +190,14 @@ class Pipeline(unittest.TestCase):
         self.page('{from:0.8,to:1.0,kind:"overlay",draw:()=>{ctx.fillStyle="#EAE2D3";ctx.fillRect(100,1040,200,100);}}')
         self.render("--check", "--no-subs")
 
+    def test_incomplete_bt2020_matrix_rejected(self):
+        for matrix in ("bt2020nc", "bt2020c"):
+            with self.subTest(matrix=matrix):
+                self.video("180x320", "-vf", "setparams=colorspace=" + matrix)
+                self.compress("-SkipCheck", "-UntaggedColor", "bt709", code=1, contains="Incomplete BT.2020")
+                self.assertFalse((self.root / "out.mp4").exists())
+                (self.root / "talk_mixed.mp4").unlink()
+
     def test_hdr_and_bt2020_rejected(self):
         self.video("180x320", "-vf", "setparams=colorspace=bt2020nc:color_trc=smpte2084:color_primaries=bt2020")
         self.compress("-SkipCheck", code=1, contains="HDR/BT.2020 input needs tone mapping")
@@ -229,14 +261,27 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(saved[0].read_text(), "local")
         self.assertEqual(keep.read_text(), "keep")
 
-    def test_installer_default_source_skills_ps51(self):
-        # Invoke install.ps1 WITHOUT -SourceSkills (catches PS 5.1 empty $PSScriptRoot in param defaults)
+    def check_default_installer(self, program, major):
+        exe = shutil.which(program)
+        if not exe:
+            self.skipTest(program + " is unavailable")
+        args = (exe, "-NoProfile")
+        if major == 5:
+            args += ("-ExecutionPolicy", "Bypass")
+        version = self.cmd(*args, "-Command", "$PSVersionTable.PSVersion.ToString()").strip()
+        self.assertTrue(version.startswith("5.1." if major == 5 else "7."), version)
         script = SUITE.parent / "clipper/scripts/install.ps1"
         ws = self.root / "default-ws"
         ws.mkdir()
-        out = self.cmd(*PS_BASE, "-File", script, "-Workspace", ws, contains="Installed")
+        self.cmd(*args, "-File", script, "-Workspace", ws, contains="Installed")
         self.assertTrue((ws / ".agents/skills/viral-video-clipper-suite/SKILL.md").is_file())
-        self.assertTrue((ws / ".agents/tools/sync_skills.py").is_file())
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", contains="skills validated")
+
+    def test_installer_default_source_skills_ps51(self):
+        self.check_default_installer("powershell.exe", 5)
+
+    def test_installer_default_source_skills_ps7(self):
+        self.check_default_installer("pwsh", 7)
 
 
 if __name__ == "__main__":

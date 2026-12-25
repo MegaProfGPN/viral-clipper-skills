@@ -138,7 +138,7 @@ def short_desc(desc: str, max_len: int = 120) -> str:
     return (cut if cut else single[: max_len - 1]) + "…"
 
 
-def scan_skills(skills_dir: pathlib.Path) -> tuple[list[dict], list[str]]:
+def scan_skills(skills_dir: pathlib.Path, *, pending_index: pathlib.Path | None = None) -> tuple[list[dict], list[str]]:
     """Scan all skill directories and return (records, validation_errors)."""
     if not skills_dir.is_dir():
         return [], [f"Skills directory not found: {skills_dir}"]
@@ -183,6 +183,10 @@ def scan_skills(skills_dir: pathlib.Path) -> tuple[list[dict], list[str]]:
             )
 
         for rel in find_broken_relative_links(skill_md, text):
+            # The master links to the generated file itself. Defer only that
+            # exact target while regenerating, never during --check.
+            if pending_index is not None and (skill_md.parent / rel).resolve() == pending_index:
+                continue
             errors.append(f"Broken relative link in {entry.name}/SKILL.md -> {rel}")
 
         records.append({
@@ -286,7 +290,8 @@ def atomic_write(path: pathlib.Path, data: bytes) -> None:
 
 
 def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: bool) -> int:
-    records, errors = scan_skills(skills_dir)
+    rebuilding = not check_only and not index_path.exists()
+    records, errors = scan_skills(skills_dir, pending_index=index_path.resolve() if rebuilding else None)
     expected = render_index(records)
 
     if check_only:
@@ -311,6 +316,8 @@ def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: boo
         return 1
 
     atomic_write(index_path, expected.encode("utf-8"))
+    if rebuilding:
+        return cmd_sync(skills_dir, index_path, check_only=True)
     print(f"Wrote {index_path} ({len(records)} skills)")
     return 0
 
