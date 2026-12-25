@@ -9,21 +9,9 @@ description: >-
 When triggered in **any workspace or new conversation**, follow these exact steps (Zero-Scan, hemat token):
 
 ## Step 1 — Ensure Bundle Skills Are Present in Current Workspace
-Check if `.agents/skills/viral-video-clipper-suite/SKILL.md` exists in the current working directory.
+Check for the master SKILL.md, scripts/render.mjs, ffmpeg-skill/scripts/check.py and the installed registry tool at .agents/tools/sync_skills.py. If they exist, continue to Step 2.
 
-- **If it ALREADY exists:** skip directly to Step 2.
-- **If NOT yet installed in this workspace:** **ask the user for confirmation first** before running any `git` / `npx` / `npm` installation command. Once approved, clone the `main` branch and create `.agents\skills` before copying:
-  ```powershell
-  # Option A (shallow clone of branch main — ask user before running):
-  git clone --branch main --depth 1 https://github.com/MegaProfGPN/viral-clipper-skills.git .tmp-clipper-skills
-  New-Item -ItemType Directory -Force -Path .agents\skills | Out-Null
-  Copy-Item -Recurse -Force .tmp-clipper-skills\skills\* .agents\skills\
-  Remove-Item -Recurse -Force .tmp-clipper-skills
-
-  # Option B (skills CLI — ask user before running npx):
-  npx skills add MegaProfGPN/viral-clipper-skills -s '*' -a antigravity --copy
-  ```
-  *(If offline and a local mirror directory is set via `$env:CLIPPER_SKILLS_DIR`, run `New-Item -ItemType Directory -Force -Path .agents\skills | Out-Null` and copy from `$env:CLIPPER_SKILLS_DIR` into `.agents\skills\` instead.)*
+Otherwise ask the user for confirmation before installing. Use [scripts/install.ps1](./scripts/install.ps1) from a complete local bundle with the project as the working directory. For an offline mirror pass -SourceSkills $env:CLIPPER_SKILLS_DIR pointing at skills/ with tools/ next to it. To install from GitHub, supply -Revision with a published 40-character commit SHA. An existing skill is preserved by default. Only if the user approves updating the launcher and master, pass -UpdateCore. This backs up the old core before replacing files and leaves other installed skills alone. Stop on any error.
 
 ## Step 2 — Load ONLY the Zero-Scan Master `SKILL.md`
 Read `.agents/skills/viral-video-clipper-suite/SKILL.md`, which routes to the auto-generated `.agents/skills/viral-video-clipper-suite/references/skills-index.md`.
@@ -35,7 +23,7 @@ Read `.agents/skills/viral-video-clipper-suite/SKILL.md`, which routes to the au
   $ffbin = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter "ffmpeg.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
   if ($ffbin) { $env:PATH = "$ffbin;" + $env:PATH }
   ```
-- **Python (`faster-whisper`, `yt-dlp`, `pysrt`, `numpy`, `pyyaml`):**
+- **Python (`faster-whisper`, `yt-dlp`, `pysrt`, `numpy`, `pyyaml`, Pillow):**
   Prefer `.venv\Scripts\python.exe` in the current workspace (or `$env:CLIPPER_PYTHON` if configured by the user). If missing, ask the user before creating `.venv` and installing packages.
 - **Node (`playwright-core`, `roughjs`):**
   Check if `node_modules\playwright-core` exists. If missing, **ask the user for confirmation** before running `npm init -y; npm install playwright-core roughjs`.

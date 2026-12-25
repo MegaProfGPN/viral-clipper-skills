@@ -11,9 +11,9 @@ description: >-
 > - Pilih 1–3 skill yang paling sesuai dari `references/skills-index.md`, lalu baca `SKILL.md` sub-skill tersebut hanya jika perlu detail flag/script.
 > - **Jika skill yang diminta tidak ada di indeks**, jalankan sinkronisasi dulu:
 >   ```powershell
->   python tools/sync_skills.py
+>   python .agents/tools/sync_skills.py
 >   ```
->   *(Untuk workspace yang memakai `.agents/skills/`, `sync_skills.py` mendeteksi otomatis atau gunakan `--skills-dir .agents/skills`.)*
+>   *(Di checkout repo gunakan tools/sync_skills.py. Installer menyalin alat ini ke .agents/tools/ untuk workspace Antigravity.)*
 
 ---
 
@@ -26,14 +26,21 @@ description: >-
    - Reframe 9:16: `ffmpeg-skill/scripts/fit.py 01_cut.mp4 --aspect 9:16 --fit crop --width 1080 --height 1920 -o 02_9x16.mp4` (tambahkan `--crop-x` atau `--crop-path` untuk multi-speaker)
    - Normalisasi & 30fps: `ffmpeg-skill/scripts/loudness.py 02_9x16.mp4 -I -14 --tp -1.0 -o 03_loud.mp4` → conform 30fps CFR (`talk_30fps.mp4`).
 3. **Transkripsi & Data Subtitle:** Jalankan [scripts/transcribe_clip.py](./scripts/transcribe_clip.py) (`faster-whisper` via FFmpeg PCM pipe, bebas bug PyAV Windows) untuk menghasilkan `transcript.json`, `sub_phrases.json`, dan `sub_data.js` (`window.SUBS`) dengan penyambungan jeda terkendali (`--max-gap 0.7`).
-4. **B-Roll Asli:** Jalankan [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) untuk memilih kandidat (judul/channel/URL), mengunduh thumbnail nyata (`> 15000` byte, anti-stale), dan menulis `assets/broll_meta.json` + `assets/broll_data.js` (identifier JS aman, bebas *canvas taint*).
+4. **B-Roll Asli:** Jalankan [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) untuk memilih kandidat (judul/channel/URL), mengunduh thumbnail nyata (`> 15000` byte, dekode Pillow, dan pemulihan saat gagal), dan menulis `assets/broll_meta.json` + `assets/broll_data.js` (identifier JS aman, bebas *canvas taint*).
 5. **Mix Backsound & SFX:** Campur musik instrumental lo-fi (low-pass ≤1800 Hz) + SFX *whoosh/pop* tersinkron ucapan dengan FFmpeg `sidechaincompress` → `-14 LUFS`, `-1.0 dBTP` (`talk_mixed.mp4`).
 6. **Komposisi & Render Anti-AI-Slop:** Gunakan template [templates/subtitled.html](./templates/subtitled.html) (memuat `sub_data.js` dan `assets/broll_data.js` bila ada; set `tone: 'light' | 'dark'` pada scene `cover`). Validasi dengan `node scripts/render.mjs page.html --check` (memeriksa B-roll, `window.SUBS`, tabrakan subtitle vs teks B-roll / kartu overlay, `FACE`, dan batas frame; tambahkan `--no-subs` bila memang tanpa subtitle) dan `--stills 2s --face`, lalu render `film_master.mp4`.
 7. **Kompresi & Verifikasi Akhir:** Kompres ke ~15–20 MB via [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) (mengutamakan `.venv\Scripts\python.exe` dan menjalankan `ffmpeg-skill/scripts/check.py <out.mp4> --platform reels --json-brief`), lalu cek visual akhir dengan `ffmpeg-skill/scripts/look.py`.
 
+**Aturan produksi**
+
+- Samakan DURATION dengan durasi stream video. Scene harus berada di dalam durasi asli dan memiliki frame yang terlihat setelah pergeseran visual. Gunakan template baru ketika memigrasi halaman lama.
+- Gunakan --no-subs pada setiap perintah bila subtitle sengaja dinonaktifkan. Untuk ekspor bersubtitle gunakan --require-subtitles. Pemeriksaan gagal bila tidak ada frame subtitle yang terlihat.
+- Jika assets/.broll-failed muncul, ulangi unduhan. Hapus penanda secara manual hanya setelah memeriksa dan memilih kembali aset lama. Kesalahan input sebelum unduhan tidak mengubah aset.
+- Periksa kode keluar kompresi. Gunakan -CheckScript untuk validator khusus. -SkipCheck hanya untuk keluaran sementara yang tidak diverifikasi. Lakukan tone mapping HDR ke SDR lebih dulu.
+
 **Kontrak Environment Windows:**
 - FFmpeg: prepended dari `$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Gyan.FFmpeg*\...\bin`.
-- Python: selalu gunakan `.venv\Scripts\python.exe` (`faster-whisper`, `yt-dlp`, `pysrt`, `numpy`, `pyyaml`).
+- Python: selalu gunakan `.venv\Scripts\python.exe` (`faster-whisper`, `yt-dlp`, `pysrt`, `numpy`, `pyyaml`, Pillow).
 - Node: `playwright-core`, `roughjs`, dan Chrome/Chromium lokal.
 
 **Helper & Referensi Internal (baca hanya jika perlu):**
@@ -46,7 +53,7 @@ description: >-
 
 ## 2. Alur Pendaftaran & Penambahan Skill Baru
 
-Seluruh pendaftaran skill dikelola otomatis oleh `tools/sync_skills.py`:
+Dalam checkout repo, hilangkan awalan .agents/ pada perintah di bawah. Seluruh pendaftaran skill dikelola otomatis oleh `tools/sync_skills.py`:
 
 1. **Wawancara Kebutuhan (jika `grill-me` tersedia):** Gunakan skill/perintah `grill-me` untuk mewawancarai pengguna mengenai:
    - **Tujuan** skill (masalah spesifik yang diselesaikan & output yang diharapkan)
@@ -54,11 +61,11 @@ Seluruh pendaftaran skill dikelola otomatis oleh `tools/sync_skills.py`:
    - **Dependensi** (CLI, paket Python/Node, atau layanan eksternal)
 2. **Tambah Skill Secara Aman:**
    ```powershell
-   python tools/sync_skills.py add <folder-atau-url>
+   python .agents/tools/sync_skills.py add <folder-atau-url>
    ```
-   Perintah ini akan menampilkan seluruh isi file dan daftar script di kandidat skill, meminta persetujuan pengguna, menolak menimpa skill yang sudah ada, menyalin ke `skills/<nama>/`, mencatat sumber di `skills-lock.json`, lalu otomatis memperbarui `references/skills-index.md`.
+   Perintah ini akan menampilkan daftar file dan script di kandidat skill, meminta persetujuan pengguna, menolak menimpa skill yang sudah ada, menyalin ke `skills/<nama>/`, mencatat sumber di `skills-lock.json`, lalu otomatis memperbarui `references/skills-index.md`.
 3. **Validasi Indeks & Integritas Skill:**
    ```powershell
-   python tools/sync_skills.py --check
+   python .agents/tools/sync_skills.py --check
    ```
    Memeriksa kesesuaian nama folder vs frontmatter `name`, duplikasi nama, panjang/kekosongan `description` (≤ 1024 karakter), link relatif rusak, dan kesegaran `references/skills-index.md`.

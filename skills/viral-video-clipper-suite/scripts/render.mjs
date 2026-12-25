@@ -8,13 +8,14 @@
 //   node render.mjs page.html --check [--no-subs]     check b-roll scenes + subtitle FACE/overlap/bounds
 //   node render.mjs page.html shot --stills 5s,12s    full frames over the recording (add --face for recording + FACE only)
 //   node render.mjs page.html film.jpg --sheet 1      contact sheet every N seconds (--from s --to s)
-//   node render.mjs page.html film.mp4                finished film with b-roll + subtitles + original sound
+//   node render.mjs page.html film.mp4 [--no-subs | --require-subtitles]   preflight + render
 //   node render.mjs page.html b-roll.webm             alpha layer (VP9)
 //   node render.mjs page.html b-roll.mov              alpha layer (ProRes 4444)
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { resolve, join, parse, dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 
 async function loadChromium() {
@@ -29,16 +30,23 @@ const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i < 0 ? undefined : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
 const pagePath = args[0], outArg = args[1] && !args[1].startsWith('--') ? args[1] : null;
 const mode = opt('--check') ? 'check' : opt('--stills') ? 'stills' : opt('--sheet') ? 'sheet' : 'video';
-const noSubs = Boolean(opt('--no-subs'));
+const noSubs = args.includes('--no-subs');
+// Strict export runs the same checks as --check, before opening the output.
+const strict = args.includes('--require-subtitles');
+if (strict && noSubs) { console.error('Choose either --require-subtitles or --no-subs'); process.exit(1); }
 if (!pagePath || (mode !== 'check' && !outArg)) { console.error('usage: node render.mjs page.html <film.mp4|b-roll.webm|b-roll.mov|name> [--check [--no-subs]] [--stills 5s,12s [--face]] [--sheet N [--from s --to s]]'); process.exit(1); }
 
 const probeVideo = file => {
-  const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,codec_name:stream_side_data=rotation:format=duration', '-of', 'json', file]).toString());
+  const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,codec_name,duration,start_time:stream_side_data=rotation:format=duration,start_time', '-of', 'json', file]).toString());
   const v = j.streams.find(s => s.codec_type === 'video'), a = j.streams.find(s => s.codec_type === 'audio');
+  if (!v) throw new Error('No video stream in ' + file);
   let w = v.width, h = v.height;
   const rot = Math.abs(Number(v.side_data_list?.find(d => d.rotation !== undefined)?.rotation || 0));
   if (rot === 90 || rot === 270) [w, h] = [h, w];
-  return { w, h, duration: Number(j.format.duration), audio: a?.codec_name || null };
+  const offset = (Number(v.start_time) - Number(j.format.start_time)) || 0;
+  const duration = Number(v.duration) || Number(j.format.duration) - offset;
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('Invalid video duration in ' + file);
+  return { w, h, duration, offset, audio: a?.codec_name || null };
 };
 
 const chromium = await loadChromium();
@@ -51,7 +59,7 @@ const fonts = [];
 page.on('console', m => { if (/^font not loaded/.test(m.text())) fonts.push(m.text()); });
 const fail = async msg => { console.error(msg); await browser.close(); process.exit(1); };
 
-const url = q => 'file://' + resolve(pagePath) + '?' + new URLSearchParams({ render: '1', ...q });
+const url = q => pathToFileURL(resolve(pagePath)).href + '?' + new URLSearchParams({ render: '1', ...q });
 await page.goto(url({}));
 await page.evaluate(() => Promise.resolve(window.ready));
 const meta = await page.evaluate(() => ({
@@ -68,14 +76,43 @@ const meta = await page.evaluate(() => ({
   hasSubtitles: typeof window.drawSubtitles === 'function',
   subsCount: Array.isArray(window.SUBS) ? window.SUBS.length : 0,
 }));
-if (!meta.hasDraw || !meta.FRAMES || !meta.FPS || !Array.isArray(meta.SCENES)) await fail('page must define window.draw(frame), FRAMES, FPS and SCENES (start from templates/subtitled.html) ' + errors.join('; '));
+if (!meta.hasDraw || !Number.isSafeInteger(meta.FRAMES) || meta.FRAMES <= 0 || !Number.isFinite(meta.FPS) || meta.FPS <= 0 || !Array.isArray(meta.SCENES)) await fail('page must define window.draw(frame), FRAMES, FPS and SCENES (start from templates/subtitled.html) ' + errors.join('; '));
+const failedBatch = join(dirname(resolve(pagePath)), 'assets', '.broll-failed');
+if (existsSync(failedBatch)) await fail('B-roll refresh failed. Retry fetch_broll_thumb.py or explicitly restore the previous batch before rendering.');
 const videoPath = resolve(dirname(resolve(pagePath)), meta.VIDEO);
 if (!existsSync(videoPath)) await fail(`VIDEO = '${meta.VIDEO}' not found next to the page (${videoPath})`);
 const vid = probeVideo(videoPath);
 if (Math.abs(vid.w / vid.h - meta.W / meta.H) > 0.01) await fail(`the page is ${meta.W}x${meta.H} but the video is ${vid.w}x${vid.h}: set W and H to the video's shape`);
 const scale = vid.w / meta.W;
-if (Math.abs(meta.FRAMES / meta.FPS - vid.duration) > 0.5) console.warn(`⚠ DURATION is ${(meta.FRAMES / meta.FPS).toFixed(2)} s but the video is ${vid.duration.toFixed(2)} s`);
+const frameCount = Math.max(1, Math.round(vid.duration * meta.FPS));
+if (Math.abs(meta.FRAMES - frameCount) > 1) {
+  await fail(`DURATION mismatch: page has ${meta.FRAMES} frames, video needs ${frameCount}. Set DURATION to ${vid.duration} s.`);
+}
+meta.FRAMES = frameCount;
+const firstFrame = seconds => Math.ceil(seconds * meta.FPS - 1e-8);
+const S = meta.SCENES.map((s, index) => ({ ...s, index }));
+for (const s of S) {
+  const from = s.speechFrom ?? s.from, to = s.speechTo ?? s.to;
+  if (!['overlay', 'cover'].includes(s.kind)) await fail(`scene ${s.index}: use 'overlay' or 'cover'`);
+  if (![from, to, s.from, s.to].every(Number.isFinite) || from < 0 || to <= from || to > vid.duration + 1e-6 ||
+      s.from < 0 || s.to > vid.duration + 1e-6) {
+    await fail(`scene ${s.index}: invalid range ${from}–${to}s for video 0–${vid.duration}s`);
+  }
+  if (firstFrame(s.from) >= Math.min(frameCount, firstFrame(s.to))) await fail(`scene ${s.index}: no visible frame after visual lead`);
+}
+S.sort((a, b) => a.from - b.from);
+for (let i = 1; i < S.length; i++) {
+  if (S[i].from < S[i - 1].to - 0.001) await fail(`scenes ${S[i - 1].index} and ${S[i].index} overlap`);
+}
 if (scale !== 1) { await page.goto(url({ scale })); await page.evaluate(() => Promise.resolve(window.ready)); }
+await page.evaluate(({ frameCount, noSubs }) => {
+  window.FRAMES = frameCount;
+  if (noSubs) {
+    window.SUBS = [];
+    window.drawSubtitles = undefined;
+  }
+}, { frameCount, noSubs });
+if (noSubs) meta.hasSubtitles = false;
 const VW = Math.round(meta.W * scale), VH = Math.round(meta.H * scale);
 const at = v => String(v).trim().endsWith('s') ? Math.round(parseFloat(v) * meta.FPS) : Number(v);
 const secs = f => (f / meta.FPS).toFixed(2) + 's';
@@ -84,7 +121,7 @@ const done = async code => { rmSync(tmp, { recursive: true, force: true }); awai
 
 const videoFrame = (f, width) => {
   const file = join(tmp, `v${f}.jpg`);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(f / meta.FPS), '-i', videoPath, '-frames:v', '1', '-vf', `scale=${width}:-2`, '-q:v', '3', file]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(vid.offset + f / meta.FPS), '-i', videoPath, '-frames:v', '1', '-vf', `scale=${width}:-2`, '-q:v', '3', file]);
   return 'data:image/jpeg;base64,' + readFileSync(file).toString('base64');
 };
 await page.evaluate(() => {
@@ -115,15 +152,9 @@ const kindAt = f => meta.SCENES.find(s => f / meta.FPS >= s.from && f / meta.FPS
 const over = async (f, width, label, face) => Buffer.from(await page.evaluate(([f, bg, label, width, face]) => window.__over(f, bg, label, width, face), [f, videoFrame(f, width), label, width, face]), 'base64');
 const tile = (cols, rows, width, out) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(tmp, 'f%04d.jpg'), '-vf', `scale=${width}:-2,tile=${cols}x${rows}:padding=6:color=white`, '-frames:v', '1', out]);
 
-if (mode === 'check') {
+if (mode === 'check' || strict || (mode === 'video' && !noSubs && meta.hasSubtitles)) {
   const problems = [], warnings = [], notes = [];
-  const S = meta.SCENES.slice().sort((a, b) => a.from - b.from), dur = meta.FRAMES / meta.FPS;
-  S.forEach((s, i) => {
-    if (!['overlay', 'cover'].includes(s.kind)) problems.push(`scene ${i} (${s.from}–${s.to}s) has kind '${s.kind}': use 'overlay' or 'cover'`);
-    if (!(s.to > s.from)) problems.push(`scene ${i} ends before it starts (${s.from}–${s.to}s)`);
-    if (s.from < 0 || s.to > dur + 0.01) problems.push(`scene ${i} (${s.from}–${s.to}s) runs outside the video (0–${dur.toFixed(2)}s)`);
-    if (i && s.from < S[i - 1].to - 0.001) problems.push(`scenes ${i - 1} and ${i} overlap (${S[i - 1].from}–${S[i - 1].to}s and ${s.from}–${s.to}s)`);
-  });
+  const dur = meta.FRAMES / meta.FPS;
 
   // Pass 1: B-roll scenes only (window.draw)
   // Pass 2: Dedicated subtitle layer (window.drawSubtitles), checked across ALL frames for:
@@ -181,10 +212,10 @@ if (mode === 'check') {
   });
 
   const t = f => secs(f);
-  for (const [i, s] of S.entries()) {
-    const f0 = Math.ceil(s.from * meta.FPS), f1 = Math.min(r.length, Math.ceil(s.to * meta.FPS));
+  for (const s of S) {
+    const i = s.index;
+    const f0 = firstFrame(s.from), f1 = Math.min(r.length, firstFrame(s.to));
     const fr = r.slice(f0, f1);
-    if (!fr.length) continue;
     if (s.kind === 'cover') {
       const h0 = f0 + Math.ceil((meta.IN + .1) * meta.FPS), h1 = f1 - Math.ceil((meta.OUT + .1) * meta.FPS);
       const leak = r.slice(h0, h1).findIndex(x => x.opaque < .985);
@@ -241,6 +272,7 @@ if (mode === 'check') {
   }
   if (meta.hasSubtitles && !noSubs) {
     subFramesDrawn = subFrames.filter(x => x.any > 0).length;
+    if (meta.subsCount && !subFramesDrawn) problems.push('No visible subtitles in the video. Check SUBS timestamps and drawSubtitles().');
     const worstSubFace = subFrames.reduce((m, x, f) => x.face > m.v ? { v: x.face, f } : m, { v: 0, f: 0 });
     if (worstSubFace.v > .03) {
       problems.push(`subtitle layer covers ${(worstSubFace.v * 100).toFixed(0)}% of FACE at ${t(worstSubFace.f)}. Move subtitles below FACE.`);
@@ -308,7 +340,7 @@ if (mode === 'check') {
   errors.forEach(e => problems.push(`page error: ${e}`));
   problems.forEach(p => console.log('✗ ' + p));
   console.log(problems.length ? `${problems.length} problem(s)` : '✓ covers opaque, overlays & subtitles off FACE, speech anchors between words, no text off frame');
-  await done(problems.length ? 2 : 0);
+  if (problems.length || mode === 'check') await done(problems.length ? 2 : 0);
 }
 
 if (mode === 'stills') {
@@ -343,10 +375,10 @@ if (mode === 'stills') {
   if (!['.mp4', '.webm', '.mov'].includes(ext)) await fail('output must end in .mp4 (the finished film), .webm or .mov (the b-roll alone, with alpha)');
   if (ext !== '.mov' && (VW % 2 || VH % 2)) await fail(`the video is ${VW}x${VH}: H.264/VP9 need even width and height`);
   const pipeIn = ['-f', 'image2pipe', '-framerate', String(meta.FPS), '-c:v', 'png', '-i', '-'];
-  const film = ['-i', videoPath, ...pipeIn,
+  const film = ['-itsoffset', String(-vid.offset), '-i', videoPath, ...pipeIn,
     '-filter_complex', `[0:v]scale=${VW}:${VH},setsar=1,fps=${meta.FPS}[base];[base][1:v]overlay=0:0:format=auto:eof_action=pass,format=yuv420p[v]`,
     '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-profile:v', 'high',
-    ...(vid.audio === 'aac' ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', '192k']), '-movflags', '+faststart', '-t', String(vid.duration)];
+    ...(vid.audio === 'aac' ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', '192k']), '-movflags', '+faststart', '-t', String(frameCount / meta.FPS)];
   const layer = {
     '.webm': [...pipeIn, '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-auto-alt-ref', '0', '-crf', '24', '-b:v', '0', '-row-mt', '1', '-an'],
     '.mov': [...pipeIn, '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0', '-an'],
@@ -377,6 +409,7 @@ if (mode === 'stills') {
   const took = ((Date.now() - started) / 1000).toFixed(0);
   if (ext === '.mp4') {
     const o = probeVideo(outArg);
+    if (Math.round(o.duration * meta.FPS) !== frameCount) await fail('Output frame count differs from the checked video duration');
     console.log(`rendered ${o.w}x${o.h}, ${o.duration.toFixed(2)} s, sound: ${o.audio || 'none'} (${took} s) -> ${outArg}`);
     if (!o.audio && vid.audio) await fail('the recording has sound but the film does not');
   } else {
