@@ -20,7 +20,7 @@ user-invocable: true
 FFmpeg / FFprobe 已随 App 进入 Product 受管目录；纯 CLI 安装仍要求系统
 `ffmpeg ≥ 6`。缺 Chrome 会明确报错，不要试图绕过——没有它就没有字幕层和动画层。
 
-先读取并执行 [业务 Skill 的阶段合同](../../references/business-workflow-contract.md)
+先读取并执行 [业务 Skill 的阶段合同](https://github.com/Agentchengfeng/chengfeng-videocut-skills/blob/main/references/business-workflow-contract.md)（上游仓库文档，未随本地 bundle 打包）
 里的「结论等级」一节。**导出不进剪辑状态机**：它不改任何项目文件、不做 CAS 写入、
 不推进 stage，产出是一个新文件，重跑一次就覆盖。所以它不需要确认卡。
 

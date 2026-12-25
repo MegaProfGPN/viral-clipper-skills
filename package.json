@@ -1,13 +1,32 @@
 {
-  "name": "project-clipper_genta",
+  "name": "viral-clipper-skills",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "All-in-one 84 AI Agent Skills bundle for 9:16 short-form video clipping (TikTok, Instagram Reels, YouTube Shorts) with word-synced faster-whisper subtitles, real B-roll, Rough.js motion graphics, and FFmpeg QC on Windows/PowerShell.",
+  "main": "skills/viral-video-clipper-suite/scripts/render.mjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "python -m unittest skills/viral-video-clipper-suite/tests/test_suite_scripts.py -v"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "ai-agent-skills",
+    "video-clipper",
+    "youtube-shorts",
+    "tiktok",
+    "instagram-reels",
+    "ffmpeg",
+    "faster-whisper",
+    "subtitles",
+    "motion-graphics",
+    "roughjs",
+    "playwright",
+    "remotion",
+    "hyperframes",
+    "windows-powershell"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MegaProfGPN/viral-clipper-skills.git"
+  },
+  "author": "MegaProfGPN",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

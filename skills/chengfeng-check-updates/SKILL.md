@@ -113,7 +113,7 @@ Skills 更新身份自证还需要 Git；Windows 可用 `winget install Git.Git`
 
 云端转录另需火山引擎凭证：`node "<插件根>/scripts/videocut-cli.cjs" config set transcription.apiKey <key>`。
 
-详细协议见 [Runtime 与产品契约](../../references/runtime-and-product-contract.md)。
+详细协议见 [Runtime 与产品契约](https://github.com/Agentchengfeng/chengfeng-videocut-skills/blob/main/references/runtime-and-product-contract.md)（上游 `Agentchengfeng/chengfeng-videocut-skills` 仓库文档，未随本地 bundle 打包）。
 
 ## Skills 更新：inspect 与激活
 

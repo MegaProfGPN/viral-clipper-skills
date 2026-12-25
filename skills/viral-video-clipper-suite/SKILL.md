@@ -1,7 +1,7 @@
 ---
 name: viral-video-clipper-suite
 description: >-
-  Master skill 1 rangkap (Zero-Scan & hemat token) yang menyatukan seluruh 82 skill video/clipper + 5 engine GitHub di proyek ini lengkap dengan daftar kegunaan masing-masing secara inline, sehingga AI agent tidak perlu memindai ulang folder `.agents/skills/`. Gunakan skill ini kapan pun user ingin membuat, memotong, memperbaiki, memberi subtitle 0ms, B-roll asli, grafik animasi Anti-AI-Slop, backsound + SFX auto-ducking, color grading, ekspor CapCut, atau kompresi video short 9:16 (TikTok / IG Reels / YouTube Shorts).
+  Master skill 1 rangkap (Zero-Scan & hemat token) yang menyatukan 82 sub-skill video/clipper (bagian dari bundle 84 skill di `skills/`, plus 5 engine GitHub opsional) lengkap dengan daftar kegunaan masing-masing secara inline, sehingga AI agent tidak perlu memindai ulang folder `.agents/skills/`. Gunakan skill ini kapan pun user ingin membuat, memotong, memperbaiki, memberi subtitle word-synced (`faster-whisper`), B-roll asli, grafik animasi Anti-AI-Slop, backsound + SFX auto-ducking, color grading, ekspor CapCut, atau kompresi video short 9:16 (TikTok / IG Reels / YouTube Shorts).
 ---
 
 # Viral Video Clipper Suite — Master `SKILL.md` (Zero-Scan / Hemat Token)
@@ -32,8 +32,8 @@ description: >-
 
 **Helper & Referensi Internal (baca hanya jika perlu):**
 - Playbook Anti-AI-Slop: [references/anti-ai-slop-playbook.md](./references/anti-ai-slop-playbook.md)
-- Spesifikasi Audio & Subtitle 0ms: [references/audio-subtitle-specs.md](./references/audio-subtitle-specs.md)
-- Panduan 5 Engine Clipper (`engines/`): [references/clipper-engines.md](./references/clipper-engines.md)
+- Spesifikasi Audio & Subtitle Word-Synced: [references/audio-subtitle-specs.md](./references/audio-subtitle-specs.md)
+- Panduan 5 Engine Clipper Opsional (`engines/`): [references/clipper-engines.md](./references/clipper-engines.md)
 
 ---
 
@@ -65,8 +65,8 @@ description: >-
 19. `color-grading-finishing` — Arahan kreatif *color finishing*, *shot matching*, proteksi warna kulit (*skin-tone*), dan QC warna.
 20. `capcut-edit` — Baca & tulis langsung draft proyek **CapCut Desktop Free / JianYing** (subtitle, timing, speed, volume, keyframe Ken Burns).
 
-### C. Subtitle 0 ms, Transkripsi & Caption Viral (3 Skill)
-21. `faster-whisper` — Speech-to-text lokal super cepat (`word_timestamps=True` + VAD) untuk subtitle anti-telat 0 ms.
+### C. Subtitle Word-Synced, Transkripsi & Caption Viral (3 Skill)
+21. `faster-whisper` — Speech-to-text lokal super cepat (`word_timestamps=True` + VAD) untuk subtitle word-synced.
 22. `tiktok-captions` — Pola hook, SEO caption, safe-zone 9:16, dan ritme baca khusus TikTok/Reels.
 23. `remotion-captions` — Transkripsi, tampilan, dan animasi karaoke caption per-kata di Remotion.
 
@@ -112,7 +112,7 @@ description: >-
 56. `remotion-upgrade` — Upgrade versi paket Remotion.
 57. `remotion-license` — Informasi lisensi & manajemen member Remotion.
 
-### H. HyperFrames Suite & Block Animasi Siap Pakai (14 Skill)
+### H. HyperFrames Suite & Block Animasi Siap Pakai (15 Skill)
 58. `hyperframes` — Framework render HTML/CSS/JS menjadi MP4 untuk launch film, explainer, title card, dan klip vertikal.
 59. `hyperframes-cli` — CLI scaffold, inspeksi frame, edit timeline, preview, dan render HyperFrames.
 60. `hyperframes-registry` — Katalog ~450 block siap pakai (CRT scanlines, glitch, film grain, chart, kinetic type, transisi).

@@ -25,7 +25,7 @@ Studio 状态的唯一写入者。
 **用户只在三处说话**：同源项目选继续还是重来（仅剪过时）、Studio 复核、完成确认。
 其余一律单向汇报，不停下等回复。**每步的完成判据是它的产出物**：没出表，不算完成。
 
-先读取并执行 [业务 Skill 的阶段合同](../../references/business-workflow-contract.md)。
+先读取并执行 [业务 Skill 的阶段合同](https://github.com/Agentchengfeng/chengfeng-videocut-skills/blob/main/references/business-workflow-contract.md)（上游仓库文档，未随本地 bundle 打包）。
 本文步骤与合同阶段的对应：1=preflight+Product state readback，5=proposal+Product CAS，
 审核=project-level review binding。合同后三个阶段（确认、执行、验收）属于导出 Skill。
 
