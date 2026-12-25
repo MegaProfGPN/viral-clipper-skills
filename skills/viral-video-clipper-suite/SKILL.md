@@ -13,13 +13,17 @@ description: >-
 
 ## 1. Alur Cepat Produksi Clipper 9:16 (Anti-AI-Slop)
 
-1. **Unduh & Cari Momen Viral:** Ambil metadata + subtitle dulu via `yt-dlp`, pilih Top 5 timestamp (45–75 dtk), lalu unduh hanya potongan terpilih 1080p (`--download-sections`).
-2. **Crop 9:16 & Base 30fps:** Cek framing via `ffmpeg-skill/scripts/look.py` → `cut.py` → `crop.py` → `fit.py` (1080×1920) → `loudness.py --target -14` → conform 30fps + grade tipis + grain halus.
-3. **Subtitle 0 ms (Tanpa Frame Kosong):** Jalankan [scripts/transcribe_clip.py](./scripts/transcribe_clip.py) (`faster-whisper` via FFmpeg PCM pipe, bebas bug PyAV Windows). Tampilkan 100% kata ucapan secara kontinu tanpa celah kosong.
-4. **B-Roll Asli:** Jalankan [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) untuk mengambil thumbnail/artefak nyata + `broll_data.js` base64 (bebas error *canvas taint*).
-5. **Backsound & SFX:** Campur musik instrumental lo-fi (low-pass ≤1800 Hz) + SFX *whoosh/pop* tersinkron ucapan dengan FFmpeg `sidechaincompress` → `-14 LUFS`, `-1.0 dBTP`.
-6. **Animasi Organik Anti-AI-Slop:** Gunakan template [templates/subtitled.html](./templates/subtitled.html) (memuat `sub_data.js` dan `assets/broll_data.js` bila ada) bersama kertas arsip `#EAE2D3`, `Rough.js` (line-boil 6 Hz), easing `power4`, tanpa kotak UI putih kaku/neon gelap. Render melalui [scripts/render.mjs](./scripts/render.mjs) agar lapisan subtitle (`window.drawSubtitles`) dirender di semua frame dan diperiksa `--check` tanpa mengubah `window.SCENES`.
-7. **QA & Kompresi Ringan:** Jalankan `--check` & `--stills` → render MP4 → kompres ke ~15–20 MB via [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) → verifikasi `check.py --platform reels` & `look.py`.
+1. **Unduh & Cari Momen Viral (Ingest):** Ambil metadata + subtitle dulu via `yt-dlp`, pilih momen terbaik, lalu unduh hanya potongan terpilih 1080p (`--download-sections`) → `raw_clip.mp4`.
+2. **Cut, Crop 9:16 & Base 30fps:**
+   - Cek framing: `ffmpeg-skill/scripts/look.py raw_clip.mp4 -o raw_sheet.png --safe reels`
+   - Potong tepat: `ffmpeg-skill/scripts/cut.py raw_clip.mp4 --start <S> --end <E> -o 01_cut.mp4`
+   - Reframe 9:16: `ffmpeg-skill/scripts/fit.py 01_cut.mp4 --aspect 9:16 --fit crop --width 1080 --height 1920 -o 02_9x16.mp4` (tambahkan `--crop-x` atau `--crop-path` untuk multi-speaker)
+   - Normalisasi & 30fps: `ffmpeg-skill/scripts/loudness.py 02_9x16.mp4 -I -14 --tp -1.0 -o 03_loud.mp4` → conform 30fps CFR (`talk_30fps.mp4`).
+3. **Transkripsi & Data Subtitle:** Jalankan [scripts/transcribe_clip.py](./scripts/transcribe_clip.py) (`faster-whisper` via FFmpeg PCM pipe, bebas bug PyAV Windows) untuk menghasilkan `transcript.json`, `sub_phrases.json`, dan `sub_data.js` (`window.SUBS`) dengan penyambungan jeda terkendali (`--max-gap 0.7`).
+4. **B-Roll Asli:** Jalankan [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) untuk memilih kandidat (judul/channel/URL), mengunduh thumbnail nyata (`> 15000` byte), dan menulis `assets/broll_meta.json` + `assets/broll_data.js` (identifier JS aman, bebas *canvas taint*).
+5. **Mix Backsound & SFX:** Campur musik instrumental lo-fi (low-pass ≤1800 Hz) + SFX *whoosh/pop* tersinkron ucapan dengan FFmpeg `sidechaincompress` → `-14 LUFS`, `-1.0 dBTP` (`talk_mixed.mp4`).
+6. **Komposisi & Render Anti-AI-Slop:** Gunakan template [templates/subtitled.html](./templates/subtitled.html) (memuat `sub_data.js` dan `assets/broll_data.js` bila ada) bersama kertas arsip `#EAE2D3`, `Rough.js` (line-boil 6 Hz), dan easing `power4`. Validasi dengan `node scripts/render.mjs page.html --check` & `--stills` (memeriksa B-roll + lapisan subtitle terhadap `FACE` dan batas frame), lalu render `film_master.mp4`.
+7. **Kompresi & Verifikasi Akhir:** Kompres ke ~15–20 MB via [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) (mengutamakan `.venv\Scripts\python.exe` dan menjalankan `ffmpeg-skill/scripts/check.py <out.mp4> --platform reels --json-brief`), lalu cek visual akhir dengan `ffmpeg-skill/scripts/look.py`.
 
 **Kontrak Environment Windows:**
 - FFmpeg: prepended dari `$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Gyan.FFmpeg*\...\bin`.
