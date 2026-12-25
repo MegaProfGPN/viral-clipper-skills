@@ -3,7 +3,7 @@
 param(
     [string]$Workspace = (Get-Location).Path,
     [Parameter(ParameterSetName = 'Local')]
-    [string]$SourceSkills = (Join-Path $PSScriptRoot '..\..'),
+    [string]$SourceSkills = '',
     [Parameter(Mandatory, ParameterSetName = 'Git')]
     [ValidatePattern('^[0-9a-fA-F]{40}$')][string]$Revision,
     [switch]$UpdateCore
@@ -64,6 +64,10 @@ function Install-ClipperBundle([string]$Source) {
 }
 
 if ($PSCmdlet.ParameterSetName -eq 'Local') {
+    if (-not $SourceSkills) {
+        $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+        $SourceSkills = Join-Path $scriptDir '..\..'
+    }
     Install-ClipperBundle $SourceSkills
     return
 }

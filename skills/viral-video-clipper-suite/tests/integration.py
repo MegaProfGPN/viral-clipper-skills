@@ -229,6 +229,15 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(saved[0].read_text(), "local")
         self.assertEqual(keep.read_text(), "keep")
 
+    def test_installer_default_source_skills_ps51(self):
+        # Invoke install.ps1 WITHOUT -SourceSkills (catches PS 5.1 empty $PSScriptRoot in param defaults)
+        script = SUITE.parent / "clipper/scripts/install.ps1"
+        ws = self.root / "default-ws"
+        ws.mkdir()
+        out = self.cmd(*PS_BASE, "-File", script, "-Workspace", ws, contains="Installed")
+        self.assertTrue((ws / ".agents/skills/viral-video-clipper-suite/SKILL.md").is_file())
+        self.assertTrue((ws / ".agents/tools/sync_skills.py").is_file())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
