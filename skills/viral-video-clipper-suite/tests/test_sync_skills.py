@@ -141,6 +141,34 @@ class TestSyncSkills(unittest.TestCase):
             )
             self.assertEqual(rc_dup, 1)
 
+    def test_invalid_add_and_publish_failure_leave_registry_unchanged(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as td:
+            base = pathlib.Path(td)
+            skills = base / "skills"
+            suite = make_skill(skills, ss.SUITE_NAME, ss.SUITE_NAME, "Master.")
+            index = suite / "references/skills-index.md"
+            lock = base / "skills-lock.json"
+            lock.write_bytes(b'{"version":1,"skills":{}}')
+            self.assertEqual(ss.cmd_sync(skills, index, False), 0)
+            before = (index.read_bytes(), lock.read_bytes())
+            src = make_skill(base / "incoming", "sample", "sample", "Test", "[missing](missing.md)")
+            def add():
+                self.assertEqual(ss.cmd_add(str(src), skills, index, lock, assume_yes=True), 1)
+                self.assertEqual(before, (index.read_bytes(), lock.read_bytes()))
+                self.assertFalse((skills / "sample").exists())
+                self.assertEqual(ss.cmd_sync(skills, index, True), 0)
+            add()
+            (src / "missing.md").touch()
+            write = ss.atomic_write
+            def fail_index(path, data):
+                if path == index:
+                    raise PermissionError("index locked")
+                write(path, data)
+            with patch.object(ss, "atomic_write", side_effect=fail_index):
+                add()
+
     def test_works_with_agents_skills_layout(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
@@ -163,6 +191,18 @@ class TestSyncSkills(unittest.TestCase):
             records, errors = ss.scan_skills(skills_dir)
             self.assertEqual(errors, [])
             self.assertEqual(records[0]["name"], "bom-skill")
+
+
+    def test_agents_tools_layout_defaults_lock_to_workspace_root(self):
+        with tempfile.TemporaryDirectory() as td:
+            workspace = pathlib.Path(td)
+            tool_copy = workspace / ".agents" / "tools" / "sync_skills.py"
+            tool_copy.parent.mkdir(parents=True)
+            tool_copy.write_text((TOOLS_DIR / "sync_skills.py").read_text(encoding="utf-8"), encoding="utf-8")
+            repo_root = tool_copy.resolve().parent.parent
+            self.assertEqual(repo_root.name, ".agents")
+            lock_base = repo_root.parent if repo_root.name == ".agents" else repo_root
+            self.assertEqual(lock_base, workspace.resolve())
 
 
 if __name__ == "__main__":

@@ -1,36 +1,89 @@
+[CmdletBinding(DefaultParameterSetName = 'Validate')]
 param(
-    [Parameter(Mandatory = $true)][string]$InputPath,
-    [Parameter(Mandatory = $true)][string]$OutputPath,
-    [int]$Crf = 24,
+    [Parameter(Mandatory, Position = 0)][string]$InputPath,
+    [Parameter(Mandatory, Position = 1)][string]$OutputPath,
+    [ValidateRange(0, 51)][int]$Crf = 24,
     [string]$MaxRate = "3500k",
-    [string]$CheckScript = ""
+    [Parameter(ParameterSetName = 'Validate')][string]$CheckScript,
+    [Parameter(ParameterSetName = 'Unchecked')][switch]$SkipCheck,
+    [ValidateSet('bt709', 'smpte170m', 'bt470bg')][string]$UntaggedColor = 'bt709'
 )
 
-$ffbin = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter "ffmpeg.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
-if ($ffbin) { $env:PATH = "$ffbin;" + $env:PATH }
-
-ffmpeg -v error -y -i $InputPath `
-  -c:v libx264 -preset slow -crf $Crf -maxrate $MaxRate -bufsize 7000k `
-  -profile:v high -pix_fmt yuv420p `
-  -x264-params colorprim=bt709:transfer=bt709:colormatrix=bt709 `
-  -c:a copy -movflags +faststart $OutputPath
-
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-$sz = (Get-Item $OutputPath).Length
-Write-Output ("COMPACT SIZE: {0:N2} MB ({1} bytes)" -f ($sz / 1MB), $sz)
-
-if (-not $CheckScript) {
-    if (Test-Path ".agents\skills\ffmpeg-skill\scripts\check.py") {
-        $CheckScript = ".agents\skills\ffmpeg-skill\scripts\check.py"
-    } else {
-        $relCheck = Join-Path $PSScriptRoot "..\..\ffmpeg-skill\scripts\check.py"
-        if (Test-Path $relCheck) { $CheckScript = (Resolve-Path $relCheck).Path }
+$ErrorActionPreference = 'Stop'
+if ($SkipCheck) {
+    Write-Warning 'UNCHECKED: Reels verification skipped by -SkipCheck.'
+} else {
+    if (-not $CheckScript) {
+        $CheckScript = Join-Path $PSScriptRoot '..\..\ffmpeg-skill\scripts\check.py'
+        if (-not (Test-Path -LiteralPath $CheckScript -PathType Leaf)) {
+            $CheckScript = '.agents\skills\ffmpeg-skill\scripts\check.py'
+        }
     }
+    if (-not (Test-Path -LiteralPath $CheckScript -PathType Leaf)) {
+        throw "Reels validator missing: $CheckScript. Install ffmpeg-skill, pass -CheckScript, or explicitly use -SkipCheck."
+    }
+    $pyExe = if ($env:CLIPPER_PYTHON) {
+        $env:CLIPPER_PYTHON
+    } elseif (Test-Path -LiteralPath '.venv\Scripts\python.exe' -PathType Leaf) {
+        '.venv\Scripts\python.exe'
+    } else {
+        'python'
+    }
+    Get-Command $pyExe -ErrorAction Stop | Out-Null
 }
 
-if ($CheckScript -and (Test-Path $CheckScript)) {
-    $pyExe = if (Test-Path ".venv\Scripts\python.exe") { ".venv\Scripts\python.exe" } else { "python" }
+if ($env:LOCALAPPDATA -and -not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+    $ffbin = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue |
+        Select-Object -First 1).DirectoryName
+    if ($ffbin) { $env:PATH = "$ffbin;" + $env:PATH }
+}
+
+$probe = & ffprobe -v error -select_streams V:0 `
+    -show_entries stream=width,height,color_space,color_transfer,color_primaries:stream_side_data=side_data_type,dv_profile `
+    -of json $InputPath
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$video = ($probe -join "`n" | ConvertFrom-Json).streams | Select-Object -First 1
+if ($null -eq $video) { throw 'Input has no video stream.' }
+$hasDovi = @($video.side_data_list | Where-Object {
+    $null -ne $_.dv_profile -or ([string]$_.side_data_type) -match 'DOVI'
+}).Count -gt 0
+if ($hasDovi -or $video.color_transfer -in @('smpte2084', 'arib-std-b67', 'bt2020-10', 'bt2020-12') -or
+    $video.color_primaries -eq 'bt2020') {
+    throw 'HDR/BT.2020 input needs tone mapping to SDR before Reels compression.'
+}
+
+# Preserve known input tags. Only supply defaults for missing properties.
+$known = @(@($video.color_space, $video.color_transfer, $video.color_primaries) |
+    Where-Object { $_ -and $_ -notin @('unknown', 'unspecified') } | Select-Object -Unique)
+if (-not $PSBoundParameters.ContainsKey('UntaggedColor') -and $known.Count -eq 1 -and
+    $known[0] -in @('bt709', 'smpte170m', 'bt470bg')) {
+    $UntaggedColor = $known[0]
+}
+$filter = 'colorspace=all=bt709:range=tv:format=yuv420p'
+$fields = [ordered]@{ color_space = 'ispace'; color_transfer = 'itrc'; color_primaries = 'iprimaries' }
+foreach ($key in $fields.Keys) {
+    if (-not $video.$key -or $video.$key -in @('unknown', 'unspecified')) {
+        Write-Warning "Missing $key. Assuming $UntaggedColor for this field (-UntaggedColor)."
+        $filter += ':' + $fields[$key] + '=' + $UntaggedColor
+    }
+}
+if (([int]$video.width % 2) -ne 0 -or ([int]$video.height % 2) -ne 0) {
+    $filter = "pad=ceil(iw/2)*2:ceil(ih/2)*2,$filter"
+}
+
+$encode = @(
+    '-v', 'error', '-y', '-i', $InputPath, '-map', '0:V:0', '-map', '0:a:0?',
+    '-vf', $filter, '-c:v', 'libx264', '-preset', 'slow', '-crf', $Crf,
+    '-maxrate', $MaxRate, '-bufsize', '7000k', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+    '-c:a', 'copy', '-movflags', '+faststart', $OutputPath
+)
+& ffmpeg @encode
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+$sz = (Get-Item -LiteralPath $OutputPath).Length
+Write-Output ("COMPACT SIZE: {0:N2} MB ({1} bytes)" -f ($sz / 1MB), $sz)
+if (-not $SkipCheck) {
     & $pyExe $CheckScript $OutputPath --platform reels --json-brief
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }

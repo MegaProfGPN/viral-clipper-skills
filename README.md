@@ -28,26 +28,31 @@ uv --version
 
 ## Instalasi
 
-Jalankan seluruh perintah berikut dari dalam **folder proyek baru** kamu di PowerShell:
+Ekstrak ZIP terbaru atau gunakan checkout yang sudah memuat [installer](skills/clipper/scripts/install.ps1). Buka PowerShell di root bundle dan pilih folder proyek yang sudah ada. Instalasi lokal mempertahankan skill yang sudah terpasang. Untuk memperbarui launcher dan master lama, tambahkan -UpdateCore. Installer menyimpan cadangannya di .agents/clipper-backups/ dan tidak menimpa sub-skill lain.
 
 ```powershell
-# 1. Salin 84 skill dari branch main ke .agents\skills
-git clone --branch main --depth 1 https://github.com/MegaProfGPN/viral-clipper-skills.git .tmp-clipper-skills
-New-Item -ItemType Directory -Force -Path .agents\skills | Out-Null
-Copy-Item -Recurse -Force .tmp-clipper-skills\skills\* .agents\skills\
-Remove-Item -Recurse -Force .tmp-clipper-skills
+$project = Read-Host 'Folder proyek Antigravity'
+.\skills\clipper\scripts\install.ps1 -Workspace $project
+Set-Location -LiteralPath $project
 
 # 2. Pasang dependensi Node (untuk renderer dan gambar tangan opsional)
 npm init -y; npm install playwright-core roughjs
 
 # 3. Buat Python .venv dan pasang paket yang diperlukan
 uv venv .venv --python 3.13
-uv pip install --python .venv\Scripts\python.exe faster-whisper yt-dlp pysrt numpy pyyaml
+uv pip install --python .venv\Scripts\python.exe faster-whisper yt-dlp pysrt numpy pyyaml Pillow
 ```
 
 > Catatan: Jangan menjalankan perintah instalasi tanpa persetujuanmu sendiri atau tanpa mengecek sumber repo. Rincian teknis setiap script ada di [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 ---
+
+### Pembaruan dan pemeriksaan
+
+- Untuk proyek yang sudah berisi versi lama, jalankan `.\skills\clipper\scripts\install.ps1 -Workspace $project -UpdateCore` dari root bundle. Tinjau modifikasi pada dua skill inti sebelum pembaruan. Salin kembali perubahan khusus dari cadangan bila diperlukan.
+- Installer menyertakan .agents/tools/sync_skills.py. Periksa dengan `python .agents/tools/sync_skills.py --check`. Bila indeks tertinggal akibat skill lokal, jalankan perintah tanpa --check untuk membuatnya ulang, lalu periksa kembali.
+- Opsi Git menggunakan -Revision dengan SHA lengkap commit yang sudah diterbitkan. Installer membuat direktori sementara unik dan menghentikan proses ketika Git gagal. Untuk versi yang belum dipublikasikan gunakan bundle lokal.
+- Dari root repo, tes lokal tersedia melalui `npm test`, `npm run test:render` dan `npm run test:integration`. Aktifkan virtual environment yang memuat Pillow dan PyYAML. Tes media memakai PowerShell 7 atau Windows PowerShell 5.1, Chrome, Node, Playwright, FFmpeg dan ffprobe.
 
 ## Cara Pakai
 
@@ -77,6 +82,22 @@ Peta file dan detail teknis setiap script tersedia di [docs/MAP.md](./docs/MAP.m
 
 ---
 
+### Ekspor dari workspace
+
+Gunakan template terbaru, atur FPS dan DURATION mengikuti video, lalu sesuaikan atau hapus scene contoh. Batas durasi adalah satu frame. Untuk film tanpa subtitle, ganti --require-subtitles dengan --no-subs pada pemeriksaan dan ekspor.
+
+```powershell
+$suite = '.agents/skills/viral-video-clipper-suite'
+node "$suite/scripts/render.mjs" page.html film_master.mp4 --require-subtitles
+if ($LASTEXITCODE -ne 0) { throw 'Render gagal' }
+& "$suite/scripts/compress_reels.ps1" -InputPath film_master.mp4 -OutputPath film_reels.mp4
+if ($LASTEXITCODE -ne 0) { throw 'Ekspor atau validasi gagal' }
+```
+
+- Unduhan B-roll yang gagal mempertahankan versi sebelumnya. Ulangi unduhan agar penanda assets/.broll-failed hilang. Hapus penanda sendiri hanya bila aset lama sudah diverifikasi dan sengaja dipilih kembali.
+- Kompresi mengonversi SDR ke BT.709. Untuk tag yang hilang, skrip memperingatkan pengguna dan memakai satu standar yang dikenali atau BT.709. Pilih -UntaggedColor smpte170m atau bt470bg sesuai sumber. HDR perlu tone mapping terpisah.
+- Jika validator hilang, gunakan -CheckScript dengan lokasi yang benar. -SkipCheck menghasilkan keluaran tanpa validasi.
+
 ## Menambah Skill
 
 Penambahan skill baru dilakukan **di dalam hasil clone repo ini** (`viral-clipper-skills`), bukan langsung di folder proyek video:
@@ -89,7 +110,7 @@ git commit -m "feat: tambah skill <nama-skill>"
 git push origin main
 ```
 
-Setelah di-push, salin ulang isi folder `skills\` dari repo ke `.agents\skills\` di folder proyek agar skill baru terbaca. Perintah `add` akan menampilkan isi file dan script kandidat terlebih dahulu serta menolak menimpa skill yang sudah ada.
+Pastikan add dan --check berhasil sebelum commit. Jalankan kembali installer untuk menyalin skill yang belum ada, kemudian buat ulang indeks di workspace. Kandidat yang tidak valid ditolak tanpa mengubah indeks atau lockfile.
 
 ---
 

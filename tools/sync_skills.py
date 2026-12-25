@@ -58,7 +58,10 @@ def parse_frontmatter(text: str) -> dict[str, str]:
     try:
         import yaml  # type: ignore
 
-        data = yaml.safe_load(raw)
+        try:
+            data = yaml.safe_load(raw)
+        except yaml.YAMLError as exc:
+            raise ValueError(f"Invalid YAML: {exc}") from exc
         if not isinstance(data, dict):
             raise ValueError("Frontmatter must be a YAML mapping")
         return {
@@ -271,7 +274,15 @@ def update_skills_lock(
     data.setdefault("skills", {})[skill_name] = entry
     # Keep deterministic sorted keys for clean git diffs
     data["skills"] = dict(sorted(data["skills"].items(), key=lambda kv: kv[0].lower()))
-    lock_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    atomic_write(lock_path, (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+
+
+def atomic_write(path: pathlib.Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent, prefix=".sync-") as folder:
+        pending = pathlib.Path(folder) / path.name
+        pending.write_bytes(data)
+        pending.replace(path)
 
 
 def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: bool) -> int:
@@ -294,12 +305,12 @@ def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: boo
         return 0
 
     if errors:
-        print(f"WARNING: {len(errors)} validation issue(s) found during sync:", file=sys.stderr)
+        print(f"SYNC FAILED ({len(errors)} issues):", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
+        return 1
 
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    index_path.write_text(expected, encoding="utf-8", newline="\n")
+    atomic_write(index_path, expected.encode("utf-8"))
     print(f"Wrote {index_path} ({len(records)} skills)")
     return 0
 
@@ -335,8 +346,10 @@ def cmd_add(
                 ["git", "-C", str(tmp_dir), "rev-parse", "HEAD"],
                 capture_output=True, text=True,
             )
-            if sha_res.returncode == 0:
-                commit_sha = sha_res.stdout.strip()
+            if sha_res.returncode != 0:
+                print_fn(f"ERROR: git rev-parse failed: {sha_res.stderr.strip()}")
+                return 1
+            commit_sha = sha_res.stdout.strip()
             src_dir = (tmp_dir / subpath) if subpath else tmp_dir
             skill_rel_path = f"{subpath}/SKILL.md" if subpath else "SKILL.md"
             gh_match = re.match(r"^https://github\.com/([^/]+/[^/]+?)(?:\.git)?$", clone_url)
@@ -367,7 +380,14 @@ def cmd_add(
             print_fn(f"ERROR: Description must be 1..{MAX_DESC_LEN} chars (got {len(desc)}).")
             return 1
 
-        dest_dir = skills_dir / skill_name
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", skill_name) or skill_name.endswith("."):
+            print_fn("ERROR: Expected a single skill folder name.")
+            return 1
+        resolved_skills_dir = skills_dir.resolve()
+        dest_dir = resolved_skills_dir / skill_name
+        if src_dir == resolved_skills_dir or src_dir in resolved_skills_dir.parents:
+            print_fn("ERROR: Source cannot contain the installation directory.")
+            return 1
         if dest_dir.exists():
             print_fn(f"ERROR: Skill '{skill_name}' already exists at {dest_dir}; refusing to overwrite.")
             return 1
@@ -393,26 +413,78 @@ def cmd_add(
                 return 1
 
         skills_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(
-            src_dir,
-            dest_dir,
-            ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
-        )
+        # Stage at the same depth as the final folder so relative links keep
+        # their meaning. Hidden staging folders are ignored by scan_skills.
+        with tempfile.TemporaryDirectory(dir=skills_dir, prefix=".candidate-") as tmp:
+            stage = pathlib.Path(tmp)
+            shutil.copytree(src_dir, stage, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+            records, errors = scan_skills(skills_dir)
+            if any(r["name"].casefold() == skill_name.casefold() for r in records):
+                errors.append(f"Duplicate skill name: {skill_name}")
+            for link in find_broken_relative_links(stage / "SKILL.md", text):
+                errors.append(f"Broken relative link in {skill_name}/SKILL.md -> {link}")
+            if errors:
+                for error in errors:
+                    print_fn(f"ERROR: {error}")
+                return 1
 
-        lock_entry: dict = {
-            "computedHash": hash_directory(dest_dir),
-            "installMode": "copy",
-            "skillPath": skill_rel_path,
-            "source": lock_source,
-            "sourceType": source_type,
-        }
-        if commit_sha:
-            lock_entry["commit"] = commit_sha
-        update_skills_lock(lock_path, skill_name, lock_entry)
-
-        cmd_sync(skills_dir, index_path, check_only=False)
+            lock_entry = {
+                "computedHash": hash_directory(stage),
+                "installMode": "copy",
+                "skillPath": skill_rel_path,
+                "source": lock_source,
+                "sourceType": source_type,
+            }
+            if commit_sha:
+                lock_entry["commit"] = commit_sha
+            old_lock = lock_path.read_bytes() if lock_path.exists() else None
+            old_index = index_path.read_bytes() if index_path.exists() else None
+            if dest_dir.exists():
+                print_fn(f"ERROR: Skill '{skill_name}' already exists.")
+                return 1
+            stage.rename(dest_dir)
+            lock_attempted = False
+            index_attempted = False
+            try:
+                records, errors = scan_skills(skills_dir)
+                if errors:
+                    raise ValueError("\n".join(errors))
+                lock_attempted = True
+                update_skills_lock(lock_path, skill_name, lock_entry)
+                index_attempted = True
+                atomic_write(index_path, render_index(records).encode("utf-8"))
+            except Exception as orig_exc:
+                rollback_errors = []
+                try:
+                    if dest_dir.exists() and not stage.exists():
+                        dest_dir.rename(stage)
+                except OSError as exc:
+                    rollback_errors.append(f"folder rollback failed: {exc}")
+                if lock_attempted:
+                    try:
+                        if old_lock is None:
+                            lock_path.unlink(missing_ok=True)
+                        else:
+                            atomic_write(lock_path, old_lock)
+                    except OSError as exc:
+                        rollback_errors.append(f"lock rollback failed: {exc}")
+                if index_attempted:
+                    try:
+                        if old_index is None:
+                            index_path.unlink(missing_ok=True)
+                        else:
+                            atomic_write(index_path, old_index)
+                    except OSError as exc:
+                        rollback_errors.append(f"index rollback failed: {exc}")
+                if rollback_errors:
+                    print_fn("ERROR: Rollback issues: " + "; ".join(rollback_errors))
+                raise orig_exc
         print_fn(f"Added skill '{skill_name}' -> {dest_dir} (lock updated: {lock_path})")
         return 0
+    except (OSError, ValueError, shutil.Error) as exc:
+        print_fn(f"ERROR: {exc}")
+        return 1
     finally:
         if tmp_dir and tmp_dir.exists():
             shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -435,7 +507,8 @@ def main(argv: list[str] | None = None) -> int:
     repo_root = pathlib.Path(__file__).resolve().parent.parent
     skills_dir = detect_skills_dir(repo_root, args.skills_dir)
     index_path = detect_index_path(skills_dir, args.index_path)
-    lock_path = pathlib.Path(args.lock_file).resolve() if args.lock_file else (repo_root / "skills-lock.json")
+    lock_base = repo_root.parent if repo_root.name == ".agents" else repo_root
+    lock_path = pathlib.Path(args.lock_file).resolve() if args.lock_file else (lock_base / "skills-lock.json")
 
     if args.command == "add":
         if not args.source:
