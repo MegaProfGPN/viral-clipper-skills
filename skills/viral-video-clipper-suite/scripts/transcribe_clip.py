@@ -1,30 +1,142 @@
 #!/usr/bin/env python3
 """
 Deterministic local word-level transcriber using faster-whisper via FFmpeg PCM pipe.
-Avoids Windows PyAV metadata_errors crash and outputs both transcript.json and zero-gap sub_phrases.json.
+Avoids Windows PyAV metadata_errors crash and outputs transcript.json and sub_phrases.json.
 
 Usage:
-  .venv\\Scripts\\python.exe transcribe_clip.py <input_video> <output_dir> [language] [model_size] [initial_prompt]
+  .venv\\Scripts\\python.exe transcribe_clip.py <input_video> <output_dir> [language] [model_size] [initial_prompt] [--max-gap 0.7]
 """
+import argparse
 import json
 import pathlib
 import subprocess
 import sys
 import time
-import numpy as np
-from faster_whisper import WhisperModel
 
 
-def main():
-    if len(sys.argv) < 3:
-        print("Usage: transcribe_clip.py <input_video> <output_dir> [lang=id] [model=small] [prompt]")
-        sys.exit(1)
+CONTINUATION_EXACT = {"nya", "nya,", "nya.", "nya?", "nya!"}
 
-    video_path = pathlib.Path(sys.argv[1])
-    out_dir = pathlib.Path(sys.argv[2])
-    lang = sys.argv[3] if len(sys.argv) > 3 else "id"
-    model_size = sys.argv[4] if len(sys.argv) > 4 else "small"
-    prompt = sys.argv[5] if len(sys.argv) > 5 else None
+
+def is_continuation_token(token: str) -> bool:
+    """Return True if token should be attached directly to the previous word."""
+    if not token:
+        return False
+    return (
+        token.startswith("-")
+        or token.startswith(".")
+        or token in CONTINUATION_EXACT
+    )
+
+
+def merge_continuation_tokens(words: list[dict]) -> list[tuple[str, float, float]]:
+    """Merge repeated continuation tokens (e.g. '2', '.000', '.000.' -> '2.000.000.')."""
+    merged: list[tuple[str, float, float]] = []
+    i = 0
+    n = len(words)
+    while i < n:
+        w = words[i]
+        text = str(w["text"]).strip()
+        start = float(w["start"])
+        end = float(w["end"])
+        while i + 1 < n and is_continuation_token(str(words[i + 1]["text"]).strip()):
+            i += 1
+            text += str(words[i]["text"]).strip()
+            end = float(words[i]["end"])
+        merged.append((text, round(start, 3), round(end, 3)))
+        i += 1
+    return merged
+
+
+def build_phrases(
+    merged: list[tuple[str, float, float]],
+    duration: float,
+    max_gap: float = 0.7,
+    tail_pad: float = 0.2,
+) -> list[dict]:
+    """
+    Build subtitle phrases from merged word tuples (text, start, end).
+    - First phrase starts at its first spoken word (never forced to 0.0).
+    - Consecutive phrases are bridged only when silence gap <= max_gap.
+    - Otherwise, phrase ends at word_end + tail_pad (clamped to duration and next start).
+    """
+    if not merged:
+        return []
+
+    phrases: list[dict] = []
+    cur: list[tuple[str, float, float]] = []
+    total = len(merged)
+
+    for idx, item in enumerate(merged):
+        text, start, end = item
+        cur.append(item)
+        next_gap = (merged[idx + 1][1] - end) if idx + 1 < total else float("inf")
+        should_split = (
+            text.endswith((".", "?", "!"))
+            or (text.endswith(",") and len(cur) >= 3)
+            or len(cur) >= 5
+            or next_gap > max_gap
+            or idx == total - 1
+        )
+        if should_split:
+            phrases.append({
+                "start": round(cur[0][1], 3),
+                "end": round(cur[-1][2], 3),
+                "words": [[w[0], round(w[1], 3)] for w in cur],
+            })
+            cur = []
+
+    for idx in range(len(phrases) - 1):
+        cur_end = phrases[idx]["end"]
+        next_start = phrases[idx + 1]["start"]
+        gap = next_start - cur_end
+        if gap <= max_gap:
+            phrases[idx]["end"] = round(next_start, 3)
+        else:
+            padded = min(cur_end + tail_pad, next_start)
+            if duration > 0:
+                padded = min(padded, duration)
+            phrases[idx]["end"] = round(padded, 3)
+
+    last_end = phrases[-1]["end"] + tail_pad
+    if duration > 0:
+        last_end = min(last_end, duration)
+    phrases[-1]["end"] = round(last_end, 3)
+
+    return phrases
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Local word-level transcriber using faster-whisper via FFmpeg PCM pipe."
+    )
+    parser.add_argument("input_video", help="Path to input video/audio file")
+    parser.add_argument("output_dir", help="Directory to write transcript.json and sub_phrases.json")
+    parser.add_argument("language", nargs="?", default="id", help="Language code (default: id)")
+    parser.add_argument("model_size", nargs="?", default="small", help="Whisper model size (default: small)")
+    parser.add_argument("initial_prompt", nargs="?", default=None, help="Optional initial prompt")
+    parser.add_argument(
+        "--max-gap",
+        type=float,
+        default=0.7,
+        help="Maximum silence gap (seconds) to bridge between phrases (default: 0.7)",
+    )
+    parser.add_argument(
+        "--tail-pad",
+        type=float,
+        default=0.2,
+        help="Tail padding (seconds) when silence gap exceeds --max-gap (default: 0.2)",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+
+    import numpy as np
+    from faster_whisper import WhisperModel
+
+    video_path = pathlib.Path(args.input_video)
+    out_dir = pathlib.Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
@@ -35,14 +147,14 @@ def main():
     audio = np.frombuffer(pcm, dtype=np.float32)
     duration = round(len(audio) / 16000.0, 3)
 
-    model = WhisperModel(model_size, device="cpu", compute_type="int8")
+    model = WhisperModel(args.model_size, device="cpu", compute_type="int8")
     segments, _ = model.transcribe(
         audio,
-        language=lang,
+        language=args.language,
         word_timestamps=True,
         vad_filter=True,
         vad_parameters=dict(min_silence_duration_ms=220),
-        initial_prompt=prompt,
+        initial_prompt=args.initial_prompt,
     )
 
     words = []
@@ -57,40 +169,25 @@ def main():
                     "prob": round(float(w.probability), 3),
                 })
 
-    transcript = {"duration": duration, "fps": 30, "engine": f"faster-whisper-{model_size}", "words": words}
-    (out_dir / "transcript.json").write_text(json.dumps(transcript, ensure_ascii=False, indent=2), encoding="utf-8")
+    transcript = {
+        "duration": duration,
+        "fps": 30,
+        "engine": f"faster-whisper-{args.model_size}",
+        "words": words,
+    }
+    (out_dir / "transcript.json").write_text(
+        json.dumps(transcript, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
-    # Merge split hyphen/decimal/suffix tokens & build continuous zero-gap phrases
-    merged = []
-    i = 0
-    while i < len(words):
-        w = words[i]
-        t, s, e = w["text"], w["start"], w["end"]
-        if i + 1 < len(words):
-            nxt = words[i + 1]["text"]
-            if nxt.startswith("-") or nxt.startswith(".") or nxt in ("nya,", "nya"):
-                t = t + nxt
-                e = words[i + 1]["end"]
-                i += 1
-        merged.append((t, s, e))
-        i += 1
+    merged = merge_continuation_tokens(words)
+    phrases = build_phrases(merged, duration=duration, max_gap=args.max_gap, tail_pad=args.tail_pad)
 
-    phrases, cur = [], []
-    for idx, (t, s, e) in enumerate(merged):
-        cur.append([t, s, e])
-        if t.endswith((".", "?", "!")) or (t.endswith(",") and len(cur) >= 3) or len(cur) >= 5 or idx == len(merged) - 1:
-            phrases.append({"start": cur[0][1], "end": cur[-1][2], "words": [[x[0], x[1]] for x in cur]})
-            cur = []
-
-    if phrases:
-        phrases[0]["start"] = 0.0
-        for idx in range(len(phrases) - 1):
-            phrases[idx]["end"] = phrases[idx + 1]["start"]
-        phrases[-1]["end"] = duration
-
-    (out_dir / "sub_phrases.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"OK ({time.time()-t0:.1f}s): {len(words)} words -> {len(phrases)} continuous phrases in {out_dir}")
+    (out_dir / "sub_phrases.json").write_text(
+        json.dumps(phrases, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(f"OK ({time.time()-t0:.1f}s): {len(words)} words -> {len(phrases)} phrases in {out_dir}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
