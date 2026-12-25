@@ -105,6 +105,12 @@ def build_phrases(
     return phrases
 
 
+def format_sub_data_js(phrases: list[dict]) -> str:
+    """Serialize subtitle phrases as a file://-safe JS assignment (window.SUBS)."""
+    payload = json.dumps(phrases, ensure_ascii=False, indent=2)
+    return f"window.SUBS = {payload};\n"
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Local word-level transcriber using faster-whisper via FFmpeg PCM pipe."
@@ -185,7 +191,8 @@ def main(argv: list[str] | None = None) -> int:
     (out_dir / "sub_phrases.json").write_text(
         json.dumps(phrases, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"OK ({time.time()-t0:.1f}s): {len(words)} words -> {len(phrases)} phrases in {out_dir}")
+    (out_dir / "sub_data.js").write_text(format_sub_data_js(phrases), encoding="utf-8")
+    print(f"OK ({time.time()-t0:.1f}s): {len(words)} words -> {len(phrases)} phrases (sub_phrases.json + sub_data.js) in {out_dir}")
     return 0
 
 
