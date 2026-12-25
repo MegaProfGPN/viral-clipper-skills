@@ -1,8 +1,12 @@
 import importlib.util
 import json
 import pathlib
+import random
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from PIL import Image
 
 
 SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent.parent / "scripts"
@@ -21,6 +25,25 @@ fb = load_module("fetch_broll_thumb", "fetch_broll_thumb.py")
 
 
 class TestTranscribeClip(unittest.TestCase):
+    def test_millisecond_boundary(self):
+        for gap in (699, 700, 701):
+            start = (2000 + gap) / 1000
+            for word in ("A", "A."):
+                phrases = tc.build_phrases([(word, 1, 2), ("B.", start, 3)], duration=4)
+                if gap > 700:
+                    self.assertEqual(phrases[0]["end"], 2.2)
+                elif word == "A.":
+                    self.assertEqual(phrases[0]["end"], start)
+                else:
+                    self.assertEqual(len(phrases), 1)
+
+    def test_negative_number_and_delayed_suffix(self):
+        for token, start, limit in [("-10", 1.5, 0.7), ("-10", 5, 0.7), ("nya", 5, 0.7), (".000", 2, 0.4)]:
+            words = [dict(text="saldo", start=1, end=1.5), dict(text=token, start=start, end=start + 0.5)]
+            merged = tc.merge_continuation_tokens(words, max_gap=limit)
+            self.assertEqual(len(merged), 2)
+            self.assertEqual(merged[1][:2], (token, start))
+
     def test_merge_repeated_continuation_tokens(self):
         words = [
             {"text": "2", "start": 1.0, "end": 1.2},
@@ -96,6 +119,64 @@ class TestTranscribeClip(unittest.TestCase):
 
 
 class TestFetchBrollThumb(unittest.TestCase):
+    @staticmethod
+    def image(dest, seed=1, fmt="JPEG"):
+        pixels = random.Random(seed).randbytes(320 * 240 * 3)
+        Image.frombytes("RGB", (320, 240), pixels).save(dest, format=fmt)
+
+    def test_reject_non_image_and_convert_png(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dest = pathlib.Path(folder) / "a.jpg"
+            def download(url, temp):
+                if url == "html":
+                    temp.write_bytes(b"<html>" + b"x" * 20000)
+                else:
+                    self.image(temp, fmt="PNG")
+            with self.assertRaises(RuntimeError):
+                fb.download_best_thumb(["html"], dest, downloader=download)
+            self.assertFalse(dest.exists())
+            fb.download_best_thumb(["html", "png"], dest, downloader=download)
+            with Image.open(dest) as decoded:
+                decoded.load()
+                self.assertEqual(decoded.format, "JPEG")
+
+    def test_invalid_keys_preserve_previous_batch(self):
+        with tempfile.TemporaryDirectory() as folder:
+            assets = pathlib.Path(folder)
+            old = {"broll_data.js": b"old js", "broll_meta.json": b"{}", "a.jpg": b"old data"}
+            for filename, data in old.items():
+                (assets / filename).write_bytes(data)
+            with self.assertRaises(ValueError):
+                fb.process_items(assets, ["foo-bar=a", "foo_bar=b"], extractor=lambda q: self.fail(q))
+            self.assertEqual({p.name: p.read_bytes() for p in assets.iterdir()}, old)
+
+    def test_batch_rollback_on_download_and_publish_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            assets = pathlib.Path(folder)
+            def run(specs, seed):
+                def download(url, temp):
+                    if "/bad/" in url:
+                        raise OSError("offline")
+                    self.image(temp, seed)
+                fb.process_items(assets, specs, extractor=lambda q: {"id": q},
+                                 downloader=download, print_fn=lambda *args: None)
+            def snapshot():
+                return {p.name: p.read_bytes() for p in assets.iterdir() if p.suffix in (".jpg", ".js", ".json")}
+            run(["a=old"], 1)
+            old = snapshot()
+            with self.assertRaises(RuntimeError):
+                run(["a=new", "b=bad"], 2)
+            self.assertEqual(snapshot(), old)
+            replace = fb.os.replace
+            def fail_js(src, dest):
+                if dest == assets / "broll_data.js":
+                    raise PermissionError("locked JS")
+                replace(src, dest)
+            with patch.object(fb.os, "replace", side_effect=fail_js):
+                with self.assertRaises(PermissionError):
+                    run(["a=new", "b=newer"], 2)
+            self.assertEqual(snapshot(), old)
+
     def test_sanitize_broll_var(self):
         self.assertEqual(fb.sanitize_broll_var("my-key"), "BROLL_MY_KEY")
         self.assertEqual(fb.sanitize_broll_var("  mr.beast / 2026! "), "BROLL_MR_BEAST_2026")
@@ -133,7 +214,7 @@ class TestFetchBrollThumb(unittest.TestCase):
             self.assertFalse((assets / "broll_data.js").exists())
             self.assertFalse((assets / "broll_meta.json").exists())
 
-    def test_failed_run_removes_stale_data_and_meta(self):
+    def test_failed_run_preserves_files_but_marks_them_stale(self):
         with tempfile.TemporaryDirectory() as td:
             assets = pathlib.Path(td)
             (assets / "broll_data.js").write_text('window.BROLL_OLD = "stale";\n', encoding="utf-8")
@@ -150,19 +231,19 @@ class TestFetchBrollThumb(unittest.TestCase):
                     downloader=failing_downloader,
                     print_fn=lambda *a, **k: None,
                 )
-            self.assertFalse((assets / "broll_data.js").exists())
-            self.assertFalse((assets / "broll_meta.json").exists())
+            self.assertTrue((assets / "broll_data.js").exists())
+            self.assertTrue((assets / "broll_meta.json").exists())
+            self.assertTrue((assets / ".broll-failed").is_file())
+            fb.process_items(assets, ["a=query"], extractor=lambda q: {"id": "ok"},
+                             downloader=lambda url, path: self.image(path), print_fn=lambda *args: None)
+            self.assertFalse((assets / ".broll-failed").exists())
 
-    def test_clipper_skill_creates_dir_before_copy_and_uses_main(self):
-        clipper_md = (
-            SCRIPTS_DIR.parent.parent / "clipper" / "SKILL.md"
-        ).read_text(encoding="utf-8")
-        self.assertNotIn("v1.0.0", clipper_md)
-        self.assertIn("--branch main", clipper_md)
-        mkdir_pos = clipper_md.find("New-Item -ItemType Directory -Force -Path .agents\\skills")
-        copy_pos = clipper_md.find("Copy-Item -Recurse -Force .tmp-clipper-skills\\skills\\*")
-        self.assertGreaterEqual(mkdir_pos, 0, "Missing New-Item for .agents\\skills")
-        self.assertGreater(copy_pos, mkdir_pos, "New-Item must come BEFORE Copy-Item")
+    def test_clipper_routes_to_installer(self):
+        launcher = SCRIPTS_DIR.parent.parent / "clipper"
+        text = (launcher / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("scripts/install.ps1", text)
+        self.assertNotIn("Remove-Item", text)
+        self.assertTrue((launcher / "scripts/install.ps1").is_file())
 
     def test_displays_candidates_and_supports_pick(self):
         with tempfile.TemporaryDirectory() as td:
@@ -178,7 +259,7 @@ class TestFetchBrollThumb(unittest.TestCase):
                 }
 
             def ok_downloader(url, dest):
-                pathlib.Path(dest).write_bytes(b"\xff\xd8" + b"A" * 20000)
+                self.image(dest)
 
             meta, js_lines = fb.process_items(
                 assets=assets,

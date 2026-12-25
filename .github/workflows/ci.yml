@@ -17,10 +17,34 @@ jobs:
           python-version: "3.13"
 
       - name: Install Python test deps
-        run: python -m pip install --upgrade pip pyyaml
+        run: python -m pip install --upgrade pip pyyaml Pillow
 
       - name: Check skills sync and metadata
         run: python tools/sync_skills.py --check
 
       - name: Run Python unit tests
         run: python -m unittest discover -s skills/viral-video-clipper-suite/tests -p "test_*.py" -v
+
+  windows-media:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install media test tools
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "FFmpeg installation failed" }
+          }
+          python -m pip install pyyaml Pillow
+          if ($LASTEXITCODE -ne 0) { throw "Python dependencies failed" }
+          npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run test:render
+      - run: npm run test:integration

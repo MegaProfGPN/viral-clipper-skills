@@ -4,7 +4,9 @@
   "description": "All-in-one 84 AI Agent Skills bundle for 9:16 short-form video clipping (TikTok, Instagram Reels, YouTube Shorts) with word-synced faster-whisper subtitles, real B-roll, Rough.js motion graphics, and FFmpeg QC on Windows/PowerShell.",
   "main": "skills/viral-video-clipper-suite/scripts/render.mjs",
   "scripts": {
-    "test": "python -m unittest skills/viral-video-clipper-suite/tests/test_suite_scripts.py -v"
+    "test": "python -m unittest discover -s skills/viral-video-clipper-suite/tests -p \"test_*.py\" -v",
+    "test:render": "node --test skills/viral-video-clipper-suite/tests/test_render.mjs",
+    "test:integration": "python skills/viral-video-clipper-suite/tests/integration.py"
   },
   "keywords": [
     "ai-agent-skills",

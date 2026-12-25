@@ -8,6 +8,7 @@ Usage:
 """
 import argparse
 import json
+import math
 import pathlib
 import subprocess
 import sys
@@ -17,12 +18,17 @@ import time
 CONTINUATION_EXACT = {"nya", "nya,", "nya.", "nya?", "nya!"}
 
 
+def within_gap(end: float, start: float, limit: float) -> bool:
+    """Whisper timestamps are stored at millisecond precision."""
+    return round(start * 1000) - round(end * 1000) <= round(limit * 1000)
+
+
 def is_continuation_token(token: str) -> bool:
     """Return True if token should be attached directly to the previous word."""
     if not token:
         return False
     return (
-        token.startswith("-")
+        (token.startswith("-") and not token[1:2].isdigit())
         or token.startswith(".")
         or token.startswith(",")
         or token.startswith("%")
@@ -30,7 +36,7 @@ def is_continuation_token(token: str) -> bool:
     )
 
 
-def merge_continuation_tokens(words: list[dict]) -> list[tuple[str, float, float]]:
+def merge_continuation_tokens(words: list[dict], max_gap: float = 0.7) -> list[tuple[str, float, float]]:
     """Merge repeated continuation tokens (e.g. '2', '.000', '.000.' -> '2.000.000.')."""
     merged: list[tuple[str, float, float]] = []
     i = 0
@@ -40,10 +46,14 @@ def merge_continuation_tokens(words: list[dict]) -> list[tuple[str, float, float
         text = str(w["text"]).strip()
         start = float(w["start"])
         end = float(w["end"])
-        while i + 1 < n and is_continuation_token(str(words[i + 1]["text"]).strip()):
+        while i + 1 < n:
+            nxt = words[i + 1]
+            token = str(nxt["text"]).strip()
+            if not is_continuation_token(token) or not within_gap(end, float(nxt["start"]), max_gap):
+                break
             i += 1
-            text += str(words[i]["text"]).strip()
-            end = float(words[i]["end"])
+            text += token
+            end = max(end, float(nxt["end"]))
         merged.append((text, round(start, 3), round(end, 3)))
         i += 1
     return merged
@@ -71,13 +81,12 @@ def build_phrases(
     for idx, item in enumerate(merged):
         text, start, end = item
         cur.append(item)
-        next_gap = (merged[idx + 1][1] - end) if idx + 1 < total else float("inf")
         should_split = (
             text.endswith((".", "?", "!"))
             or (text.endswith(",") and len(cur) >= 3)
             or len(cur) >= 5
-            or next_gap > max_gap
             or idx == total - 1
+            or not within_gap(end, merged[idx + 1][1], max_gap)
         )
         if should_split:
             phrases.append({
@@ -90,8 +99,7 @@ def build_phrases(
     for idx in range(len(phrases) - 1):
         cur_end = phrases[idx]["end"]
         next_start = phrases[idx + 1]["start"]
-        gap = next_start - cur_end
-        if gap <= max_gap:
+        if within_gap(cur_end, next_start, max_gap):
             phrases[idx]["end"] = round(next_start, 3)
         else:
             padded = min(cur_end + tail_pad, next_start)
@@ -134,7 +142,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=0.2,
         help="Tail padding (seconds) when silence gap exceeds --max-gap (default: 0.2)",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if any(not math.isfinite(t) or t < 0 for t in (args.max_gap, args.tail_pad)):
+        parser.error("--max-gap and --tail-pad must be finite and non-negative")
+    return args
+
+
+def decode_pcm(video_path: pathlib.Path) -> bytes:
+    """Align raw PCM to frame zero, including late audio and nonzero video PTS."""
+    probe = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=start_time", "-of", "json", str(video_path),
+    ]))
+    streams = probe.get("streams", [])
+    start = streams[0].get("start_time") if streams else None
+    timing = []
+    filters = []
+    if start not in (None, "N/A"):
+        timing = ["-copyts"]
+        filters.append(f"asetpts=PTS-({float(start):.9f})/TB")
+    filters.append("aresample=16000:async=1:first_pts=0")
+    return subprocess.check_output([
+        "ffmpeg", "-v", "error", *timing, "-i", str(video_path), "-map", "0:a:0",
+        "-af", ",".join(filters), "-ar", "16000", "-ac", "1", "-f", "f32le", "-",
+    ])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -148,10 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
-    pcm = subprocess.check_output([
-        "ffmpeg", "-v", "error", "-i", str(video_path),
-        "-ar", "16000", "-ac", "1", "-f", "f32le", "-"
-    ])
+    pcm = decode_pcm(video_path)
     audio = np.frombuffer(pcm, dtype=np.float32)
     duration = round(len(audio) / 16000.0, 3)
 
@@ -187,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(transcript, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
-    merged = merge_continuation_tokens(words)
+    merged = merge_continuation_tokens(words, max_gap=args.max_gap)
     phrases = build_phrases(merged, duration=duration, max_gap=args.max_gap, tail_pad=args.tail_pad)
 
     (out_dir / "sub_phrases.json").write_text(
