@@ -1,6 +1,6 @@
 # Arsitektur Alur Data (`viral-video-clipper-suite`)
 
-## 1. Alur Pipeline End-to-End (Hasil Akhir v1.0.0)
+## 1. Alur Pipeline End-to-End
 
 ```text
 YouTube / Lokal
@@ -9,15 +9,15 @@ YouTube / Lokal
 raw_clip.mp4
   │  (ffmpeg-skill: look.py -> cut.py -> fit.py --aspect 9:16 --fit crop -> loudness.py -I -14 -> 30fps)
   ▼
-talk_30fps.mp4 ──────────────────────┬──────────────────────────┐
-  │                                  │                          │
-  │ (SUITE/scripts/transcribe_clip.py) │ (fetch_broll_thumb.py) │ (ffmpeg sidechaincompress
-  ▼                                  ▼                          │  + bgm.wav + sfx.wav)
-transcript.json                assets/<key>.jpg                 ▼
-sub_phrases.json               assets/broll_meta.json [MANUAL] talk_mixed.mp4
-sub_data.js (window.SUBS)      assets/broll_data.js             │
-  │                                  │                          │
-  └──────────────────┬───────────────┴──────────────────────────┘
+talk_30fps.mp4 ────────────────────────┬──────────────────────────┐
+  │                                    │                          │
+  │ (SUITE/scripts/transcribe_clip.py) │ (fetch_broll_thumb.py)   │ (ffmpeg sidechaincompress
+  ▼                                    ▼                          │  + bgm.wav + sfx.wav)
+transcript.json                  assets/<key>.jpg                 ▼
+sub_phrases.json                 assets/broll_meta.json [MANUAL] talk_mixed.mp4
+sub_data.js (window.SUBS)        assets/broll_data.js             │
+  │                                    │                          │
+  └──────────────────┬─────────────────┴──────────────────────────┘
                      ▼
         page.html (dari SUITE/templates/subtitled.html)
                      │  (SUITE/scripts/render.mjs --check -> --stills -> render)
@@ -28,7 +28,18 @@ sub_data.js (window.SUBS)      assets/broll_data.js             │
              film_reels.mp4 ──► ffmpeg-skill/scripts/check.py --platform reels
 ```
 
-## 2. Inventaris File Perantara
+## 2. Detail Teknis Script & Tool
+
+- **`tools/sync_skills.py`**: Memindai frontmatter (`name`, `description`) dari `skills/` atau `.agents/skills/` (memakai PyYAML jika ada, fallback parser stdlib jika tidak), mendukung UTF-8 BOM, dan menghasilkan `SUITE/references/skills-index.md`. Mode `--check` gagal jika nama beda folder, duplikat, deskripsi kosong / `> 1024` karakter, ada link relatif rusak, atau indeks usang. Mode `add <folder-atau-url>` menampilkan isi file dan script, meminta konfirmasi, menolak menimpa skill yang ada, menyalin ke `skills/`, memperbarui `skills-lock.json`, lalu menyinkronkan indeks.
+- **`SUITE/scripts/transcribe_clip.py`**: Menjalankan `faster-whisper` melalui FFmpeg PCM pipe (menghindari bug PyAV di Windows) dan menghasilkan `transcript.json`, `sub_phrases.json`, serta `sub_data.js` (`window.SUBS`). Menggabungkan token lanjutan berulang (`-`, `.`, `,`, `%`, `nya`) dan menyambung jeda antarfrasa hanya jika `<= --max-gap` (default `0.7` detik), selain itu berakhir di `word_end + 0.2`.
+- **`SUITE/scripts/fetch_broll_thumb.py`**: Menampilkan daftar kandidat (judul, channel, URL), mendukung pemilihan (`key#idx`, `--pick`, `--interactive`), menyanitasi key ke identifier JS aman (`BROLL_<KEY>`), dan menolak bentrok nama. Mengunduh atomik via `.tmp` dengan syarat ukuran `> 15000` byte; jika gagal, menghapus `broll_data.js` dan `broll_meta.json` lama.
+- **`SUITE/templates/subtitled.html`**: Template HTML Canvas 2D 9:16 yang memuat `sub_data.js` dan `assets/broll_data.js` secara opsional, serta mendukung `tone: 'light' | 'dark'` pada scene `cover`. Template ini **tidak** memuat `Rough.js` secara bawaan; `roughjs` tetap tersedia di `package.json` bila ingin menambah gambar bergaya goresan tangan sendiri.
+- **`SUITE/scripts/render.mjs`**: Salinan lokal di `SUITE/scripts/` yang merender lapisan subtitle (`window.drawSubtitles`) di semua frame memakai clock `frame / FPS` (tanpa `VISUAL_LEAD_FRAMES`). Mode `--check` memeriksa `window.SUBS` (kecuali `--no-subs`), tabrakan subtitle dengan teks B-roll atau kartu overlay (`cover` diizinkan), area `FACE`, dan batas frame; `--stills --face` hanya menampilkan rekaman dan kotak `FACE`.
+- **`SUITE/scripts/compress_reels.ps1`**: Melakukan encode H.264 High `yuv420p` `bt709` `+faststart` dan mengutamakan `.venv\Scripts\python.exe` saat menjalankan `ffmpeg-skill/scripts/check.py --platform reels`, lalu meneruskan exit code kegagalannya.
+- **`.github/workflows/ci.yml`**: Menjalankan `python tools/sync_skills.py --check` dan `python -m unittest discover -s skills/viral-video-clipper-suite/tests -p "test_*.py" -v` pada setiap push/PR ke `main` dan `fix/**`.
+- **`SUITE/tests/`**: Berisi `test_suite_scripts.py`, `test_sync_skills.py` (Python `unittest`), dan `test_render.mjs` (Node `node --test`).
+
+## 3. Inventaris File Perantara
 
 | File Perantara | Pembuat | Pembaca di Repo | Format | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -39,10 +50,10 @@ sub_data.js (window.SUBS)      assets/broll_data.js             │
 | `sub_phrases.json` | `SUITE/scripts/transcribe_clip.py` | Referensi inspeksi / edit manual frasa | JSON array `{start, end, words[]}` | Opsional (manual) |
 | `sub_data.js` | `SUITE/scripts/transcribe_clip.py` | `SUITE/templates/subtitled.html` (`window.SUBS`) | JS (`window.SUBS = [...]`) | **Terhubung** |
 | `assets/<key>.jpg` | `SUITE/scripts/fetch_broll_thumb.py` | `fetch_broll_thumb.py` (encode base64, atomik via `.tmp`) | JPEG (`> 15000` byte) | Internal |
-| `assets/broll_meta.json` | `SUITE/scripts/fetch_broll_thumb.py` | **TIDAK ADA PEMBACA OTOMATIS** (referensi kredit/judul/URL/views) | JSON dict per `key` | Manual (kredit) |
+| `assets/broll_meta.json` | `SUITE/scripts/fetch_broll_thumb.py` | Referensi kredit/judul/URL/views (manual) | JSON dict per `key` | Manual (kredit) |
 | `assets/broll_data.js` | `SUITE/scripts/fetch_broll_thumb.py` | `SUITE/templates/subtitled.html` (`<script src>`) | JS (`window.BROLL_<KEY> = "data:..."`) | **Terhubung** |
 | `bgm.wav`, `sfx.wav` | `soundtrack` / `openverse-sfx` / lokal | FFmpeg `sidechaincompress` mix | WAV stereo | Opsional |
 | `talk_mixed.mp4` | FFmpeg mix (`audio-subtitle-specs.md`) | `page.html` (`window.VIDEO`) & `SUITE/scripts/render.mjs` | MP4 (1080×1920, AAC) | Terhubung |
-| `page.html` | Dibuat dari `SUITE/templates/subtitled.html` | `SUITE/scripts/render.mjs` (Playwright `file://`) | HTML + Canvas 2D + `Rough.js` | **Terhubung** |
+| `page.html` | Dibuat dari `SUITE/templates/subtitled.html` | `SUITE/scripts/render.mjs` (Playwright `file://`) | HTML + Canvas 2D | **Terhubung** |
 | `film_master.mp4` | `SUITE/scripts/render.mjs` | `SUITE/scripts/compress_reels.ps1` | MP4 (CRF 18 + audio copy) | Terhubung |
 | `film_reels.mp4` | `SUITE/scripts/compress_reels.ps1` | `ffmpeg-skill/scripts/check.py` (`.venv`) & `look.py` | MP4 (H.264 High, `bt709`, `+faststart`) | Output akhir |
