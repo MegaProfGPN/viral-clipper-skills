@@ -5,8 +5,8 @@
 // eliminating the fake full-span window.SCENES workaround.
 //
 // Usage:
-//   node render.mjs page.html --check                 check b-roll scenes + subtitle FACE/frame bounds
-//   node render.mjs page.html shot --stills 5s,12s    full frames over the recording (add --face to outline FACE)
+//   node render.mjs page.html --check [--no-subs]     check b-roll scenes + subtitle FACE/overlap/bounds
+//   node render.mjs page.html shot --stills 5s,12s    full frames over the recording (add --face for recording + FACE only)
 //   node render.mjs page.html film.jpg --sheet 1      contact sheet every N seconds (--from s --to s)
 //   node render.mjs page.html film.mp4                finished film with b-roll + subtitles + original sound
 //   node render.mjs page.html b-roll.webm             alpha layer (VP9)
@@ -29,7 +29,8 @@ const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i < 0 ? undefined : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
 const pagePath = args[0], outArg = args[1] && !args[1].startsWith('--') ? args[1] : null;
 const mode = opt('--check') ? 'check' : opt('--stills') ? 'stills' : opt('--sheet') ? 'sheet' : 'video';
-if (!pagePath || (mode !== 'check' && !outArg)) { console.error('usage: node render.mjs page.html <film.mp4|b-roll.webm|b-roll.mov|name> [--check] [--stills 5s,12s [--face]] [--sheet N [--from s --to s]]'); process.exit(1); }
+const noSubs = Boolean(opt('--no-subs'));
+if (!pagePath || (mode !== 'check' && !outArg)) { console.error('usage: node render.mjs page.html <film.mp4|b-roll.webm|b-roll.mov|name> [--check [--no-subs]] [--stills 5s,12s [--face]] [--sheet N [--from s --to s]]'); process.exit(1); }
 
 const probeVideo = file => {
   const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,codec_name:stream_side_data=rotation:format=duration', '-of', 'json', file]).toString());
@@ -65,6 +66,7 @@ const meta = await page.evaluate(() => ({
   H: window.H,
   hasDraw: typeof window.draw === 'function',
   hasSubtitles: typeof window.drawSubtitles === 'function',
+  subsCount: Array.isArray(window.SUBS) ? window.SUBS.length : 0,
 }));
 if (!meta.hasDraw || !meta.FRAMES || !meta.FPS || !Array.isArray(meta.SCENES)) await fail('page must define window.draw(frame), FRAMES, FPS and SCENES (start from templates/subtitled.html) ' + errors.join('; '));
 const videoPath = resolve(dirname(resolve(pagePath)), meta.VIDEO);
@@ -124,7 +126,11 @@ if (mode === 'check') {
   });
 
   // Pass 1: B-roll scenes only (window.draw)
-  // Pass 2: Dedicated subtitle layer (window.drawSubtitles), checked across ALL frames for FACE & frame bounds
+  // Pass 2: Dedicated subtitle layer (window.drawSubtitles), checked across ALL frames for:
+  //   - FACE overlap
+  //   - out-of-frame bounds
+  //   - collision with B-roll text (on BOTH overlays and covers)
+  //   - collision with overlay card pixels (only on 'overlay'; subtitle over 'cover' background is allowed)
   const { broll: r, subs: subFrames } = await page.evaluate(() => {
     const src = document.querySelector('canvas'), Wd = 320, Hd = Math.round(320 * src.height / src.width);
     const c = document.createElement('canvas'); c.width = Wd; c.height = Hd; const x = c.getContext('2d', { willReadFrequently: true });
@@ -132,23 +138,43 @@ if (mode === 'check') {
     const measure = () => {
       x.clearRect(0, 0, Wd, Hd); x.drawImage(src, 0, 0, Wd, Hd);
       const d = x.getImageData(0, 0, Wd, Hd).data; let any = 0, opaque = 0, face = 0;
+      const mask = new Uint8Array(Wd * Hd);
       for (let i = 3, p = 0; i < d.length; i += 4, p++) {
-        if (d[i] > 12) { any++; const px = p % Wd, py = (p / Wd) | 0; if (d[i] > 60 && px >= fa && px < fr && py >= fb && py < fd) face++; }
+        if (d[i] > 12) { any++; const px = p % Wd, py = (p / Wd) | 0; if (d[i] > 60) { mask[p] = 1; if (px >= fa && px < fr && py >= fb && py < fd) face++; } }
         if (d[i] >= 250) opaque++;
       }
-      return { any: any / (Wd * Hd), opaque: opaque / (Wd * Hd), face: face / Math.max(1, (fr - fa) * (fd - fb)) };
+      return { any: any / (Wd * Hd), opaque: opaque / (Wd * Hd), face: face / Math.max(1, (fr - fa) * (fd - fb)), mask };
     };
     const broll = [], subs = [];
     const sctx = src.getContext('2d');
     const hasSubs = typeof window.drawSubtitles === 'function';
+    const scenes = Array.isArray(window.SCENES) ? window.SCENES : [];
+    const kindOf = f => scenes.find(s => f / window.FPS >= s.from && f / window.FPS < s.to)?.kind || 'speaker';
     for (let f = 0; f < window.FRAMES; f++) {
       window.__texts = []; window.draw(f); const texts = window.__texts; window.__texts = null;
-      broll.push({ ...measure(), texts });
+      const bm = measure();
+      broll.push({ any: bm.any, opaque: bm.opaque, face: bm.face, texts });
       if (hasSubs) {
         sctx.setTransform(1, 0, 0, 1, 0, 0);
         sctx.clearRect(0, 0, src.width, src.height);
         window.__texts = []; window.drawSubtitles(f); const subTexts = window.__texts; window.__texts = null;
-        subs.push({ ...measure(), texts: subTexts });
+        const sm = measure();
+        let ovOverlap = 0, subOpaque = 0;
+        const isOverlay = kindOf(f) === 'overlay';
+        for (let p = 0; p < sm.mask.length; p++) {
+          if (sm.mask[p]) {
+            subOpaque++;
+            if (isOverlay && bm.mask[p]) ovOverlap++;
+          }
+        }
+        subs.push({
+          any: sm.any,
+          opaque: sm.opaque,
+          face: sm.face,
+          ovOverlapRatio: subOpaque ? ovOverlap / subOpaque : 0,
+          ovOverlapPx: ovOverlap,
+          texts: subTexts,
+        });
       }
     }
     return { broll, subs };
@@ -208,13 +234,37 @@ if (mode === 'check') {
   };
   checkTextBounds(r, '');
 
-  // Dedicated subtitle layer validation (FACE overlap & out-of-frame bounds)
+  // Dedicated subtitle layer validation (empty SUBS, FACE overlap, bounds, B-roll text & overlay card collisions)
   let subFramesDrawn = 0;
-  if (meta.hasSubtitles) {
+  if (!noSubs && (!meta.hasSubtitles || meta.subsCount === 0)) {
+    problems.push('window.SUBS is empty or missing: run transcribe_clip.py (or pass --no-subs if intentional)');
+  }
+  if (meta.hasSubtitles && !noSubs) {
     subFramesDrawn = subFrames.filter(x => x.any > 0).length;
     const worstSubFace = subFrames.reduce((m, x, f) => x.face > m.v ? { v: x.face, f } : m, { v: 0, f: 0 });
     if (worstSubFace.v > .03) {
       problems.push(`subtitle layer covers ${(worstSubFace.v * 100).toFixed(0)}% of FACE at ${t(worstSubFace.f)}. Move subtitles below FACE.`);
+    }
+    // Check subtitle text vs B-roll text collisions on ALL frames (overlay AND cover)
+    subFrames.forEach((sx, f) => {
+      const bx = r[f];
+      for (const st of sx.texts) for (const bt of bx.texts) {
+        const p = st.box, q = bt.box;
+        const ix = Math.min(p[2], q[2]) - Math.max(p[0], q[0]);
+        const iy = Math.min(p[3], q[3]) - Math.max(p[1], q[1]);
+        if (ix <= 0 || iy <= 0) continue;
+        const small = Math.min((p[2] - p[0]) * (p[3] - p[1]), (q[2] - q[0]) * (q[3] - q[1]));
+        const key = 'subtx' + st.text + '|' + bt.text;
+        if (ix * iy > .05 * small && !seen.has(key)) {
+          seen.add(key);
+          problems.push(`subtitle text "${st.text.slice(0, 30)}" overlaps B-roll text "${bt.text.slice(0, 30)}" at ${secs(f)}`);
+        }
+      }
+    });
+    // Check subtitle pixels vs overlay card pixels (covers are explicitly allowed!)
+    const worstSubOv = subFrames.reduce((m, x, f) => x.ovOverlapRatio > m.v ? { v: x.ovOverlapRatio, px: x.ovOverlapPx, f } : m, { v: 0, px: 0, f: 0 });
+    if (worstSubOv.v > .02 && worstSubOv.px >= 4) {
+      problems.push(`subtitle collides with overlay card (${(worstSubOv.v * 100).toFixed(0)}% overlap) at ${t(worstSubOv.f)}. Keep overlay cards clear of subtitle zone.`);
     }
     checkTextBounds(subFrames, 'subtitle: ');
   }
@@ -264,12 +314,19 @@ if (mode === 'check') {
 if (mode === 'stills') {
   for (const f of String(opt('--stills')).split(',').map(at)) {
     const file = `${outArg}-${secs(f)}.jpg`;
+    const clamped = Math.min(f, meta.FRAMES - 1);
     if (opt('--face')) {
-      writeFileSync(file, await over(Math.min(f, meta.FRAMES - 1), 1600, `${secs(f)} ${kindAt(f)} FACE`, true));
+      writeFileSync(
+        file,
+        await page.evaluate(
+          ([bg, label]) => window.__over(-1, bg, label, 1600, true),
+          [videoFrame(clamped, 1600), `${secs(clamped)} FACE`]
+        ).then(b => Buffer.from(b, 'base64'))
+      );
       console.log(file);
       continue;
     }
-    writeFileSync(file, await over(Math.min(f, meta.FRAMES - 1), 1600, `${secs(f)} ${kindAt(f)}`, false));
+    writeFileSync(file, await over(clamped, 1600, `${secs(clamped)} ${kindAt(clamped)}`, false));
     console.log(file);
   }
 } else if (mode === 'sheet') {

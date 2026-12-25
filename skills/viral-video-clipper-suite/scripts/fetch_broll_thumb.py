@@ -121,6 +121,14 @@ def download_best_thumb(
     )
 
 
+def remove_stale_outputs(assets: pathlib.Path) -> None:
+    """Delete previous broll_data.js / broll_meta.json (and temp files) so failures never leave stale outputs."""
+    for name in ("broll_data.js", "broll_meta.json", "broll_data.js.tmp", "broll_meta.json.tmp"):
+        p = assets / name
+        if p.exists():
+            p.unlink()
+
+
 def process_items(
     assets: pathlib.Path,
     item_specs: list[str],
@@ -133,66 +141,74 @@ def process_items(
     print_fn=print,
 ) -> tuple[dict, list[str]]:
     """Validate keys for collisions, fetch thumbnails, and write broll_meta.json & broll_data.js."""
-    parsed = [parse_item_spec(arg) for arg in item_specs]
+    try:
+        parsed = [parse_item_spec(arg) for arg in item_specs]
 
-    # Validate & reject JS identifier collisions before downloading anything
-    seen_vars: dict[str, str] = {}
-    validated: list[tuple[str, str, int | None, str]] = []
-    for key, item_pick, query in parsed:
-        var_name = sanitize_broll_var(key)
-        if var_name in seen_vars:
-            raise ValueError(
-                f"B-roll key collision: {key!r} and {seen_vars[var_name]!r} both map to {var_name}"
+        # Validate & reject JS identifier collisions before downloading anything
+        seen_vars: dict[str, str] = {}
+        validated: list[tuple[str, str, int | None, str]] = []
+        for key, item_pick, query in parsed:
+            var_name = sanitize_broll_var(key)
+            if var_name in seen_vars:
+                raise ValueError(
+                    f"B-roll key collision: {key!r} and {seen_vars[var_name]!r} both map to {var_name}"
+                )
+            seen_vars[var_name] = key
+            validated.append((key, var_name, item_pick, query))
+
+        assets.mkdir(parents=True, exist_ok=True)
+        meta_out: dict = {}
+        js_lines: list[str] = []
+
+        for key, var_name, item_pick, query in validated:
+            info = extractor(query)
+            entries = (info.get("entries") if isinstance(info, dict) and "entries" in info else [info]) or []
+            entries = [e for e in entries if e]
+            best = select_entry(
+                entries,
+                key=key,
+                pick=item_pick if item_pick is not None else default_pick,
+                interactive=interactive,
+                input_fn=input_fn,
+                print_fn=print_fn,
             )
-        seen_vars[var_name] = key
-        validated.append((key, var_name, item_pick, query))
+            vid_id = best.get("id")
+            candidates = []
+            if vid_id:
+                candidates.extend([
+                    f"https://i.ytimg.com/vi/{vid_id}/maxresdefault.jpg",
+                    f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
+                ])
+            if best.get("thumbnail"):
+                candidates.append(best.get("thumbnail"))
 
-    assets.mkdir(parents=True, exist_ok=True)
-    meta_out: dict = {}
-    js_lines: list[str] = []
+            safe_stem = var_name.lower().removeprefix("broll_")
+            out_jpg = assets / f"{safe_stem}.jpg"
+            download_best_thumb(candidates, out_jpg, min_bytes=min_bytes, downloader=downloader)
 
-    for key, var_name, item_pick, query in validated:
-        info = extractor(query)
-        entries = (info.get("entries") if isinstance(info, dict) and "entries" in info else [info]) or []
-        entries = [e for e in entries if e]
-        best = select_entry(
-            entries,
-            key=key,
-            pick=item_pick if item_pick is not None else default_pick,
-            interactive=interactive,
-            input_fn=input_fn,
-            print_fn=print_fn,
-        )
-        vid_id = best.get("id")
-        candidates = []
-        if vid_id:
-            candidates.extend([
-                f"https://i.ytimg.com/vi/{vid_id}/maxresdefault.jpg",
-                f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
-            ])
-        if best.get("thumbnail"):
-            candidates.append(best.get("thumbnail"))
+            b64 = base64.b64encode(out_jpg.read_bytes()).decode("ascii")
+            js_lines.append(f'window.{var_name} = "data:image/jpeg;base64,{b64}";')
+            meta_out[key] = {
+                "var": var_name,
+                "id": vid_id,
+                "title": best.get("title"),
+                "channel": best.get("channel") or best.get("uploader"),
+                "url": entry_url(best),
+                "views": best.get("view_count"),
+                "thumb": str(out_jpg),
+            }
 
-        safe_stem = var_name.lower().removeprefix("broll_")
-        out_jpg = assets / f"{safe_stem}.jpg"
-        download_best_thumb(candidates, out_jpg, min_bytes=min_bytes, downloader=downloader)
-
-        b64 = base64.b64encode(out_jpg.read_bytes()).decode("ascii")
-        js_lines.append(f'window.{var_name} = "data:image/jpeg;base64,{b64}";')
-        meta_out[key] = {
-            "var": var_name,
-            "id": vid_id,
-            "title": best.get("title"),
-            "channel": best.get("channel") or best.get("uploader"),
-            "url": entry_url(best),
-            "views": best.get("view_count"),
-            "thumb": str(out_jpg),
-        }
-
-    (assets / "broll_meta.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
-    (assets / "broll_data.js").write_text("\n".join(js_lines) + "\n", encoding="utf-8")
-    print_fn("Wrote broll_meta.json & broll_data.js")
-    return meta_out, js_lines
+        meta_tmp = assets / "broll_meta.json.tmp"
+        data_tmp = assets / "broll_data.js.tmp"
+        meta_tmp.write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
+        data_tmp.write_text("\n".join(js_lines) + "\n", encoding="utf-8")
+        os.replace(meta_tmp, assets / "broll_meta.json")
+        os.replace(data_tmp, assets / "broll_data.js")
+        print_fn("Wrote broll_meta.json & broll_data.js")
+        return meta_out, js_lines
+    except Exception:
+        remove_stale_outputs(assets)
+        raise
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
