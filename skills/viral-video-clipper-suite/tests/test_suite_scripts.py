@@ -68,6 +68,14 @@ class TestTranscribeClip(unittest.TestCase):
         args = tc.parse_args(["in.mp4", "out", "id", "small", "--max-gap", "0.4"])
         self.assertAlmostEqual(args.max_gap, 0.4)
 
+    def test_format_sub_data_js(self):
+        phrases = [{"start": 1.0, "end": 2.2, "words": [["Halo", 1.0], ["dunia.", 1.5]]}]
+        js = tc.format_sub_data_js(phrases)
+        self.assertTrue(js.startswith("window.SUBS = "))
+        self.assertTrue(js.rstrip().endswith(";"))
+        parsed = json.loads(js[len("window.SUBS = "):].rstrip(";\n "))
+        self.assertEqual(parsed, phrases)
+
 
 class TestFetchBrollThumb(unittest.TestCase):
     def test_sanitize_broll_var(self):

@@ -15,22 +15,13 @@ Consolidated technical rules from `faster-whisper`, `soundtrack`, `add-sfx`, `op
 
 ---
 
-## 2. Critical `render.mjs` Subtitle Rendering Fix
+## 2. Lapisan Subtitle di `SUITE/scripts/render.mjs`
 
-`talking-head-b-roll/scripts/render.mjs` optimizes pure `speaker` stretches by piping a blank transparent PNG instead of calling `window.draw(f)` — which erases subtitles whenever no B-roll scene is active.
+Gunakan [scripts/render.mjs](../scripts/render.mjs) (salinan terisolasi dari `talking-head-b-roll/scripts/render.mjs`, tanpa mengubah skill upstream) bersama [templates/subtitled.html](../templates/subtitled.html):
 
-**Mandatory pattern in `page.html`:**
-1. Run `render.mjs page.html --check` with `SHOW_SUBS = false` and real `SCENES` metadata so face-box, cover opacity, and word-gap checks validate accurately.
-2. When rendering final stills/MP4 (`SHOW_SUBS = true`), expose a full-span overlay scene to `window.SCENES` while keeping your internal `SCENES` array for actual B-roll drawing:
-   ```js
-   window.SCENES = SHOW_SUBS
-     ? [{ from: 0, to: DURATION, speechFrom: 0, speechTo: DURATION, kind: 'overlay' }]
-     : SCENES.map(({ from, to, kind }) => ({
-         from: Math.max(0, from - VISUAL_LEAD_FRAMES / FPS),
-         to: Math.min(DURATION, to - VISUAL_LEAD_FRAMES / FPS),
-         speechFrom: from, speechTo: to, kind,
-       })).filter(sc => sc.to > sc.from);
-   ```
+1. `transcribe_clip.py` menulis `sub_data.js` (`window.SUBS = [...]`) yang dimuat langsung di `file://` oleh `templates/subtitled.html`.
+2. Fungsi `window.drawSubtitles(frame)` memakai clock tepat `frame / FPS` (tanpa `VISUAL_LEAD_FRAMES`) dan dipanggil oleh `SUITE/scripts/render.mjs` pada **semua frame** (termasuk rentang *speaker-only*).
+3. `window.SCENES` tetap berisi daftar scene B-roll asli — `render.mjs --check` memvalidasi B-roll dan lapisan subtitle secara terpisah (cover opaque, overlay & subtitle tidak menutupi `FACE`, dan teks tidak keluar frame).
 
 ---
 

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Clip 9:16 — Subtitled Editorial B-Roll</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=block">
+<style>
+  html, body { margin: 0; height: 100%; background: #111; }
+  body { display: grid; place-items: center; font: 13px system-ui, sans-serif; color: #ccc; }
+  #stage { position: relative; width: min(96vw, calc(88vh * var(--ar))); aspect-ratio: var(--ar); }
+  #stage video, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #bar { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); background: #000c; padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
+  #scrub { position: fixed; left: 2vw; right: 2vw; bottom: 34px; height: 14px; background: #333; cursor: pointer; }
+  #scrub span { position: absolute; top: 0; bottom: 0; }
+  #scrub i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; }
+</style>
+<!-- Optional local data scripts for file:// rendering (missing files are ignored safely) -->
+<script src="sub_data.js" onerror="window.SUBS = window.SUBS || [];"></script>
+<script src="assets/broll_data.js" onerror=""></script>
+</head>
+<body>
+<div id="stage"><video playsinline preload="auto"></video><canvas></canvas></div>
+<div id="scrub"></div>
+<div id="bar">space: play/pause · ←/→: 1 s (shift: 1 frame) · click bar to jump · F: face box</div>
+<script>
+// ─── The recording ───────────────────────────────────────────────────────────
+const VIDEO = 'talk_mixed.mp4';               // path relative to this page
+const W = 1080, H = 1920;                     // 9:16 vertical short-form
+const VISUAL_LEAD_FRAMES = 6;                 // B-roll structure lead only; subtitles NEVER use this
+const FPS = 30, DURATION = 30;                // match your recording's fps & duration
+
+// Speaker face bounding box [left, top, right, bottom] as fractions of the frame.
+// Verify with: node render.mjs page.html check --stills 2s --face
+const FACE = [0.22, 0.14, 0.78, 0.48];
+
+// ─── Real B-roll plan (NO fake full-span overlay hack needed!) ───────────────
+// kind 'overlay': drawn over the speaker (must stay out of FACE).
+// kind 'cover': fills the whole frame opaquely.
+const SCENES = [
+  { from: 2.0, to: 5.0, kind: 'overlay', draw: keyword('Contoh', 'catatan singkat', 2.2) },
+];
+
+// ─── Look ────────────────────────────────────────────────────────────────────
+const LOOK = {
+  display: 'Plus Jakarta Sans',
+  body: 'Plus Jakarta Sans',
+  paper: '#EAE2D3',
+  ink: '#18181B',
+  soft: '#57534E',
+  accent: '#DC2626',
+  gold: '#FFD43B',
+  highlighter: 'rgba(253, 224, 71, 0.85)',
+};
+const FONTS = ['800 Plus Jakarta Sans', '700 Plus Jakarta Sans', '500 Plus Jakarta Sans'];
+
+// ─── Machinery (keep) ────────────────────────────────────────────────────────
+const params = new URLSearchParams(location.search);
+const SCALE = Number(params.get('scale')) || 1;
+document.documentElement.style.setProperty('--ar', W / H);
+const canvas = document.querySelector('canvas');
+canvas.width = Math.round(W * SCALE); canvas.height = Math.round(H * SCALE);
+const ctx = canvas.getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const ease = {
+  out: t => 1 - Math.pow(1 - t, 4),
+  inOut: t => t < 0.5 ? 8 * Math.pow(t, 4) : 1 - Math.pow(-2 * t + 2, 4) / 2,
+  in: t => Math.pow(t, 4),
+};
+const move = (t, start, len, fn = ease.out) => fn(clamp((t - start) / len));
+
+function fit(text, weight, family, max, width) {
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  let s = max; ctx.font = `${weight} ${s}px "${family}"`;
+  while (s > 8 && ctx.measureText(text).width > width) { s -= 1; ctx.font = `${weight} ${s}px "${family}"`; }
+  return s;
+}
+
+// ─── Example B-roll Scene (replace with your scenes) ─────────────────────────
+function keyword(word, note, said) {
+  return (lt, s) => {
+    const w = 780, h = 190, x = (W - w) / 2, y = 1040 + (1 - s.in) * 32;
+    ctx.globalAlpha = Math.min(s.in, s.out);
+    ctx.fillStyle = LOOK.paper;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill();
+    ctx.fillStyle = LOOK.accent; ctx.fillRect(x, y + 24, 10, h - 48);
+    if (s.audioNow < said) { ctx.globalAlpha = 1; return; }
+    const size = fit(word, 800, LOOK.display, 64, w - 80);
+    ctx.fillStyle = LOOK.ink; ctx.textBaseline = 'alphabetic';
+    ctx.font = `800 ${size}px "${LOOK.display}"`; ctx.fillText(word, x + 42, y + 36 + size);
+    ctx.fillStyle = LOOK.soft; ctx.font = `500 30px "${LOOK.body}"`;
+    ctx.fillText(note, x + 42, y + h - 34);
+    ctx.globalAlpha = 1;
+  };
+}
+
+// ─── B-Roll Frame Pass (checked independently by render.mjs --check) ─────────
+const IN = 0.35, OUT = 0.28;
+let lastLightCover = false;
+
+function draw(frame) {
+  const t = (frame + VISUAL_LEAD_FRAMES) / FPS;
+  const audioNow = frame / FPS;
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  lastLightCover = false;
+  for (const sc of SCENES) {
+    if (t < sc.from || t >= sc.to) continue;
+    const dur = sc.to - sc.from, lt = t - sc.from;
+    const s = {
+      audioNow, now: t, dur, from: sc.from, to: sc.to,
+      in: move(lt, 0, IN),
+      out: 1 - move(lt, dur - OUT, OUT, ease.in),
+    };
+    if (sc.kind === 'cover' && Math.min(s.in, s.out) > 0.45) lastLightCover = true;
+    ctx.save(); sc.draw(lt, s); ctx.restore();
+  }
+  if (showFace && !SCENES.some(sc => t >= sc.from && t < sc.to && sc.kind === 'cover')) {
+    ctx.save(); ctx.setLineDash([16, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#ff2d55';
+    ctx.strokeRect(FACE[0] * W, FACE[1] * H, (FACE[2] - FACE[0]) * W, (FACE[3] - FACE[1]) * H);
+    ctx.restore();
+  }
+}
+
+// ─── Dedicated Subtitle Layer (strictly frame / FPS, NO VISUAL_LEAD_FRAMES) ──
+function drawSubtitles(frame) {
+  const subs = Array.isArray(window.SUBS) ? window.SUBS : [];
+  if (!subs.length) return;
+  const audioNow = frame / FPS; // exact playback clock, never shifted by VISUAL_LEAD_FRAMES
+  let active = null;
+  for (const p of subs) {
+    if (audioNow >= p.start && audioNow <= p.end) active = p;
+  }
+  if (!active || !Array.isArray(active.words) || !active.words.length) return;
+
+  ctx.save();
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+
+  const fontSize = 54;
+  const maxLineW = 840;
+  const spaceW = 20;
+  ctx.font = `800 ${fontSize}px "${LOOK.display}"`;
+
+  let activeIdx = 0;
+  for (let i = 0; i < active.words.length; i++) {
+    if (audioNow >= active.words[i][1] - 0.02) activeIdx = i;
+  }
+
+  const lines = [[]];
+  let curW = 0;
+  active.words.forEach(([txt, wt], idx) => {
+    const ww = ctx.measureText(txt).width;
+    if (lines[lines.length - 1].length > 0 && curW + spaceW + ww > maxLineW) {
+      lines.push([]); curW = 0;
+    }
+    lines[lines.length - 1].push({ txt, wt, ww, idx });
+    curW += (curW > 0 ? spaceW : 0) + ww;
+  });
+
+  const lineH = 70;
+  const lineWidths = lines.map(ln => ln.reduce((acc, w, i) => acc + w.ww + (i ? spaceW : 0), 0));
+  const totalH = lines.length * lineH;
+  const centerY = 1460; // safe zone above bottom UI (y > 1560) and below FACE
+  const startY = centerY - totalH / 2 + lineH / 2;
+
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+
+  lines.forEach((ln, li) => {
+    let wx = (W - lineWidths[li]) / 2;
+    const wy = startY + li * lineH;
+    ln.forEach(item => {
+      const isActive = item.idx === activeIdx;
+      ctx.save();
+      if (lastLightCover) {
+        if (isActive) {
+          const pop = move(audioNow, item.wt - 0.02, 0.10, ease.out);
+          ctx.fillStyle = LOOK.highlighter;
+          ctx.fillRect(wx - 8, wy - 28, (item.ww + 16) * pop, 56);
+        }
+        ctx.fillStyle = LOOK.ink;
+        ctx.font = `800 ${fontSize}px "${LOOK.display}"`;
+        ctx.fillText(item.txt, wx, wy);
+      } else {
+        const pop = isActive ? move(audioNow, item.wt - 0.02, 0.10, ease.out) : 0;
+        const sc = isActive ? lerp(1.0, 1.05, pop) : 1.0;
+        ctx.translate(wx + item.ww / 2, wy);
+        ctx.scale(sc, sc);
+        ctx.font = `800 ${fontSize}px "${LOOK.display}"`;
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+        ctx.strokeStyle = '#0F1115';
+        ctx.lineWidth = 10;
+        ctx.strokeText(item.txt, -item.ww / 2, 0);
+        ctx.fillStyle = isActive ? LOOK.gold : '#FFFFFF';
+        ctx.fillText(item.txt, -item.ww / 2, 0);
+      }
+      ctx.restore();
+      wx += item.ww + spaceW;
+    });
+  });
+
+  ctx.restore();
+  ctx.textBaseline = 'alphabetic';
+}
+
+let showFace = params.has('face');
+const __fillText = ctx.fillText.bind(ctx);
+ctx.fillText = (text, x, y, maxWidth) => {
+  if (window.__texts && ctx.globalAlpha > 0.5 && String(text).trim()) {
+    const m = ctx.measureText(text), T = ctx.getTransform();
+    const pts = [[x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent], [x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent]]
+      .map(([px, py]) => [(T.a * px + T.c * py + T.e) / SCALE, (T.b * px + T.d * py + T.f) / SCALE]);
+    window.__texts.push({ text: String(text), box: [Math.min(pts[0][0], pts[1][0]), Math.min(pts[0][1], pts[1][1]), Math.max(pts[0][0], pts[1][0]), Math.max(pts[0][1], pts[1][1])] });
+  }
+  return __fillText(text, x, y, maxWidth);
+};
+
+window.draw = draw;
+window.drawSubtitles = drawSubtitles;
+window.FPS = FPS;
+window.FRAMES = Math.round(DURATION * FPS);
+window.SCENES = SCENES.map(({ from, to, kind }) => ({
+  from: Math.max(0, from - VISUAL_LEAD_FRAMES / FPS),
+  to: Math.min(DURATION, to - VISUAL_LEAD_FRAMES / FPS),
+  speechFrom: from, speechTo: to, kind,
+})).filter(sc => sc.to > sc.from);
+window.VISUAL_LEAD_FRAMES = VISUAL_LEAD_FRAMES;
+Object.assign(window, { VIDEO, FACE, W, H, IN, OUT });
+
+window.ready = Promise.all(FONTS.map(async f => {
+  const [, italic, weight, family] = f.match(/^(italic )?(\d+) (.+)$/);
+  const faces = await document.fonts.load(`${italic || ''}${weight} 40px "${family}"`);
+  const covers = w => { const [lo, hi = lo] = String(w).split(' ').map(Number); return +weight >= lo && +weight <= hi; };
+  if (!faces.some(x => covers(x.weight) && (x.style === 'italic') === !!italic)) console.warn('font not loaded: ' + f);
+})).then(() => document.fonts.ready);
+
+if (!params.has('render')) {
+  const video = document.querySelector('video'), scrub = document.getElementById('scrub');
+  video.src = VIDEO;
+  const colors = { overlay: '#2f6df6aa', cover: '#f6a52faa' };
+  for (const sc of window.SCENES) {
+    const el = document.createElement('span');
+    el.style.cssText = `left:${sc.from / DURATION * 100}%;width:${(sc.to - sc.from) / DURATION * 100}%;background:${colors[sc.kind]}`;
+    el.title = `${sc.kind} ${sc.from}–${sc.to}s`; scrub.appendChild(el);
+  }
+  const head = document.createElement('i'); scrub.appendChild(head);
+  scrub.onclick = e => { const r = scrub.getBoundingClientRect(); video.currentTime = (e.clientX - r.left) / r.width * DURATION; };
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); video.paused ? video.play() : video.pause(); }
+    else if (e.key === 'ArrowRight') { video.pause(); video.currentTime = Math.min(DURATION, video.currentTime + (e.shiftKey ? 1 / FPS : 1)); }
+    else if (e.key === 'ArrowLeft') { video.pause(); video.currentTime = Math.max(0, video.currentTime - (e.shiftKey ? 1 / FPS : 1)); }
+    else if (e.key === 'f' || e.key === 'F') showFace = !showFace;
+  });
+  window.ready.then(() => (function tick() {
+    const f = Math.min(window.FRAMES - 1, Math.round(video.currentTime * FPS));
+    draw(f);
+    drawSubtitles(f);
+    head.style.left = (video.currentTime / DURATION * 100) + '%';
+    requestAnimationFrame(tick);
+  })());
+}
+</script>
+</body>
+</html>

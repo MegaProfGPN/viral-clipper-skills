@@ -18,7 +18,7 @@ description: >-
 3. **Subtitle 0 ms (Tanpa Frame Kosong):** Jalankan [scripts/transcribe_clip.py](./scripts/transcribe_clip.py) (`faster-whisper` via FFmpeg PCM pipe, bebas bug PyAV Windows). Tampilkan 100% kata ucapan secara kontinu tanpa celah kosong.
 4. **B-Roll Asli:** Jalankan [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) untuk mengambil thumbnail/artefak nyata + `broll_data.js` base64 (bebas error *canvas taint*).
 5. **Backsound & SFX:** Campur musik instrumental lo-fi (low-pass ≤1800 Hz) + SFX *whoosh/pop* tersinkron ucapan dengan FFmpeg `sidechaincompress` → `-14 LUFS`, `-1.0 dBTP`.
-6. **Animasi Organik Anti-AI-Slop:** Pakai kertas arsip `#F4EFE6`, `Rough.js` (line-boil 6 Hz), easing `power4`, tanpa kotak UI putih kaku/neon gelap. Set `window.SCENES = [{ from:0, to:DURATION, kind:'overlay' }]` saat `SHOW_SUBS = true` agar `render.mjs` menggambar 100% frame.
+6. **Animasi Organik Anti-AI-Slop:** Gunakan template [templates/subtitled.html](./templates/subtitled.html) (memuat `sub_data.js` dan `assets/broll_data.js` bila ada) bersama kertas arsip `#EAE2D3`, `Rough.js` (line-boil 6 Hz), easing `power4`, tanpa kotak UI putih kaku/neon gelap. Render melalui [scripts/render.mjs](./scripts/render.mjs) agar lapisan subtitle (`window.drawSubtitles`) dirender di semua frame dan diperiksa `--check` tanpa mengubah `window.SCENES`.
 7. **QA & Kompresi Ringan:** Jalankan `--check` & `--stills` → render MP4 → kompres ke ~15–20 MB via [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) → verifikasi `check.py --platform reels` & `look.py`.
 
 **Kontrak Environment Windows:**
