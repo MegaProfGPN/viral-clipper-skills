@@ -1,12 +1,12 @@
 # Viral Clipper Skills
 
-Repo ini adalah **bundle skill** untuk agen AI (seperti Antigravity) berisi 84 skill produksi video pendek 9:16 untuk TikTok, Instagram Reels, dan YouTube Shorts. Bundle ini ditujukan bagi kreator, editor, dan pengguna Windows/PowerShell yang ingin memotong video, membuat subtitle, menambahkan B-roll, serta mengekspor video siap unggah dengan bantuan agen.
+This repository is an AI agent **skill bundle** (for tools like Antigravity) containing 84 skills for producing 9:16 short-form videos for TikTok, Instagram Reels, and YouTube Shorts. It is built for creators, editors, and Windows/PowerShell users who want to cut videos, generate subtitles, add B-roll, and export upload-ready clips with agent assistance.
 
 ---
 
-## Prasyarat
+## Prerequisites
 
-Pastikan keenam alat berikut sudah terpasang sebelum mulai. Jalankan perintah ini di PowerShell untuk mengecek versinya:
+Make sure all six tools are installed before you start. Run these commands in PowerShell to verify their versions:
 
 ```powershell
 git --version
@@ -17,115 +17,115 @@ uv --version
 (Get-Item "C:\Program Files\Google\Chrome\Application\chrome.exe").VersionInfo.ProductVersion
 ```
 
-- **Git**: mengambil repo bundle ini dan memperbarui skill.
-- **FFmpeg**: memotong video, mengolah audio, merender hasil, dan mengecek file akhir.
-- **Node.js (≥ 18)**: menjalankan renderer `render.mjs`.
-- **Google Chrome**: dipakai Playwright untuk merender halaman HTML Canvas menjadi frame video.
-- **Python (3.10+)**: menjalankan script transkripsi, B-roll, sinkronisasi skill, dan cek video.
-- **uv**: membuat environment virtual `.venv` dan memasang paket Python dengan cepat.
+- **Git**: fetches this bundle repository and updates skills.
+- **FFmpeg**: cuts video, processes audio, renders outputs, and validates final files.
+- **Node.js (≥ 18)**: runs the `render.mjs` renderer.
+- **Google Chrome**: used by Playwright to render HTML Canvas pages into video frames.
+- **Python (3.10+)**: runs transcription, B-roll, skill sync, and video check scripts.
+- **uv**: creates the `.venv` virtual environment and installs Python packages quickly.
 
 ---
 
-## Instalasi
+## Installation
 
-Ekstrak ZIP terbaru atau gunakan checkout yang sudah memuat [installer](skills/clipper/scripts/install.ps1). Buka PowerShell di root bundle dan pilih folder proyek yang sudah ada. Instalasi lokal mempertahankan skill yang sudah terpasang. Untuk memperbarui launcher dan master lama, tambahkan -UpdateCore. Installer menyimpan cadangannya di .agents/clipper-backups/ dan tidak menimpa sub-skill lain.
+Extract the latest ZIP or use a checkout that includes the [installer](skills/clipper/scripts/install.ps1). Open PowerShell at the bundle root and select an existing project folder. Local installation preserves already-installed skills. To update the launcher and master skill, add `-UpdateCore`. The installer saves backups to `.agents/clipper-backups/` and does not overwrite other sub-skills.
 
 ```powershell
-$project = Read-Host 'Folder proyek Antigravity'
+$project = Read-Host 'Antigravity project folder'
 .\skills\clipper\scripts\install.ps1 -Workspace $project
 Set-Location -LiteralPath $project
 
-# 2. Pasang dependensi Node (untuk renderer dan gambar tangan opsional)
+# 2. Install Node dependencies (for the renderer and optional hand-drawn graphics)
 npm init -y; npm install playwright-core roughjs
 
-# 3. Buat Python .venv dan pasang paket yang diperlukan
+# 3. Create Python .venv and install required packages
 uv venv .venv --python 3.13
 uv pip install --python .venv\Scripts\python.exe faster-whisper yt-dlp pysrt numpy pyyaml Pillow
 ```
 
-> Catatan: Jangan menjalankan perintah instalasi tanpa persetujuanmu sendiri atau tanpa mengecek sumber repo. Rincian teknis setiap script ada di [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+> Note: Do not run installation commands without your own approval or without reviewing the repository source. Technical details for every script are documented in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 ---
 
-### Pembaruan dan pemeriksaan
+### Updates and Checks
 
-- Untuk proyek yang sudah berisi versi lama, jalankan `.\skills\clipper\scripts\install.ps1 -Workspace $project -UpdateCore` dari root bundle. Tinjau modifikasi pada dua skill inti sebelum pembaruan. Salin kembali perubahan khusus dari cadangan bila diperlukan.
-- Installer menyertakan .agents/tools/sync_skills.py. Periksa dengan `python .agents/tools/sync_skills.py --check`. Bila indeks tertinggal akibat skill lokal, jalankan perintah tanpa --check untuk membuatnya ulang, lalu periksa kembali.
-- Opsi Git menggunakan -Revision dengan SHA lengkap commit yang sudah diterbitkan. Installer membuat direktori sementara unik dan menghentikan proses ketika Git gagal. Untuk versi yang belum dipublikasikan gunakan bundle lokal.
-- Dari root repo, tes lokal tersedia melalui `npm test`, `npm run test:render` dan `npm run test:integration`. Aktifkan virtual environment yang memuat Pillow dan PyYAML. Tes media memakai PowerShell 7 atau Windows PowerShell 5.1, Chrome, Node, Playwright, FFmpeg dan ffprobe.
+- For projects with an older version, run `.\skills\clipper\scripts\install.ps1 -Workspace $project -UpdateCore` from the bundle root. Review any local changes to the two core skills before updating, and restore custom edits from the backup if needed.
+- The installer includes `.agents/tools/sync_skills.py`. Verify with `python .agents/tools/sync_skills.py --check`. If the index is stale due to local skills, run the command without `--check` to regenerate it, then verify again.
+- The Git option takes `-Revision` with a full 40-character published commit SHA. The installer creates a unique temporary directory and stops if Git fails. For unpublished changes, use a local bundle.
+- From the repository root, run tests with `npm test`, `npm run test:render`, and `npm run test:integration`. Activate a virtual environment that includes `Pillow` and `PyYAML`. Media tests use PowerShell 7 or Windows PowerShell 5.1, Chrome, Node, Playwright, FFmpeg, and `ffprobe`.
 
-## Cara Pakai
+## Usage
 
-Untuk memastikan skill terbaca di Antigravity, buka folder proyek tersebut lalu ketik `/clipper` di chat (atau cek apakah `.agents\skills\viral-video-clipper-suite\SKILL.md` tersedia). Agen akan membaca master skill dan memilih sub-skill dari [skills-index.md](./skills/viral-video-clipper-suite/references/skills-index.md).
+To verify that Antigravity loads the skills, open the project folder and type `/clipper` in chat (or confirm `.agents\skills\viral-video-clipper-suite\SKILL.md` exists). The agent reads the master skill and selects sub-skills from [skills-index.md](./skills/viral-video-clipper-suite/references/skills-index.md).
 
-**Contoh prompt:**
+**Example prompt:**
 
 ```text
 /clipper
-Buatkan 1 klip vertikal 9:16 berdurasi 30-45 detik dari https://youtu.be/VIDEO_ID.
-Tambahkan subtitle dari faster-whisper, B-roll asli bila relevan, audio -14 LUFS, dan kompres siap upload Reels.
+Create one vertical 9:16 clip (30-45 seconds) from https://youtu.be/VIDEO_ID.
+Add faster-whisper subtitles, real B-roll where relevant, -14 LUFS audio, and compress it ready for Reels.
 ```
 
 ---
 
-## Alur Kerja
+## Workflow
 
-1. **Ingest**: ambil metadata dan unduh potongan video terpilih via `yt-dlp`.
-2. **Cut & Crop 9:16**: cek framing (`look.py`), potong (`cut.py`), ubah ke 1080×1920 (`fit.py --fit crop`), dan atur loudness (`loudness.py -I -14`).
-3. **Transkrip**: buat `transcript.json`, `sub_phrases.json`, dan `sub_data.js` lewat `transcribe_clip.py`.
-4. **B-Roll**: pilih kandidat thumbnail asli dan buat `assets/broll_data.js` lewat `fetch_broll_thumb.py`.
-5. **Mix Audio**: gabungkan vokal dengan backsound/SFX (`sidechaincompress`) menuju `-14 LUFS`, `-1.0 dBTP`.
-6. **Render & Cek**: susun `page.html` dari `templates/subtitled.html`, jalankan `render.mjs --check` serta `--stills`, lalu render MP4.
-7. **Export**: kompres via `compress_reels.ps1` dan cek hasil akhir dengan `check.py --platform reels`.
+1. **Ingest**: fetch metadata and download the selected segment via `yt-dlp`.
+2. **Cut & Crop 9:16**: check framing (`look.py`), trim (`cut.py`), reframe to 1080×1920 (`fit.py --fit crop`), and normalize loudness (`loudness.py -I -14`).
+3. **Transcribe**: generate `transcript.json`, `sub_phrases.json`, and `sub_data.js` with `transcribe_clip.py`.
+4. **B-Roll**: pick a real thumbnail candidate and build `assets/broll_data.js` with `fetch_broll_thumb.py`.
+5. **Mix Audio**: combine speech with music/SFX (`sidechaincompress`) targeting `-14 LUFS`, `-1.0 dBTP`.
+6. **Render & Check**: build `page.html` from `templates/subtitled.html`, run `render.mjs --check` and `--stills`, then render MP4.
+7. **Export**: compress with `compress_reels.ps1` and verify the final file with `check.py --platform reels`.
 
-Peta file dan detail teknis setiap script tersedia di [docs/MAP.md](./docs/MAP.md) dan [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+The file map and technical details for each script live in [docs/MAP.md](./docs/MAP.md) and [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 ---
 
-### Ekspor dari workspace
+### Exporting from a Workspace
 
-Gunakan template terbaru, atur FPS dan DURATION mengikuti video, lalu sesuaikan atau hapus scene contoh. Batas durasi adalah satu frame. Untuk film tanpa subtitle, ganti --require-subtitles dengan --no-subs pada pemeriksaan dan ekspor.
+Use the latest template, match `FPS` and `DURATION` to the video, and customize or remove the sample scene. The duration tolerance is one frame. For videos without subtitles, replace `--require-subtitles` with `--no-subs` during both check and export.
 
 ```powershell
 $suite = '.agents/skills/viral-video-clipper-suite'
 node "$suite/scripts/render.mjs" page.html film_master.mp4 --require-subtitles
-if ($LASTEXITCODE -ne 0) { throw 'Render gagal' }
+if ($LASTEXITCODE -ne 0) { throw 'Render failed' }
 & "$suite/scripts/compress_reels.ps1" -InputPath film_master.mp4 -OutputPath film_reels.mp4
-if ($LASTEXITCODE -ne 0) { throw 'Ekspor atau validasi gagal' }
+if ($LASTEXITCODE -ne 0) { throw 'Export or validation failed' }
 ```
 
-- Unduhan B-roll yang gagal mempertahankan versi sebelumnya. Ulangi unduhan agar penanda assets/.broll-failed hilang. Hapus penanda sendiri hanya bila aset lama sudah diverifikasi dan sengaja dipilih kembali.
-- Kompresi mengonversi SDR ke BT.709. Untuk tag yang hilang, skrip memperingatkan pengguna dan memakai satu standar yang dikenali atau BT.709. Pilih -UntaggedColor smpte170m atau bt470bg sesuai sumber. HDR perlu tone mapping terpisah.
-- Jika validator hilang, gunakan -CheckScript dengan lokasi yang benar. -SkipCheck menghasilkan keluaran tanpa validasi.
+- A failed B-roll download preserves the previous valid batch and writes `assets/.broll-failed`. Retry the download to clear the marker, or remove it manually only after verifying you intentionally want to reuse the old assets.
+- Compression converts SDR pixels to BT.709. When color tags are missing, the script warns and uses the single recognized standard or BT.709; pass `-UntaggedColor smpte170m` or `bt470bg` to override. HDR/BT.2020 inputs are rejected and require separate tone mapping.
+- If the validator script is missing, pass `-CheckScript` with the correct path. `-SkipCheck` produces an unchecked output with an explicit warning.
 
-## Menambah Skill
+## Adding Skills
 
-Penambahan skill baru dilakukan **di dalam hasil clone repo ini** (`viral-clipper-skills`), bukan langsung di folder proyek video:
+Add new skills **inside your clone of this repository** (`viral-clipper-skills`), not directly inside a video project folder:
 
 ```powershell
-python tools/sync_skills.py add <folder-atau-url>
+python tools/sync_skills.py add <folder-or-url>
 python tools/sync_skills.py --check
 git add skills/ skills-lock.json skills/viral-video-clipper-suite/references/skills-index.md
-git commit -m "feat: tambah skill <nama-skill>"
+git commit -m "feat: add skill <skill-name>"
 git push origin main
 ```
 
-Pastikan add dan --check berhasil sebelum commit. Jalankan kembali installer untuk menyalin skill yang belum ada, kemudian buat ulang indeks di workspace. Kandidat yang tidak valid ditolak tanpa mengubah indeks atau lockfile.
+Confirm both `add` and `--check` succeed before committing. Re-run the installer to copy newly added skills, then regenerate the workspace index. Invalid candidates are rejected without modifying the index or lockfile.
 
 ---
 
 ## Troubleshooting
 
-1. **`ffmpeg` tidak dikenali**: pastikan `ffmpeg.exe` ada di `PATH` atau buka ulang PowerShell setelah instalasi WinGet (`Gyan.FFmpeg`).
-2. **`playwright-core not found`**: pastikan `npm install playwright-core roughjs` dijalankan di folder proyek yang sama dengan tempat `render.mjs` dipanggil.
-3. **Chrome tidak ditemukan**: pasang Google Chrome di lokasi standar, atau jalankan `npx playwright-core install chromium` satu kali.
-4. **Error `metadata_errors` PyAV saat transkripsi**: selalu gunakan `.venv\Scripts\python.exe` untuk menjalankan `transcribe_clip.py` karena script itu memakai FFmpeg PCM pipe.
-5. **`render.mjs --check` gagal karena `window.SUBS` kosong atau tabrakan**: jalankan `transcribe_clip.py` lebih dulu (atau pakai `--no-subs`), lalu geser overlay menjauh dari area `FACE` dan subtitle.
+1. **`ffmpeg` not recognized**: ensure `ffmpeg.exe` is in `PATH` or reopen PowerShell after installing via WinGet (`Gyan.FFmpeg`).
+2. **`playwright-core not found`**: run `npm install playwright-core roughjs` inside the same project folder where `render.mjs` is invoked.
+3. **Chrome not found**: install Google Chrome in the default location, or run `npx playwright-core install chromium` once.
+4. **PyAV `metadata_errors` during transcription**: always run `transcribe_clip.py` with `.venv\Scripts\python.exe`, which uses an FFmpeg PCM pipe.
+5. **`render.mjs --check` fails for empty `window.SUBS` or collision**: run `transcribe_clip.py` first (or pass `--no-subs`), then move overlays clear of `FACE` and the subtitle safe zone.
 
 ---
 
-## Kredit dan Lisensi
+## Credits and License
 
-Repo pembungkus ini memakai lisensi **MIT** (lihat [LICENSE](./LICENSE)). Sebanyak **77 skill** berasal dari 25 repositori GitHub yang tercatat di [`skills-lock.json`](./skills-lock.json), dan **7 skill** lainnya berada lokal di `skills/` tanpa entri lockfile.
+This wrapper repository is licensed under the **MIT License** (see [LICENSE](./LICENSE)). **77 skills** come from 25 GitHub repositories recorded in [`skills-lock.json`](./skills-lock.json), and **7 skills** live locally in `skills/` without a lockfile entry.
 
-Lisensi setiap skill hanya dicatat jika ada file `LICENSE` di dalam foldernya; selain itu ditulis **belum dicek**. Daftar lengkap sumber dan lisensi tiap skill ada di [docs/CREDITS.md](./docs/CREDITS.md).
+Individual skill licenses are only recorded when a `LICENSE` file exists inside the skill folder; otherwise they are marked **`belum dicek`** (not yet checked). See [docs/CREDITS.md](./docs/CREDITS.md) for the full source and license list.
