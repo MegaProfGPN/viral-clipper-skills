@@ -154,29 +154,46 @@ def stage_batch(assets: pathlib.Path):
         stage = pathlib.Path(folder)
         yield stage
         files = [*sorted(stage.glob("*.jpg")), stage / "broll_meta.json", stage / "broll_data.js"]
-        backup = stage / "previous"
-        backup.mkdir()
-        for src in files:
-            dest = assets / src.name
-            if dest.exists():
-                shutil.copy2(dest, backup / src.name)
+        # A failed restore must survive cleanup of the download directory.
+        recovery = pathlib.Path(tempfile.mkdtemp(dir=assets, prefix=".broll-recovery-"))
+        backup = recovery / "previous"
         published = []
+        keep_backup = False
         try:
+            backup.mkdir()
+            for src in files:
+                dest = assets / src.name
+                if dest.exists():
+                    shutil.copy2(dest, backup / src.name)
             for src in files:
                 dest = assets / src.name
                 os.replace(src, dest)
                 published.append(dest)
         except BaseException as exc:
+            # Keep the backup by default if rollback itself is interrupted.
+            keep_backup = True
+            failures = []
             for dest in reversed(published):
+                old = backup / dest.name
                 try:
-                    old = backup / dest.name
                     if old.exists():
                         os.replace(old, dest)
                     else:
                         dest.unlink(missing_ok=True)
                 except OSError as restore_exc:
-                    exc.add_note(f"Rollback failed for {dest.name}: {restore_exc}")
+                    action = "restore" if old.exists() else "remove new file"
+                    failures.append(f"{action} {dest.name}: {restore_exc}")
+            keep_backup = bool(failures)
+            if failures:
+                message = f"Rollback incomplete. Recovery files: {backup.resolve()}. " + "; ".join(failures)
+                if hasattr(exc, "add_note"):
+                    exc.add_note(message)
+                # The CLI prints str(exc), which excludes notes even on 3.11+.
+                print(message, file=sys.stderr)
             raise
+        finally:
+            if not keep_backup:
+                shutil.rmtree(recovery, ignore_errors=True)
 
 
 def process_items(
@@ -208,19 +225,14 @@ def process_items(
         validated.append((key, var_name, item_pick, query))
 
     assets.mkdir(parents=True, exist_ok=True)
-    # Keep the last successful batch intact. The renderer refuses stale assets
-    # until a retry succeeds or the editor explicitly restores that batch.
+    # Mark before the first extraction. Ctrl+C and process termination leave a
+    # visible marker. If marking fails, stop before changing any asset.
     failed = assets / ".broll-failed"
-    try:
-        with stage_batch(assets) as stage:
-            result = build_batch(stage, assets, validated, extractor, default_pick, interactive,
-                                 downloader, min_bytes, input_fn, print_fn)
-    except Exception:
-        try:
-            failed.write_text("Refresh failed. Retry or verify the previous batch before reuse.\n", encoding="utf-8")
-        except OSError as marker_exc:
-            print_fn(f"WARNING: Could not write {failed}: {marker_exc}")
-        raise
+    failed.write_text("Refresh pending or failed. Retry or verify previous assets and check "
+                      ".broll-recovery-* before reuse.\n", encoding="utf-8")
+    with stage_batch(assets) as stage:
+        result = build_batch(stage, assets, validated, extractor, default_pick, interactive,
+                             downloader, min_bytes, input_fn, print_fn)
     failed.unlink(missing_ok=True)
     print_fn("Wrote broll_meta.json & broll_data.js")
     return result

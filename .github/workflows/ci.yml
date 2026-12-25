@@ -8,13 +8,16 @@ on:
 
 jobs:
   python-and-sync:
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
 
       - name: Install Python test deps
         run: python -m pip install --upgrade pip pyyaml Pillow
@@ -57,4 +60,8 @@ jobs:
             Write-Host "PS5.1 PARSE OK: $f"
           }
       - run: npm run test:render
+      - name: Require both shells for installer runtime tests
+        shell: pwsh
+        run: |
+          Get-Command powershell.exe, pwsh -ErrorAction Stop
       - run: npm run test:integration
