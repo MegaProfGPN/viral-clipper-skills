@@ -224,10 +224,10 @@ window.FPS = FPS;
 window.FRAMES = Math.round(DURATION * FPS);
 window.SCENES = SCENES.map(({ from, to, kind, tone }) => ({
   from: Math.max(0, from - VISUAL_LEAD_FRAMES / FPS),
-  to: Math.min(DURATION, to - VISUAL_LEAD_FRAMES / FPS),
+  to: to - VISUAL_LEAD_FRAMES / FPS,
   speechFrom: from, speechTo: to, kind,
   ...(kind === 'cover' ? { tone: tone === 'dark' ? 'dark' : 'light' } : {}),
-})).filter(sc => sc.to > sc.from);
+})); // Keep raw speech anchors, including invalid scenes, for validation.
 window.VISUAL_LEAD_FRAMES = VISUAL_LEAD_FRAMES;
 Object.assign(window, { VIDEO, FACE, W, H, IN, OUT });
 

@@ -8,12 +8,18 @@ Usage:
 """
 import argparse
 import base64
+import http.client
 import json
 import os
 import pathlib
 import re
+import shutil
 import sys
+import tempfile
 import urllib.request
+from contextlib import contextmanager
+
+from PIL import Image
 
 
 MIN_THUMB_BYTES = 15000
@@ -36,6 +42,8 @@ def parse_item_spec(arg: str) -> tuple[str, int | None, str]:
     if "#" in raw_key:
         raw_key, idx_str = raw_key.rsplit("#", 1)
         pick_idx = int(idx_str)
+        if pick_idx < 0:
+            raise ValueError(f"Pick index must be non-negative in: {arg!r}")
     if not raw_key.strip() or not query.strip():
         raise ValueError(f"Empty key or query in: {arg!r}")
     return raw_key.strip(), pick_idx, query.strip()
@@ -98,35 +106,77 @@ def download_best_thumb(
     only when size > min_bytes. Never falls back to a stale pre-existing file.
     """
     dl = downloader or urllib.request.urlretrieve
-    tmp_path = out_jpg.with_name(out_jpg.name + ".tmp")
-
-    for cand in candidates:
-        if not cand:
-            continue
-        if tmp_path.exists():
-            tmp_path.unlink()
-        try:
-            dl(cand, tmp_path)
-            if tmp_path.exists() and tmp_path.stat().st_size > min_bytes:
-                os.replace(tmp_path, out_jpg)
-                return out_jpg
-        except Exception:
-            continue
-        finally:
-            if tmp_path.exists():
-                tmp_path.unlink()
+    with tempfile.TemporaryDirectory(dir=out_jpg.parent) as folder:
+        for index, cand in enumerate(candidates):
+            if not cand:
+                continue
+            tmp_path = pathlib.Path(folder) / f"candidate-{index}"
+            try:
+                dl(cand, tmp_path)
+                if tmp_path.stat().st_size <= min_bytes:
+                    continue
+                with Image.open(tmp_path, formats=("JPEG", "PNG", "WEBP")) as image:
+                    image.load()  # Decode pixels before publishing, even for JPEG.
+                    if image.format != "JPEG":
+                        if image.mode in ("RGBA", "LA", "PA") or (
+                            image.mode == "P" and "transparency" in image.info
+                        ):
+                            rgba = image.convert("RGBA")
+                            bg = Image.new("RGB", rgba.size, (255, 255, 255))
+                            bg.paste(rgba, mask=rgba.getchannel("A"))
+                            rgb = bg
+                        else:
+                            rgb = image.convert("RGB")
+                        tmp_path = tmp_path.with_suffix(".jpg")
+                        rgb.save(tmp_path, "JPEG", quality=95)
+                if tmp_path.stat().st_size <= min_bytes:
+                    continue
+            except (
+                OSError,
+                ValueError,
+                SyntaxError,
+                http.client.HTTPException,
+                Image.DecompressionBombError,
+            ):
+                continue
+            os.replace(tmp_path, out_jpg)
+            return out_jpg
 
     raise RuntimeError(
         f"Failed to download valid thumbnail (> {min_bytes} bytes) for {out_jpg.name}; refusing stale file."
     )
 
 
-def remove_stale_outputs(assets: pathlib.Path) -> None:
-    """Delete previous broll_data.js / broll_meta.json (and temp files) so failures never leave stale outputs."""
-    for name in ("broll_data.js", "broll_meta.json", "broll_data.js.tmp", "broll_meta.json.tmp"):
-        p = assets / name
-        if p.exists():
-            p.unlink()
+@contextmanager
+def stage_batch(assets: pathlib.Path):
+    """Publish only a complete batch. Restore earlier files on replacement failure."""
+    with tempfile.TemporaryDirectory(dir=assets, prefix=".broll-") as folder:
+        stage = pathlib.Path(folder)
+        yield stage
+        files = [*sorted(stage.glob("*.jpg")), stage / "broll_meta.json", stage / "broll_data.js"]
+        backup = stage / "previous"
+        backup.mkdir()
+        for src in files:
+            dest = assets / src.name
+            if dest.exists():
+                shutil.copy2(dest, backup / src.name)
+        published = []
+        try:
+            for src in files:
+                dest = assets / src.name
+                os.replace(src, dest)
+                published.append(dest)
+        except BaseException as exc:
+            for dest in reversed(published):
+                try:
+                    old = backup / dest.name
+                    if old.exists():
+                        os.replace(old, dest)
+                    else:
+                        dest.unlink(missing_ok=True)
+                except OSError as restore_exc:
+                    exc.add_note(f"Rollback failed for {dest.name}: {restore_exc}")
+            raise
 
 
 def process_items(
@@ -141,74 +191,87 @@ def process_items(
     print_fn=print,
 ) -> tuple[dict, list[str]]:
     """Validate keys for collisions, fetch thumbnails, and write broll_meta.json & broll_data.js."""
-    try:
-        parsed = [parse_item_spec(arg) for arg in item_specs]
+    if default_pick is not None and default_pick < 0:
+        raise ValueError(f"--pick must be non-negative, got {default_pick}")
+    parsed = [parse_item_spec(arg) for arg in item_specs]
 
-        # Validate & reject JS identifier collisions before downloading anything
-        seen_vars: dict[str, str] = {}
-        validated: list[tuple[str, str, int | None, str]] = []
-        for key, item_pick, query in parsed:
-            var_name = sanitize_broll_var(key)
-            if var_name in seen_vars:
-                raise ValueError(
-                    f"B-roll key collision: {key!r} and {seen_vars[var_name]!r} both map to {var_name}"
-                )
-            seen_vars[var_name] = key
-            validated.append((key, var_name, item_pick, query))
-
-        assets.mkdir(parents=True, exist_ok=True)
-        meta_out: dict = {}
-        js_lines: list[str] = []
-
-        for key, var_name, item_pick, query in validated:
-            info = extractor(query)
-            entries = (info.get("entries") if isinstance(info, dict) and "entries" in info else [info]) or []
-            entries = [e for e in entries if e]
-            best = select_entry(
-                entries,
-                key=key,
-                pick=item_pick if item_pick is not None else default_pick,
-                interactive=interactive,
-                input_fn=input_fn,
-                print_fn=print_fn,
+    # Validate & reject JS identifier collisions before downloading anything
+    seen_vars: dict[str, str] = {}
+    validated: list[tuple[str, str, int | None, str]] = []
+    for key, item_pick, query in parsed:
+        var_name = sanitize_broll_var(key)
+        if var_name in seen_vars:
+            raise ValueError(
+                f"B-roll key collision: {key!r} and {seen_vars[var_name]!r} both map to {var_name}"
             )
-            vid_id = best.get("id")
-            candidates = []
-            if vid_id:
-                candidates.extend([
-                    f"https://i.ytimg.com/vi/{vid_id}/maxresdefault.jpg",
-                    f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
-                ])
-            if best.get("thumbnail"):
-                candidates.append(best.get("thumbnail"))
+        seen_vars[var_name] = key
+        validated.append((key, var_name, item_pick, query))
 
-            safe_stem = var_name.lower().removeprefix("broll_")
-            out_jpg = assets / f"{safe_stem}.jpg"
-            download_best_thumb(candidates, out_jpg, min_bytes=min_bytes, downloader=downloader)
-
-            b64 = base64.b64encode(out_jpg.read_bytes()).decode("ascii")
-            js_lines.append(f'window.{var_name} = "data:image/jpeg;base64,{b64}";')
-            meta_out[key] = {
-                "var": var_name,
-                "id": vid_id,
-                "title": best.get("title"),
-                "channel": best.get("channel") or best.get("uploader"),
-                "url": entry_url(best),
-                "views": best.get("view_count"),
-                "thumb": str(out_jpg),
-            }
-
-        meta_tmp = assets / "broll_meta.json.tmp"
-        data_tmp = assets / "broll_data.js.tmp"
-        meta_tmp.write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
-        data_tmp.write_text("\n".join(js_lines) + "\n", encoding="utf-8")
-        os.replace(meta_tmp, assets / "broll_meta.json")
-        os.replace(data_tmp, assets / "broll_data.js")
-        print_fn("Wrote broll_meta.json & broll_data.js")
-        return meta_out, js_lines
+    assets.mkdir(parents=True, exist_ok=True)
+    # Keep the last successful batch intact. The renderer refuses stale assets
+    # until a retry succeeds or the editor explicitly restores that batch.
+    failed = assets / ".broll-failed"
+    try:
+        with stage_batch(assets) as stage:
+            result = build_batch(stage, assets, validated, extractor, default_pick, interactive,
+                                 downloader, min_bytes, input_fn, print_fn)
     except Exception:
-        remove_stale_outputs(assets)
+        try:
+            failed.write_text("Refresh failed. Retry or verify the previous batch before reuse.\n", encoding="utf-8")
+        except OSError as marker_exc:
+            print_fn(f"WARNING: Could not write {failed}: {marker_exc}")
         raise
+    failed.unlink(missing_ok=True)
+    print_fn("Wrote broll_meta.json & broll_data.js")
+    return result
+
+
+def build_batch(stage, assets, validated, extractor, default_pick, interactive,
+                downloader, min_bytes, input_fn, print_fn):
+    meta_out: dict = {}
+    js_lines: list[str] = []
+
+    for key, var_name, item_pick, query in validated:
+        info = extractor(query)
+        entries = (info.get("entries") if isinstance(info, dict) and "entries" in info else [info]) or []
+        entries = [e for e in entries if e]
+        best = select_entry(
+            entries,
+            key=key,
+            pick=item_pick if item_pick is not None else default_pick,
+            interactive=interactive,
+            input_fn=input_fn,
+            print_fn=print_fn,
+        )
+        vid_id = best.get("id")
+        candidates = []
+        if vid_id:
+            candidates.extend([
+                f"https://i.ytimg.com/vi/{vid_id}/maxresdefault.jpg",
+                f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
+            ])
+        if best.get("thumbnail"):
+            candidates.append(best.get("thumbnail"))
+
+        safe_stem = var_name.lower().removeprefix("broll_")
+        out_jpg = stage / f"{safe_stem}.jpg"
+        download_best_thumb(candidates, out_jpg, min_bytes=min_bytes, downloader=downloader)
+
+        b64 = base64.b64encode(out_jpg.read_bytes()).decode("ascii")
+        js_lines.append(f'window.{var_name} = "data:image/jpeg;base64,{b64}";')
+        meta_out[key] = {
+            "var": var_name,
+            "id": vid_id,
+            "title": best.get("title"),
+            "channel": best.get("channel") or best.get("uploader"),
+            "url": entry_url(best),
+            "views": best.get("view_count"),
+            "thumb": str(assets / out_jpg.name),
+        }
+
+    (stage / "broll_meta.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    (stage / "broll_data.js").write_text("\n".join(js_lines) + "\n", encoding="utf-8")
+    return meta_out, js_lines
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
