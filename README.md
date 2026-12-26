@@ -105,7 +105,7 @@ Add faster-whisper subtitles, real B-roll where relevant, -14 LUFS audio, and co
 6. **Render & Check**: build `page.html` from `templates/subtitled.html`, run `render.mjs --check` and `--stills`, then render MP4.
 7. **Export**: compress with `compress_reels.ps1` and verify the final file with `check.py --platform reels`.
 
-The component map, script flags, intermediate files, and recovery details live in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md#1-peta-komponen-inti-dan-dependensi).
+The component map, script flags, intermediate files, and recovery details live in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md#1-core-component-map-and-dependencies).
 
 Run render and export commands from your **Antigravity project workspace**:
 
@@ -179,4 +179,4 @@ Media tests require Chrome, Node, Playwright, FFmpeg, and ffprobe. Installer tes
 
 This wrapper repository is licensed under the **MIT License** (see [LICENSE](./LICENSE)). The wrapper license does **not** automatically apply to third-party skills inside `skills/`.
 
-Live inventory counts, upstream GitHub commits from [`skills-lock.json`](./skills-lock.json), local/untracked entries, and per-skill license evidence (local `LICENSE*` files, `SKILL.md` frontmatter `license:`, or **`belum dicek`**) are maintained automatically in [docs/CREDITS.md](./docs/CREDITS.md).
+Live inventory counts, upstream GitHub commits from [`skills-lock.json`](./skills-lock.json), local/untracked entries, and per-skill license evidence (local `LICENSE*` files, `SKILL.md` frontmatter `license:`, or **`not yet checked`**) are maintained automatically in [docs/CREDITS.md](./docs/CREDITS.md).

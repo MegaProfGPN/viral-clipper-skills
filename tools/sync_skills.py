@@ -334,14 +334,14 @@ def scan_skills(skills_dir: pathlib.Path, *, pending_index: pathlib.Path | None 
 def render_index(records: list[dict]) -> str:
     """Render deterministic markdown index for SUITE/references/skills-index.md."""
     lines = [
-        "# Indeks Skill Otomatis (`skills-index.md`)",
+        "# Auto-Generated Skill Index (`skills-index.md`)",
         "",
-        "> File ini dibuat otomatis oleh `tools/sync_skills.py`. Jangan sunting manual.",
-        "> Jika skill yang dibutuhkan belum tercantum, jalankan `python tools/sync_skills.py`.",
+        "> This file is generated automatically by `tools/sync_skills.py`. Do not edit manually.",
+        "> If a needed skill is not listed, run `python tools/sync_skills.py`.",
         "",
-        f"**Jumlah skill:** {len(records)}",
+        f"**Total skills:** {len(records)}",
         "",
-        "| Nama | Deskripsi singkat | Path |",
+        "| Name | Short description | Path |",
         "| :--- | :--- | :--- |",
     ]
     for rec in records:
@@ -433,12 +433,12 @@ def detect_skill_license(skill_dir: pathlib.Path, skill_text: str) -> str:
         proof = ", ".join(proof_files)
         if label:
             return f"{label} ({proof})"
-        return f"lihat {proof}"
+        return f"see {proof}"
 
     fm_license = extract_frontmatter_license(skill_text)
     if fm_license:
-        return f"{fm_license} (frontmatter `SKILL.md`)"
-    return "belum dicek"
+        return f"{fm_license} (`SKILL.md` frontmatter)"
+    return "not yet checked"
 
 
 def load_lock_skills(lock_path: pathlib.Path | None) -> dict[str, dict]:
@@ -496,8 +496,8 @@ def classify_lock_entry(skill_name: str, entry: dict | None) -> dict[str, str]:
 
 
 def summarize_source_licenses(licenses: list[str]) -> str:
-    unique = sorted(set(licenses), key=lambda x: (x == "belum dicek", x.casefold()))
-    return "; ".join(unique) if unique else "belum dicek"
+    unique = sorted(set(licenses), key=lambda x: (x == "not yet checked", x.casefold()))
+    return "; ".join(unique) if unique else "not yet checked"
 
 
 def render_credits_section(
@@ -545,20 +545,20 @@ def render_credits_section(
     sorted_sources = sorted(by_source.items(), key=lambda kv: kv[0])
 
     lines = [
-        "## Ringkasan Inventaris",
+        "## Inventory Summary",
         "",
-        f"- **Total skill tingkat atas (`skills/<nama>/SKILL.md`):** {len(records)}",
-        f"- **Skill dari sumber eksternal (`skills-lock.json`):** {len(external_items)} (dari {len(sorted_sources)} sumber unik)",
-        f"- **Skill bertanda lokal (`skills-lock.json`):** {len(local_items)}",
-        f"- **Skill tanpa entri di `skills-lock.json`:** {len(untracked_items)}",
+        f"- **Total top-level skills (`skills/<name>/SKILL.md`):** {len(records)}",
+        f"- **Skills from external sources (`skills-lock.json`):** {len(external_items)} (from {len(sorted_sources)} unique sources)",
+        f"- **Skills marked local (`skills-lock.json`):** {len(local_items)}",
+        f"- **Skills without a `skills-lock.json` entry:** {len(untracked_items)}",
         "",
-        f"## Ringkasan Sumber Eksternal (`skills-lock.json` — {len(external_items)} Skill)",
+        f"## External Sources Summary (`skills-lock.json` — {len(external_items)} Skills)",
         "",
     ]
 
     if sorted_sources:
         lines.extend([
-            "| Sumber | Jumlah | Lisensi | Skill |",
+            "| Source | Count | License | Skills |",
             "| :--- | :---: | :--- | :--- |",
         ])
         for _, group in sorted_sources:
@@ -566,48 +566,48 @@ def render_credits_section(
             lic_summary = summarize_source_licenses(group["licenses"])
             lines.append(f"| {group['display']} | {len(group['skills'])} | {lic_summary} | {skill_list} |")
     else:
-        lines.append("_Tidak ada skill dari sumber eksternal di `skills-lock.json` saat ini._")
+        lines.append("_No external-source skills recorded in `skills-lock.json`._")
 
     lines.extend([
         "",
-        f"## Entri Bertanda Lokal di `skills-lock.json` ({len(local_items)} Skill)",
+        f"## Local Entries in `skills-lock.json` ({len(local_items)} Skills)",
         "",
     ])
     if local_items:
         lines.extend([
-            "| Skill | Penanda Sumber | Lisensi |",
+            "| Skill | Source Marker | License |",
             "| :--- | :--- | :--- |",
         ])
         for item in local_items:
             lines.append(f"| `{item['name']}` | {item['source_display']} | {item['license']} |")
     else:
-        lines.append("_Tidak ada entri bertanda lokal di `skills-lock.json` saat ini._")
+        lines.append("_No local entries recorded in `skills-lock.json`._")
 
     lines.extend([
         "",
-        f"## Skill Tanpa Entri di `skills-lock.json` ({len(untracked_items)} Skill)",
+        f"## Skills Without a `skills-lock.json` Entry ({len(untracked_items)} Skills)",
         "",
-        "Skill berikut berada di folder tingkat atas `skills/` tanpa entri di `skills-lock.json`. Ketiadaan entri tidak menyimpulkan asal upstream maupun lisensi skill tersebut.",
+        "These skills live at top level under `skills/` without a `skills-lock.json` entry. Absence of a lockfile entry does not imply upstream origin or license terms.",
         "",
     ])
     if untracked_items:
         lines.extend([
-            "| Skill | Lisensi |",
+            "| Skill | License |",
             "| :--- | :--- |",
         ])
         for item in untracked_items:
             lines.append(f"| `{item['name']}` | {item['license']} |")
     else:
-        lines.append("_Seluruh skill di `skills/` tercatat di `skills-lock.json`._")
+        lines.append("_Every skill in `skills/` is tracked in `skills-lock.json`._")
 
     lines.extend([
         "",
-        f"## Daftar Lengkap Skill Eksternal (`skills-lock.json` — {len(external_items)} Skill)",
+        f"## Full External Skills List (`skills-lock.json` — {len(external_items)} Skills)",
         "",
     ])
     if external_items:
         lines.extend([
-            "| Skill | Sumber | Commit | Lisensi |",
+            "| Skill | Source | Commit | License |",
             "| :--- | :--- | :--- | :--- |",
         ])
         for item in external_items:
@@ -615,14 +615,14 @@ def render_credits_section(
                 f"| `{item['name']}` | {item['source_display']} | {item['commit']} | {item['license']} |"
             )
     else:
-        lines.append("_Tidak ada entri eksternal untuk ditampilkan._")
+        lines.append("_No external entries to display._")
 
     if orphan_lock_names:
         lines.extend([
             "",
-            f"## Entri `skills-lock.json` Tanpa Direktori di `skills/` ({len(orphan_lock_names)} Entri)",
+            f"## `skills-lock.json` Entries Without a Directory in `skills/` ({len(orphan_lock_names)} Entries)",
             "",
-            "| Nama di Lockfile | Penanda Sumber |",
+            "| Lockfile Name | Source Marker |",
             "| :--- | :--- |",
         ])
         for orphan in orphan_lock_names:
@@ -637,9 +637,9 @@ def merge_credits_document(existing_text: str | None, generated_section: str) ->
     body = generated_section.replace("\r\n", "\n").strip("\n")
     if existing_text is None:
         return (
-            "# Kredit & Lisensi\n\n"
-            "Lisensi repositori pembungkus ini adalah **MIT** (lihat [LICENSE](../LICENSE)). "
-            "Lisensi pembungkus **tidak** otomatis berlaku untuk seluruh skill pihak ketiga di `skills/`.\n\n"
+            "# Credits & Licenses\n\n"
+            "This wrapper repository is licensed under the **MIT License** (see [LICENSE](../LICENSE)). "
+            "The wrapper license does **not** automatically apply to third-party skills inside `skills/`.\n\n"
             f"{CREDITS_START_MARKER}\n"
             f"{body}\n"
             f"{CREDITS_END_MARKER}\n"
