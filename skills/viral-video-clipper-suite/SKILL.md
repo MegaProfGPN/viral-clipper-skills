@@ -23,11 +23,14 @@ description: >-
 2. **Cut, Crop 9:16 & Base 30fps:**
    - Check framing: `ffmpeg-skill/scripts/look.py raw_clip.mp4 -o raw_sheet.png --safe reels`
    - Trim precisely: `ffmpeg-skill/scripts/cut.py raw_clip.mp4 --start <S> --end <E> -o 01_cut.mp4`
-   - Reframe 9:16: `ffmpeg-skill/scripts/fit.py 01_cut.mp4 --aspect 9:16 --fit crop --width 1080 --height 1920 -o 02_9x16.mp4` (add `--crop-x` or `--crop-path` for multi-speaker clips)
-   - Normalize & conform to 30fps CFR: `ffmpeg-skill/scripts/loudness.py 02_9x16.mp4 -I -14 --tp -1.0 -o 03_loud.mp4` -> `talk_30fps.mp4`.
-3. **Transcription & Subtitle Data:** Run [scripts/transcribe_clip.py](./scripts/transcribe_clip.py) (`faster-whisper` over FFmpeg PCM pipe, avoiding Windows PyAV bugs) to produce `transcript.json`, `sub_phrases.json`, and `sub_data.js` (`window.SUBS`) with controlled gap bridging (`--max-gap 0.7`).
+   - Reframe 9:16 & conform 30fps CFR: `ffmpeg-skill/scripts/fit.py 01_cut.mp4 --aspect 9:16 --fit crop --width 1080 --height 1920 --fps 30 -o 02_9x16.mp4` (add `--crop-x` or `--crop-path` for multi-speaker clips)
+   - Normalize loudness: `ffmpeg-skill/scripts/loudness.py 02_9x16.mp4 -I -14 --tp -1.0 -o talk_30fps.mp4` (produces 1080×1920, 30/1 CFR, `-14 LUFS`, `<= -1.0 dBTP`).
+3. **Transcription & Subtitle Data:** Run [scripts/transcribe_clip.py](./scripts/transcribe_clip.py) with `talk_30fps.mp4` as `input_video` and the directory containing `page.html` (e.g., `.`) as `output_dir`: `python scripts/transcribe_clip.py talk_30fps.mp4 . id small --max-gap 0.7` (`faster-whisper` over FFmpeg PCM pipe, avoiding Windows PyAV bugs) to produce `transcript.json`, `sub_phrases.json`, and `sub_data.js` (`window.SUBS`).
 4. **Authentic B-Roll:** Run [scripts/fetch_broll_thumb.py](./scripts/fetch_broll_thumb.py) to inspect candidates (title/channel/URL; add `--preview` to review JPEGs safely before publishing), download real thumbnails (`> 15000` bytes, Pillow-decoded, rollback on failure), and write `assets/broll_meta.json` + `assets/broll_data.js` (safe JS identifiers, zero canvas taint).
-5. **Mix BGM & SFX:** Combine warm instrumental lo-fi music (low-pass <= 1800 Hz) + speech-synced *whoosh/pop* SFX with FFmpeg `sidechaincompress` -> `-14 LUFS`, `-1.0 dBTP` (`talk_mixed.mp4`).
+5. **Mix BGM & SFX (producing `talk_mixed.mp4`):**
+   - Mix speech with auto-ducked background music and optional SFX: `ffmpeg-skill/scripts/audio.py talk_30fps.mp4 --music bgm.wav --music-volume -18 --duck --effects sfx.wav --effects-volume -14 -o 04_mixed_raw.mp4` (omit `--effects` / `--effects-volume` if unused; omit `--music` / `--duck` if speech-only)
+   - Re-normalize final mix: `ffmpeg-skill/scripts/loudness.py 04_mixed_raw.mp4 -I -14 --tp -1.0 -o talk_mixed.mp4` (or copy `talk_30fps.mp4` to `talk_mixed.mp4` if no BGM/SFX is added).
+   - For warm low-pass BGM / custom EQ curves, see [references/audio-subtitle-specs.md](./references/audio-subtitle-specs.md).
 6. **Composition & Anti-AI-Slop Render:** Build `page.html` from [templates/subtitled.html](./templates/subtitled.html) (loads `sub_data.js` and optional `assets/broll_data.js`; set `tone: 'light' | 'dark'` on `cover` scenes). Validate with `node scripts/render.mjs page.html --check` (checks B-roll, `window.SUBS`, subtitle vs. B-roll text/overlay collisions, `FACE`, and frame bounds; pass `--no-subs` only when subtitles are intentionally disabled) and `--stills 2s --face`, then render `film_master.mp4`.
 7. **Compression & Final Verification:** Compress to ~15–20 MB via [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) (prefers `.venv\Scripts\python.exe` and runs `ffmpeg-skill/scripts/check.py <out.mp4> --platform reels --json-brief`), then inspect final stills with `ffmpeg-skill/scripts/look.py`.
 
