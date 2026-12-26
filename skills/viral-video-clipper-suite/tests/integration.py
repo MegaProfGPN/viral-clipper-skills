@@ -369,11 +369,7 @@ class Pipeline(unittest.TestCase):
         self.cmd(sys.executable, bundle / "tools/sync_skills.py")
         self.cmd(*install_cmd, contains="Installed 1 of 4")
 
-        # Before regenerating workspace index, --check detects stale index (default install preserves master)
-        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", code=1, contains="Index file is stale")
-
-        # Regenerating then checking inside workspace succeeds without docs/ or skills-lock.json
-        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py")
+        # Installer automatically syncs & checks workspace index without requiring -UpdateCore
         self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", contains="4 skills validated")
         ws_index = (ws / ".agents/skills/viral-video-clipper-suite/references/skills-index.md").read_text(encoding="utf-8")
         self.assertEqual(ws_index.count("| `extra-helper` |"), 1)
@@ -382,6 +378,164 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(custom_cfg.read_text(encoding="utf-8"), '{"preset": "user-custom"}\n')
         self.assertFalse((ws / "docs").exists())
         self.assertFalse((ws / "skills-lock.json").exists())
+
+        # Manually dropping a 5th skill without running install.ps1 makes --check flag stale index until regenerated
+        manual_skill = ws / ".agents/skills/manual-fifth"
+        manual_skill.mkdir()
+        (manual_skill / "SKILL.md").write_text("---\nname: manual-fifth\ndescription: Manual fifth skill.\n---\n", encoding="utf-8")
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", code=1, contains="Index file is stale")
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py")
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", contains="5 skills validated")
+
+    def test_p1_standalone_clipper_folder_clones_main_and_installs(self):
+        script_src = SUITE.parent / "clipper/scripts/install.ps1"
+        # Build a local git repo on branch 'main' acting as upstream bundle
+        origin = self.root / "origin-bundle"
+        src_skills = origin / "skills"
+        for f in ("clipper/SKILL.md", "viral-video-clipper-suite/SKILL.md",
+                  "viral-video-clipper-suite/scripts/render.mjs", "ffmpeg-skill/SKILL.md",
+                  "ffmpeg-skill/scripts/check.py"):
+            (src_skills / f).parent.mkdir(parents=True, exist_ok=True)
+            name = Path(f).parent.name
+            if f.endswith("SKILL.md"):
+                (src_skills / f).write_text(f"---\nname: {name}\ndescription: Bundle {name}.\n---\n", encoding="utf-8")
+            else:
+                (src_skills / f).write_text("fixture", encoding="utf-8")
+        (src_skills / "clipper/scripts").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(script_src, src_skills / "clipper/scripts/install.ps1")
+        (origin / "tools").mkdir()
+        shutil.copyfile(SUITE.parents[1] / "tools/sync_skills.py", origin / "tools/sync_skills.py")
+        self.cmd(sys.executable, origin / "tools/sync_skills.py")
+        self.cmd("git", "-C", origin, "init", "-q", "-b", "main")
+        self.cmd("git", "-C", origin, "config", "user.email", "test@example.com")
+        self.cmd("git", "-C", origin, "config", "user.name", "Test")
+        self.cmd("git", "-C", origin, "add", ".")
+        self.cmd("git", "-C", origin, "commit", "-q", "-m", "init bundle")
+        head_sha = self.cmd("git", "-C", origin, "rev-parse", "HEAD").strip()
+
+        # Copy ONLY standalone clipper/ folder (no sibling tools/sync_skills.py)
+        standalone = self.root / "global-config" / "skills" / "clipper"
+        (standalone / "scripts").mkdir(parents=True)
+        shutil.copyfile(src_skills / "clipper/SKILL.md", standalone / "SKILL.md")
+        shutil.copyfile(script_src, standalone / "scripts/install.ps1")
+        standalone_script = standalone / "scripts/install.ps1"
+
+        # Declining confirmation aborts cleanly without installing
+        ws_abort = self.root / "ws-p1-abort"
+        ws_abort.mkdir()
+        declined = subprocess.run(
+            [*PS_BASE, "-File", str(standalone_script), "-Workspace", str(ws_abort), "-RepoUrl", str(origin)],
+            input="n\n",
+            cwd=self.root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=60,
+            encoding="utf-8",
+            errors="replace",
+        )
+        self.assertNotEqual(declined.returncode, 0, declined.stdout)
+        self.assertFalse((ws_abort / ".agents").exists())
+
+        # Approving (-Yes) clones main, prints SHA, installs complete bundle, runs sync, and cleans up
+        ws_ok = self.root / "ws-p1-ok"
+        ws_ok.mkdir()
+        out = self.cmd(
+            *PS_BASE, "-File", standalone_script,
+            "-Workspace", ws_ok, "-RepoUrl", str(origin), "-Yes",
+            contains=head_sha,
+        )
+        self.assertIn("Installed 3 of 3", out)
+        self.assertTrue((ws_ok / ".agents/skills/viral-video-clipper-suite/SKILL.md").is_file())
+        self.assertTrue((ws_ok / ".agents/tools/sync_skills.py").is_file())
+        self.cmd(sys.executable, ws_ok / ".agents/tools/sync_skills.py", "--check", contains="3 skills validated")
+
+    def test_p2_incomplete_skill_reported_and_repair_restores_missing_only(self):
+        script = SUITE.parent / "clipper/scripts/install.ps1"
+        bundle = self.root / "bundle-p2"
+        source = bundle / "skills"
+        for f in ("clipper/SKILL.md", "viral-video-clipper-suite/SKILL.md",
+                  "viral-video-clipper-suite/scripts/render.mjs", "ffmpeg-skill/SKILL.md",
+                  "ffmpeg-skill/scripts/check.py", "faster-whisper/SKILL.md",
+                  "faster-whisper/notes.md"):
+            (source / f).parent.mkdir(parents=True, exist_ok=True)
+            name = Path(f).parent.name
+            if f.endswith("SKILL.md"):
+                (source / f).write_text(f"---\nname: {name}\ndescription: Example {name}.\n---\n", encoding="utf-8")
+            elif f.endswith("notes.md"):
+                (source / f).write_text("original notes\n", encoding="utf-8")
+            else:
+                (source / f).write_text("fixture", encoding="utf-8")
+        (bundle / "tools").mkdir()
+        shutil.copyfile(SUITE.parents[1] / "tools/sync_skills.py", bundle / "tools/sync_skills.py")
+        self.cmd(sys.executable, bundle / "tools/sync_skills.py")
+
+        ws = self.root / "ws-p2"
+        ws.mkdir()
+        base_cmd = (*PS_BASE, "-File", script, "-Workspace", ws, "-SourceSkills", source)
+        self.cmd(*base_cmd, contains="Installed 4 of 4")
+
+        # Keep user .env and custom edit, then delete faster-whisper/SKILL.md
+        fw_dir = ws / ".agents/skills/faster-whisper"
+        (fw_dir / ".env").write_text("WHISPER_KEY=keep\n", encoding="utf-8")
+        (fw_dir / "notes.md").write_text("user custom edit\n", encoding="utf-8")
+        (fw_dir / "SKILL.md").unlink()
+
+        # Reinstall without -Repair must report incomplete installation (and not restore or clobber)
+        out_warn = self.cmd(*base_cmd, contains="Incomplete")
+        self.assertIn("faster-whisper", out_warn)
+        self.assertIn("-Repair", out_warn)
+        self.assertFalse((fw_dir / "SKILL.md").exists())
+        self.assertEqual((fw_dir / "notes.md").read_text(encoding="utf-8"), "user custom edit\n")
+        self.assertEqual((fw_dir / ".env").read_text(encoding="utf-8"), "WHISPER_KEY=keep\n")
+
+        # Reinstall WITH -Repair restores ONLY the missing SKILL.md without touching .env or user edits
+        out_rep = self.cmd(*base_cmd, "-Repair", contains="Repaired")
+        self.assertIn("faster-whisper", out_rep)
+        self.assertTrue((fw_dir / "SKILL.md").is_file())
+        self.assertEqual((fw_dir / "notes.md").read_text(encoding="utf-8"), "user custom edit\n")
+        self.assertEqual((fw_dir / ".env").read_text(encoding="utf-8"), "WHISPER_KEY=keep\n")
+
+    def test_p5_updatecore_preserves_user_skill_in_index_and_warns_on_sync_failure(self):
+        script = SUITE.parent / "clipper/scripts/install.ps1"
+        bundle = self.root / "bundle-p5"
+        source = bundle / "skills"
+        for f in ("clipper/SKILL.md", "viral-video-clipper-suite/SKILL.md",
+                  "viral-video-clipper-suite/scripts/render.mjs", "ffmpeg-skill/SKILL.md",
+                  "ffmpeg-skill/scripts/check.py"):
+            (source / f).parent.mkdir(parents=True, exist_ok=True)
+            name = Path(f).parent.name
+            if f.endswith("SKILL.md"):
+                (source / f).write_text(f"---\nname: {name}\ndescription: Example {name}.\n---\n", encoding="utf-8")
+            else:
+                (source / f).write_text("fixture", encoding="utf-8")
+        (bundle / "tools").mkdir()
+        shutil.copyfile(SUITE.parents[1] / "tools/sync_skills.py", bundle / "tools/sync_skills.py")
+        self.cmd(sys.executable, bundle / "tools/sync_skills.py")
+
+        ws = self.root / "ws-p5"
+        ws.mkdir()
+        base_cmd = (*PS_BASE, "-File", script, "-Workspace", ws, "-SourceSkills", source)
+        self.cmd(*base_cmd, contains="Installed 3 of 3")
+
+        # Add a user-created local skill inside the workspace
+        user_skill = ws / ".agents/skills/my-user-skill"
+        user_skill.mkdir()
+        (user_skill / "SKILL.md").write_text("---\nname: my-user-skill\ndescription: Custom local user skill.\n---\n", encoding="utf-8")
+
+        # Run -UpdateCore -> core suite is replaced, then install.ps1 automatically runs sync + --check
+        self.cmd(*base_cmd, "-UpdateCore", contains="Installed 2 of 3")
+        ws_index = (ws / ".agents/skills/viral-video-clipper-suite/references/skills-index.md").read_text(encoding="utf-8")
+        self.assertIn("`my-user-skill`", ws_index)
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", contains="4 skills validated")
+
+        # If Python sync fails (e.g., broken CLIPPER_PYTHON), installer warns clearly with manual commands
+        env_cmd = (
+            *PS_BASE, "-Command",
+            "$env:CLIPPER_PYTHON = 'nonexistent-python-binary-xyz'; "
+            f"& '{str(script)}' -Workspace '{str(ws)}' -SourceSkills '{str(source)}'"
+        )
+        warn_out = self.cmd(*env_cmd, contains="sync_skills.py")
+        self.assertIn("--check", warn_out)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,10 @@ When triggered in **any workspace or new conversation**, follow these exact step
 ## Step 1 — Ensure Bundle Skills Are Present in Current Workspace
 Check for the master SKILL.md, scripts/render.mjs, ffmpeg-skill/scripts/check.py and the installed registry tool at .agents/tools/sync_skills.py. If they exist, continue to Step 2.
 
-Otherwise ask the user for confirmation before installing. Use [scripts/install.ps1](./scripts/install.ps1) from a complete local bundle with the project as the working directory. For an offline mirror pass -SourceSkills $env:CLIPPER_SKILLS_DIR pointing at skills/ with tools/ next to it. To install from GitHub, supply -Revision with a published 40-character commit SHA. An existing skill is preserved by default. Only if the user approves updating the launcher and master, pass -UpdateCore. This backs up the old core before replacing files and leaves other installed skills alone. Stop on any error.
+Otherwise ask the user for confirmation before installing. Run [scripts/install.ps1](./scripts/install.ps1) with the project as the working directory (or `-Workspace <project>`).
+- If run from a standalone global `/clipper` folder (such as `~/.gemini/config/skills/clipper`, without sibling `tools/sync_skills.py`), `install.ps1` asks for confirmation, clones branch `main` to a temporary directory, prints the cloned commit SHA, runs the cloned `install.ps1` into the user's workspace, and cleans up the temporary clone.
+- For a local bundle or offline mirror, pass `-SourceSkills $env:CLIPPER_SKILLS_DIR` pointing at `skills/` with `tools/` next to it. To install a pinned commit from GitHub, pass `-Revision` with a published 40-character SHA.
+- Existing skills are preserved by default, and incomplete skills (missing files) are reported. Pass `-Repair` to restore only missing files without overwriting `.env` or user edits. Pass `-UpdateCore` only if the user approves updating `clipper`, `viral-video-clipper-suite`, and `sync_skills.py` (backs up old core files first). Every install mode finishes by running `.agents/tools/sync_skills.py` and `--check` so user-created skills stay indexed. Stop on any error.
 
 ## Step 2 — Load ONLY the Zero-Scan Master `SKILL.md`
 Read `.agents/skills/viral-video-clipper-suite/SKILL.md`, which routes to the auto-generated `.agents/skills/viral-video-clipper-suite/references/skills-index.md`.

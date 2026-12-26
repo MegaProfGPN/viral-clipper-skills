@@ -926,6 +926,66 @@ class TestSyncSkills(unittest.TestCase):
                 cred_std.read_text(encoding="utf-8").replace("\r\n", "\n"),
             )
 
+    def test_p3_permissive_lockfile_repos_have_local_license_and_credits_updated(self):
+        permissive_repos = {
+            "adithya-s-k/manim_skill",
+            "affaan-m/ECC",
+            "Agentchengfeng/chengfeng-videocut-skills",
+            "AgriciDaniel/claude-shorts",
+            "calesthio/generative-media-skills",
+            "charlie947/motion-graphics-skills",
+            "dylantarre/animation-principles",
+            "heygen-com/hyperframes",
+            "iart-ai/javascript-animation-skills",
+            "iart-ai/motion-skills",
+            "iart-ai/webgl-animation-skills",
+            "kajisho5/color-grading-skill",
+            "kajisho5/ffmpeg-skill",
+            "kostja94/marketing-skills",
+            "Liamrjohnston/remotion-motion-graphics-skill",
+            "louisedesadeleer/b-roll-finder",
+            "louisedesadeleer/cut-video",
+            "nexu-io/open-design",
+            "op7418/Youtube-clipper-skill",
+            "renezander030/capcut-cli",
+            "sergebulaev/youtube-skills",
+            "ThePlasmak/faster-whisper",
+            "Varnan-Tech/opendirectory",
+            "VideoZero/skills",
+            "vyralcontent/content-skills",
+        }
+        lock = json.loads((REPO_ROOT / "skills-lock.json").read_text(encoding="utf-8"))["skills"]
+        skills_dir = REPO_ROOT / "skills"
+        missing_license = []
+        for skill_name, entry in sorted(lock.items()):
+            if entry.get("source") not in permissive_repos:
+                continue
+            sdir = skills_dir / skill_name
+            has_lic = any(
+                (sdir / fname).is_file()
+                for fname in ("LICENSE", "LICENSE.txt", "LICENSE.md")
+            )
+            if not has_lic:
+                missing_license.append(skill_name)
+        for native in ("clipper", ss.SUITE_NAME):
+            if not (skills_dir / native / "LICENSE").is_file():
+                missing_license.append(native)
+        self.assertEqual(missing_license, [], f"Permissive skills missing local LICENSE: {missing_license}")
+
+        # Verify chengfeng Apache-2.0 skills all carry NOTICE.md alongside LICENSE
+        for skill_name, entry in sorted(lock.items()):
+            if entry.get("source") == "Agentchengfeng/chengfeng-videocut-skills":
+                self.assertTrue((skills_dir / skill_name / "NOTICE.md").is_file(), f"Missing NOTICE.md in {skill_name}")
+
+        # Verify restricted/unlicensed skills were NOT falsely given MIT/Apache
+        credits_text = (REPO_ROOT / "docs" / "CREDITS.md").read_text(encoding="utf-8")
+        self.assertIn("CC BY-NC-SA 4.0 (`LICENSE.txt`)", credits_text)
+        self.assertIn("| `openchatcut` | [`0xsline/OpenChatCut`](https://github.com/0xsline/OpenChatCut) | `bd3c5f1` | not yet checked |", credits_text)
+        self.assertIn("| `add-sfx` | [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion) | `1402acd` | not yet checked |", credits_text)
+        self.assertIn("| `super-video-maker` | [`Bomx/OpenVideo`](https://github.com/Bomx/OpenVideo) | `3fec4aa` | not yet checked |", credits_text)
+        # Verify bundled font OFL.txt is documented in CREDITS.md manual notes
+        self.assertIn("OFL.txt", credits_text)
+
 
 if __name__ == "__main__":
     unittest.main()

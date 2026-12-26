@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { resolve, join, parse, dirname } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 
 async function loadChromium() {
@@ -51,9 +51,39 @@ const probeVideo = file => {
 };
 
 const chromium = await loadChromium();
-let browser;
-try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
-const page = await browser.newPage();
+const browser = await (async () => {
+  try { return await chromium.launch({ channel: 'chrome' }); } catch { return await chromium.launch(); }
+})();
+const context = await browser.newContext();
+const offlineMode = args.includes('--offline') || process.env.RENDER_BLOCK_NETWORK === '1';
+if (offlineMode) {
+  await context.setOffline(true);
+  await context.route(/^https?:/i, route => route.abort());
+}
+const page = await context.newPage();
+const bundledFontsDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'fonts');
+const bundledFontSpecs = [
+  [500, 'PlusJakartaSans-Medium.woff2'],
+  [700, 'PlusJakartaSans-Bold.woff2'],
+  [800, 'PlusJakartaSans-ExtraBold.woff2'],
+];
+if (bundledFontSpecs.every(([, f]) => existsSync(join(bundledFontsDir, f)))) {
+  const css = bundledFontSpecs.map(([w, f]) => {
+    const b64 = readFileSync(join(bundledFontsDir, f)).toString('base64');
+    return `@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: ${w}; font-display: block; src: url('data:font/woff2;base64,${b64}') format('woff2'); }`;
+  }).join('\n');
+  await page.addInitScript(fontCss => {
+    const inject = () => {
+      if (document.getElementById('bundled-fonts')) return;
+      const el = document.createElement('style');
+      el.id = 'bundled-fonts';
+      el.textContent = fontCss;
+      (document.head || document.documentElement).appendChild(el);
+    };
+    if (document.head) inject();
+    else document.addEventListener('DOMContentLoaded', inject, { once: true });
+  }, css);
+}
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const fonts = [];
