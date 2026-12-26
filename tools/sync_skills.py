@@ -162,6 +162,19 @@ def detect_index_path(skills_dir: pathlib.Path, explicit: str | None = None) -> 
     return skills_dir / SUITE_NAME / "references" / "skills-index.md"
 
 
+def is_bundle_repo_root(repo_root: pathlib.Path) -> bool:
+    """Return True when tools/sync_skills.py lives in a bundle repository layout (not .agents/)."""
+    if repo_root.name == ".agents":
+        return False
+    if not (repo_root / "skills").is_dir():
+        return False
+    return (
+        (repo_root / "docs").is_dir()
+        or (repo_root / "skills-lock.json").is_file()
+        or (repo_root / "package.json").is_file()
+    )
+
+
 def detect_credits_path(
     repo_root: pathlib.Path,
     explicit: str | None = None,
@@ -170,10 +183,239 @@ def detect_credits_path(
 ) -> pathlib.Path | None:
     if explicit:
         return pathlib.Path(explicit).resolve()
-    if custom_skills_dir or repo_root.name == ".agents":
+    if custom_skills_dir or not is_bundle_repo_root(repo_root):
         return None
-    candidate = repo_root / "docs" / "CREDITS.md"
-    return candidate.resolve() if candidate.exists() else None
+    return (repo_root / "docs" / "CREDITS.md").resolve()
+
+
+def _find_double_quote_end(s: str, start: int = 0) -> int:
+    """Return index of the first unescaped double quote at or after start, or -1."""
+    i = start
+    while i < len(s):
+        ch = s[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == '"':
+            return i
+        i += 1
+    return -1
+
+
+def _find_single_quote_end(s: str, start: int = 0) -> int:
+    """Return index of the closing single quote (skipping '' escapes), or -1."""
+    i = start
+    while i < len(s):
+        if s[i] == "'":
+            if i + 1 < len(s) and s[i + 1] == "'":
+                i += 2
+                continue
+            return i
+        i += 1
+    return -1
+
+
+def _unescape_double_quoted(text: str) -> str:
+    """Decode common YAML double-quoted escape sequences without external deps."""
+    simple = {
+        "\\": "\\",
+        '"': '"',
+        "/": "/",
+        "n": "\n",
+        "r": "\r",
+        "t": "\t",
+        "b": "\b",
+        "f": "\f",
+        "0": "\0",
+        " ": " ",
+    }
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch != "\\" or i + 1 >= n:
+            out.append(ch)
+            i += 1
+            continue
+        nxt = text[i + 1]
+        if nxt in simple:
+            out.append(simple[nxt])
+            i += 2
+        elif nxt == "x" and i + 3 < n:
+            try:
+                out.append(chr(int(text[i + 2 : i + 4], 16)))
+                i += 4
+            except ValueError:
+                out.append(ch)
+                i += 1
+        elif nxt == "u" and i + 5 < n:
+            try:
+                out.append(chr(int(text[i + 2 : i + 6], 16)))
+                i += 6
+            except ValueError:
+                out.append(ch)
+                i += 1
+        elif nxt == "U" and i + 9 < n:
+            try:
+                out.append(chr(int(text[i + 2 : i + 10], 16)))
+                i += 10
+            except ValueError:
+                out.append(ch)
+                i += 1
+        else:
+            out.append(nxt)
+            i += 2
+    return "".join(out)
+
+
+def _fold_yaml_segments(segments: list[str], *, handle_escaped_break: bool = False) -> str:
+    """Fold YAML multiline scalar lines (single break -> space, blank lines -> newlines)."""
+    out: list[str] = []
+    blank_run = 0
+    skip_next_sep = False
+    for idx, seg in enumerate(segments):
+        is_last = idx == len(segments) - 1
+        if idx == 0:
+            cleaned = seg.rstrip(" \t")
+        elif is_last:
+            cleaned = seg.lstrip(" \t")
+        else:
+            cleaned = seg.strip(" \t")
+
+        if cleaned == "" and not is_last and idx > 0:
+            blank_run += 1
+            continue
+
+        if out:
+            if skip_next_sep:
+                skip_next_sep = False
+            elif blank_run > 0:
+                out.append("\n" * blank_run)
+                blank_run = 0
+            elif cleaned != "":
+                out.append(" ")
+
+        if handle_escaped_break and not is_last:
+            # Count trailing backslashes; odd count means an escaped line break.
+            bs = 0
+            k = len(cleaned) - 1
+            while k >= 0 and cleaned[k] == "\\":
+                bs += 1
+                k -= 1
+            if bs % 2 == 1:
+                cleaned = cleaned[:-1]
+                skip_next_sep = True
+
+        out.append(cleaned)
+    return "".join(out)
+
+
+def _parse_frontmatter_stdlib(raw: str) -> dict[str, str]:
+    """Pure-stdlib YAML frontmatter parser for top-level scalar keys."""
+    lines = raw.splitlines()
+    result: dict[str, str] = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        km = re.match(r"^([A-Za-z0-9_-]+):(?:\s+(.*)|\s*)$", line)
+        if not km:
+            i += 1
+            continue
+        key = km.group(1)
+        val = (km.group(2) or "").strip()
+        i += 1
+
+        if re.fullmatch(r"[>|][+-]?", val):
+            fold = val.startswith(">")
+            block: list[str] = []
+            while i < len(lines) and (lines[i].startswith((" ", "\t")) or lines[i].strip() == ""):
+                block.append(lines[i])
+                i += 1
+            # Trim trailing empty lines for strip/clip behavior
+            while block and block[-1].strip() == "":
+                block.pop()
+            if fold:
+                joined = _fold_yaml_segments([b.strip() for b in block])
+            else:
+                indents = [len(b) - len(b.lstrip(" ")) for b in block if b.strip()]
+                min_indent = min(indents) if indents else 0
+                joined = "\n".join(b[min_indent:] if len(b) >= min_indent else "" for b in block)
+            result[key] = joined.strip()
+            continue
+
+        if val.startswith('"'):
+            end_pos = _find_double_quote_end(val, 1)
+            if end_pos != -1:
+                result[key] = _unescape_double_quoted(val[1:end_pos]).strip()
+                continue
+            segs = [val[1:]]
+            closed = False
+            while i < len(lines):
+                cur = lines[i]
+                i += 1
+                end_pos = _find_double_quote_end(cur, 0)
+                if end_pos != -1:
+                    segs.append(cur[:end_pos])
+                    closed = True
+                    break
+                segs.append(cur)
+            if not closed:
+                raise ValueError(f"Invalid YAML: unterminated double-quoted value for '{key}'")
+            folded = _fold_yaml_segments(segs, handle_escaped_break=True)
+            result[key] = _unescape_double_quoted(folded).strip()
+            continue
+
+        if val.startswith("'"):
+            end_pos = _find_single_quote_end(val, 1)
+            if end_pos != -1:
+                result[key] = val[1:end_pos].replace("''", "'").strip()
+                continue
+            segs = [val[1:]]
+            closed = False
+            while i < len(lines):
+                cur = lines[i]
+                i += 1
+                end_pos = _find_single_quote_end(cur, 0)
+                if end_pos != -1:
+                    segs.append(cur[:end_pos])
+                    closed = True
+                    break
+                segs.append(cur)
+            if not closed:
+                raise ValueError(f"Invalid YAML: unterminated single-quoted value for '{key}'")
+            folded = _fold_yaml_segments(segs)
+            result[key] = folded.replace("''", "'").strip()
+            continue
+
+        if val:
+            # Support plain unquoted multiline scalars wrapped onto indented lines
+            segs = [val]
+            j = i
+            while j < len(lines):
+                if lines[j].startswith((" ", "\t")):
+                    segs.append(lines[j])
+                    j += 1
+                    continue
+                if lines[j].strip() == "":
+                    # Only include blank line if followed by an indented continuation
+                    k = j + 1
+                    while k < len(lines) and lines[k].strip() == "":
+                        k += 1
+                    if k < len(lines) and lines[k].startswith((" ", "\t")):
+                        segs.extend(lines[j:k])
+                        j = k
+                        continue
+                break
+            i = j
+            if len(segs) > 1:
+                result[key] = _fold_yaml_segments(segs).strip()
+            else:
+                result[key] = val.strip()
+        else:
+            result[key] = ""
+
+    return result
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -181,6 +423,7 @@ def parse_frontmatter(text: str) -> dict[str, str]:
     Parse YAML frontmatter (`name` and `description`) from a SKILL.md string.
     Uses PyYAML when installed, with a pure-stdlib fallback for zero-dependency runs.
     """
+    text = text.lstrip("\ufeff")
     m = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.DOTALL)
     if not m:
         raise ValueError("Missing YAML frontmatter delimited by ---")
@@ -202,34 +445,7 @@ def parse_frontmatter(text: str) -> dict[str, str]:
     except ImportError:
         pass
 
-    # Pure-stdlib fallback for simple YAML frontmatter keys (`name`, `description`)
-    lines = raw.splitlines()
-    result: dict[str, str] = {}
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        km = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
-        if not km:
-            i += 1
-            continue
-        key, val = km.group(1), km.group(2).strip()
-        if val in (">-", ">", "|-", "|"):
-            fold = val.startswith(">")
-            block: list[str] = []
-            i += 1
-            while i < len(lines) and (lines[i].startswith(" ") or lines[i].startswith("\t") or lines[i].strip() == ""):
-                block.append(lines[i].strip())
-                i += 1
-            if fold:
-                joined = " ".join(part for part in block if part)
-            else:
-                joined = "\n".join(block).strip()
-            result[key] = joined.strip()
-            continue
-        if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
-            val = val[1:-1]
-        result[key] = val.strip()
-        i += 1
+    result = _parse_frontmatter_stdlib(raw)
     return {
         "name": result.get("name", "").strip(),
         "description": result.get("description", "").strip(),
@@ -354,6 +570,7 @@ def render_index(records: list[dict]) -> str:
 
 def extract_frontmatter_license(text: str) -> str:
     """Extract optional single-line `license` field from SKILL.md frontmatter."""
+    text = text.lstrip("\ufeff")
     m = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.DOTALL)
     if not m:
         return ""
@@ -369,14 +586,11 @@ def extract_frontmatter_license(text: str) -> str:
     except Exception:
         pass
 
-    for line in raw.splitlines():
-        lm = re.match(r"^license:\s*(.*)$", line)
-        if lm:
-            val = lm.group(1).strip()
-            if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
-                val = val[1:-1]
-            return re.sub(r"\s+", " ", val.strip()).replace("|", "\\|")
-    return ""
+    try:
+        val = _parse_frontmatter_stdlib(raw).get("license", "").strip()
+    except ValueError:
+        return ""
+    return re.sub(r"\s+", " ", val).replace("|", "\\|") if val else ""
 
 
 def classify_license_text(text: str) -> str | None:
@@ -759,7 +973,8 @@ def cmd_credits(
     if check_only:
         if not credits_path.exists():
             print(
-                f"CREDITS CHECK FAILED: file missing: {credits_path} (run: python tools/sync_skills.py credits)",
+                f"CREDITS CHECK FAILED: file missing: {credits_path} "
+                "(restore from Git/backup to preserve manual notes, or run: python tools/sync_skills.py credits)",
                 file=sys.stderr,
             )
             return 1
@@ -778,13 +993,20 @@ def cmd_credits(
         print(f"CREDITS CHECK OK: {len(records)} skills up to date ({credits_path})")
         return 0
 
-    existing = credits_path.read_text(encoding="utf-8") if credits_path.exists() else None
+    credits_missing_before = not credits_path.exists()
+    existing = credits_path.read_text(encoding="utf-8") if not credits_missing_before else None
     try:
         expected = merge_credits_document(existing, section)
     except ValueError as exc:
         print(f"CREDITS SYNC FAILED: {credits_path}: {exc}", file=sys.stderr)
         return 1
     atomic_write(credits_path, expected.encode("utf-8"))
+    if credits_missing_before:
+        print(
+            f"NOTE: Rebuilt missing {credits_path} from current sources; "
+            "restore any lost manual notes from Git or backup, then re-run sync.",
+            file=sys.stderr,
+        )
     print(f"Wrote {credits_path} ({len(records)} skills)")
     return 0
 
@@ -829,7 +1051,10 @@ def cmd_sync(
                 errors.append(f"Index file is stale: {index_path} (run: python tools/sync_skills.py)")
         if credits_path is not None:
             if not credits_path.exists():
-                errors.append(f"CREDITS file missing: {credits_path} (run: python tools/sync_skills.py)")
+                errors.append(
+                    f"CREDITS file missing: {credits_path} "
+                    "(restore from Git/backup to preserve manual notes, or run: python tools/sync_skills.py)"
+                )
             elif expected_credits is not None:
                 current_credits = credits_path.read_text(encoding="utf-8")
                 if current_credits.replace("\r\n", "\n") != expected_credits.replace("\r\n", "\n"):
@@ -849,9 +1074,16 @@ def cmd_sync(
             print(f"  - {err}", file=sys.stderr)
         return 1
 
+    credits_missing_before = credits_path is not None and not credits_path.exists()
     atomic_write(index_path, expected.encode("utf-8"))
     if credits_path is not None and expected_credits is not None:
         atomic_write(credits_path, expected_credits.encode("utf-8"))
+        if credits_missing_before:
+            print(
+                f"NOTE: Rebuilt missing {credits_path} from current sources; "
+                "restore any lost manual notes from Git or backup, then re-run sync.",
+                file=sys.stderr,
+            )
     if rebuilding:
         return cmd_sync(skills_dir, index_path, check_only=True, lock_path=lock_path, credits_path=credits_path)
     extra = f" and {credits_path}" if credits_path is not None else ""

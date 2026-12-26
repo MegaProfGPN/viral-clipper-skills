@@ -25,6 +25,12 @@ jobs:
       - name: Check skills sync and metadata
         run: python tools/sync_skills.py --check
 
+      - name: Check credits and stdlib-only sync parity
+        run: |
+          python tools/sync_skills.py credits --check
+          python -S tools/sync_skills.py --check
+          python -S tools/sync_skills.py credits --check
+
       - name: Run Python unit tests
         run: python -m unittest discover -s skills/viral-video-clipper-suite/tests -p "test_*.py" -v
 
