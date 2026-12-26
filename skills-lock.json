@@ -1,11 +1,171 @@
 {
   "skills": {
+    "2d-character-rig-animation": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "e5f9fb0e534a61932fc9b24ac529bd5d2d683b5b296e46fe1226f14e490341fa",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/2d-character-rig-animation/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "3d-asset-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ae5af7f54c718b6e170f9663c60751278ede172eb3e6c1c308bc63d953f8b9f2",
+      "installMode": "copy",
+      "skillPath": "skills/production/3d-craft/3d-asset-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "3d-spatial": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "530061eead82111186deb67c7497e9a2d4907d5f319f8bf075031e33f340e109",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/3d-spatial/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "absolute-beginner": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "bdd7f212fa0ccb58b21db91dece2530245f8005bc25724b0396de0e37bbadbc3",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/absolute-beginner/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "accessibility-advocate": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "b8ff169195cc0c3a265fe972e03e79da42abdc8f90d3aa104462f94035c7b3c8",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/accessibility-advocate/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "accessibility-issues": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "b5b1d2922693425824322727e4761042304597473934ddff31aa09878cd7b6d0",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/accessibility-issues/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "accessible-motion": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "1a416b7ffe550772c64ad4446ce8e4f39a7f83e5adef9126f0589913abcac403",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/accessible-motion/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "accordions-dropdowns": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "7cb5f0c2751604b7a788718bdfc138938e95e9fc4e882c0700f4ff7b53141e38",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/accordions-dropdowns/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "ace-step": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "1e5f54bb9e16a828458313ecd98816250a9cb8014b8205f3c2315f08fe56ba23",
+      "installMode": "copy",
+      "skillPath": "skills/providers/music-generation/ace-step/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "add-sfx": {
       "commit": "1402acd644f01f0e0fec2df408af22825b178c2b",
       "computedHash": "10ceced83c514744e76c6dc6f3390cdd59d0e4eeb28acb8891183338d6322a2c",
       "installMode": "copy",
       "skillPath": ".agents/skills/add-sfx/SKILL.md",
       "source": "remotion-dev/remotion",
+      "sourceType": "github"
+    },
+    "adobe-firefly-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "18d8190557509ac8e532912a7bfb3d06dd301f62520f3fe9158d5326d8fadb04",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/adobe-firefly-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "advanced": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "c6a5650ef7ba0ecd0ce2fbce8a568a5be44c409f7187d7d3c5f035acc31a82cc",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/advanced/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "after-effects": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "bc41d80e23e744f1e36fae1245a56c1a19fbdc6e599775c06d845798ed421f69",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/after-effects/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "alibaba-image-models": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "2e973419030756fc6f043eda0e5892e5839b1b172eb971317f0074eb7fc2146f",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/alibaba-image-models/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "alibaba-wan-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "3517e39ecd4090c4068a77e533a08a1572006e7d2e2c3ac088708173cc987a44",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/alibaba-wan-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "amazon-nova-canvas": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "94566b83ef6e2bbfa9e2ce56da2edb431d115f202bcde5912abae32ae5db7d32",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/amazon-nova-canvas/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "amazon-nova-reel": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "12840a5cd80a26005d0aa5558ff8c4530bbb1ad6b370ee33b914cc539dbe9fde",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/amazon-nova-reel/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "amazon-polly": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "b4e0be29913f9e6d63514af96d2e3ced36bd20e86607f7f6f88476e643347cb0",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/amazon-polly/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "amazon-rekognition": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "62712d27e2ece247782382bf4feac8523e6dcbd393f1128bc3d44fdd04ba0769",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-understanding/amazon-rekognition/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "amazon-transcribe": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ed642e5a61db45847b2345f90897e46cf243be5682d5461b424348b605b87c24",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-to-text/amazon-transcribe/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "animated-chart": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "7a02c9d328a35f1c6dad1780961cd62ca1179eed606157bade5fe2904a749e86",
+      "installMode": "copy",
+      "skillPath": "skills/animated-chart/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
       "sourceType": "github"
     },
     "animated-infographic": {
@@ -32,12 +192,252 @@
       "source": "iart-ai/motion-skills",
       "sourceType": "github"
     },
+    "animator-traditional": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "dc56d2846ba41eab5b999342d96a2260546edd8f1d101da63c61bfb7ce6d8937",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/animator-traditional/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "anime-animation-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "759cf729adb75ca97e4934e9e8207c1b91950430bdaaccac9e594eb7304d242b",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/anime-animation-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "anime-js": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "5a6ce184518bbb3bbcccc3d2bae097a8b5c397f8ac1b980b02f74b833aa59543",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/anime-js/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "anticipation-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "f3eefa6f5155c8392ac9797cfc57045178bff4a5692daae5b7a38cd79e134393",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/anticipation-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "anticipation-payoff": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "f9325f8a37d650e9f91c0d88a988c803de5c127700646c10dd12d40cac0ceed3",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/anticipation-payoff/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "appeal-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "6198fd3173eb4d9f9c4de429a7a6499b028a99ef51e8d85d6a5b89d92814dd7e",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/appeal-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "apple-launch-film": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "37084c6b33598bcf34702615ab67b767bb80b7a44bb9906321fa8746d24cfa99",
+      "installMode": "copy",
+      "skillPath": "skills/apple-launch-film/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "arc-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "adefc931874ad3e4abc08b073fb5d9db1126904a4a673e45ef55aa6d532ae768",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/arc-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "article-highlights": {
+      "commit": "b860c7921f2220b9e2a84e815ba0ae7b10858f08",
+      "computedHash": "34b15e0cd480652d0727183e537139b6bb178dd68bcee86764791cd7ecc8a79a",
+      "installMode": "copy",
+      "skillPath": "skills/article-highlights/SKILL.md",
+      "source": "Liamrjohnston/remotion-motion-graphics-skill",
+      "sourceType": "github"
+    },
+    "assemblyai-transcription": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "87a237f5540755f473c0b79bbc296195bb9278bc545ba60115db26013a27a950",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-to-text/assemblyai-transcription/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "asset-continuity-management": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "62bcd500b5e17d87d0431f3b3c273f6a676341eece6c5d97d121c68d1e60ab9c",
+      "installMode": "copy",
+      "skillPath": "skills/production/governance-delivery/asset-continuity-management/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "attention-direction": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "40f123d453c76dced8812efa37b6277a4023d1ec34304b83b742c7365d1aeb92",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/attention-direction/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "attention-grabbers": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "963cd138a817c77fbc648d3b3e2acac1b38ffcea4f1215e82d914a1b5556f548",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/attention-grabbers/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "attention-management": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "b41cb71e9191560661eada24be0f8bacbbf5eb74f5e35ce6327c61e064e5471a",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/attention-management/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "audio-mixing-mastering": {
       "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
       "computedHash": "72e75fe2d49b33aa8acb6d8d0edce85525d355bd2c90f5133561d89aa0b4eb1a",
       "installMode": "copy",
       "skillPath": "skills/production/audio-craft/audio-mixing-mastering/SKILL.md",
       "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "audio-reactive-video-composition": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9ad3aac28ee72ff576ea3422157b43c1e6e836d78299fbcef021edaa3e93d862",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/audio-reactive-video-composition/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "audiobook-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "814c4f535a8751117013779a3832d9aac6b791764290a012304e2cfd9198c2eb",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/audiobook-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "audioshake-stem-separation": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "5e4f281f85e1571eafb234e9af1ff7f223c58155084152bb0639f98163adeb3d",
+      "installMode": "copy",
+      "skillPath": "skills/providers/source-separation/audioshake-stem-separation/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "avatar-spokesperson-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "36d8361165cdf81f34fc4157d1550a6f097ba6079e3a47c215d5f1642c0f31b1",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/avatar-spokesperson-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "azure-speech": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "685343352fa0f54c02827c2778a41bc83657983d039b558ba9a808eaf1f037eb",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-and-voice/azure-speech/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "black-forest-labs-flux": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "3a0a59d9ef662ddf0e07e456ef0d964ce8d154c7c773bff3430fc07e00cfddca",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/black-forest-labs-flux/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "brand-consistency": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "82fbfff3724e476f2279e810e9fb438d72472b62aa002fceef0d24a399ec7fd0",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/brand-consistency/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "brand-intake": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "b541020ea8e3b2f0e7fc587f1d0a7a4dfc1e6abd911185aeaf8a2657156b0961",
+      "installMode": "copy",
+      "skillPath": "skills/brand-intake/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "brand-launch-film-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "6cc7e67db9b4dca92199693052030c949691cf27789a1107dccb52bb259d1a38",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/brand-launch-film-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "brand-marketing": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "a19367be58bb511240e8443962e0c4368a0987043c702a4d5ebb41916b031922",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/brand-marketing/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "brand-strategist": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "606e253eb355b056e1b21f0aad549f679d4cd3328d4641b612d7bf7c39a5e7d9",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/brand-strategist/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "bria-fibo-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "0ac1aadce65e365041c7f7986e2edbc191c374a47486324da87d7ca169d1a814",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/bria-fibo-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "buttons-ctas": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "1919309b175225797688696de2933775336360cc0b2ec80b65a191c33a1b45ae",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/buttons-ctas/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "bytedance-seedream": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "afd5cd30c479c7158e937c382cf43cc274b319ea0a866575d7959c30ec492eb3",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/bytedance-seedream/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "byteplus-seed-speech-tts": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "6f3d9619f31caa3ee080aa5328290081e973407fc025220019475413e6e6abc3",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/byteplus-seed-speech-tts/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "calm-relaxation": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "6f21813d0f1cc45f23dfdcfcc01c7f439ab947e256395c3eb0dee8fe17c4b774",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/calm-relaxation/SKILL.md",
+      "source": "dylantarre/animation-principles",
       "sourceType": "github"
     },
     "canopy-part-title": {
@@ -54,6 +454,70 @@
       "installMode": "copy",
       "skillPath": "skills/capcut-edit/SKILL.md",
       "source": "renezander030/capcut-cli",
+      "sourceType": "github"
+    },
+    "captions-media-accessibility": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "f0ae3f722cf7b4e7f773d31531bdf5a99323a99253aa784d4ea8c63a0bec7bbd",
+      "installMode": "copy",
+      "skillPath": "skills/production/audio-craft/captions-media-accessibility/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "captions-overlay": {
+      "commit": "173a698b8597dd75c14f7e8b98516b54a33b42af",
+      "computedHash": "ea65d824a5bf0bdd7f1e5f6f348827e12a6be5029feeae80791e668cde5d6ea8",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/captions-overlay/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "cards-containers": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "9ec094b4266ecd35f8f0358a605c9cd528e93db60751000000c9142e35afb2f1",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/cards-containers/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "carousels-sliders": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "0aeecbe3798619ba78986a6d62ffe05daf682359d6e1a2c8f7cd576e59121561",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/carousels-sliders/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "cartesia-sonic": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9e02adb674df55c85ee8be24f160e8ba6590c165575fcad39449073e6981bf7c",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/cartesia-sonic/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "changelog-video": {
+      "commit": "173a698b8597dd75c14f7e8b98516b54a33b42af",
+      "computedHash": "c1f7990a6e76535564247c75910bbde135f977670095f0afcb04a4088c3da31e",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/changelog-video/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "character-appeal": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "33839c6a0488f3d313dad806752efef0d6ff12622e0b225ff0a1b3a3b2ff45fd",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/character-appeal/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "character-design-continuity": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "f34ce0568e73a37df16329c787388b28a017953222600cb41e7c18d97ee17592",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/character-design-continuity/SKILL.md",
+      "source": "calesthio/generative-media-skills",
       "sourceType": "github"
     },
     "chart-animation": {
@@ -128,6 +592,22 @@
       "source": "Liamrjohnston/remotion-motion-graphics-skill",
       "sourceType": "github"
     },
+    "cinematic-shot-direction": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "a5d46e186d344bbc3b2152f6014e202c7e0b573e0b3d00a7624afa918b13f072",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/cinematic-shot-direction/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "cinematic-trailer-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "82f61297360b4a30c192dfada3de0d4d4e80d38eb0caf09604653c21558ccb77",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/cinematic-trailer-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "code-slice-hero": {
       "commit": "2d7ee509f605c30634f6eafbd4c8fce22134e7ea",
       "computedHash": "4955f06994e31d3025d0556a87f1f0d8cb73ec1661ee2411c6085e1c509f7e7c",
@@ -150,6 +630,54 @@
       "installMode": "copy",
       "skillPath": "skills/production/post-production/color-grading-finishing/SKILL.md",
       "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "comfort-safety": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "3901ac7469b09ddc0ef3be0b1024c718b37660d7da6a73e048b3673efebf41b6",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/comfort-safety/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "comfyui-media-workflows": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "0184c683ec7a781854b8dc5fc91041113bedefc0c6914b8155465685405b0828",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/comfyui-media-workflows/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "continuous-infinite": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "a549cbe0a860fb03f20a2783cd177acbbcfaedaec1e0df36e362b4e9792f3113",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/continuous-infinite/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "continuous-loops": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "3a6888b732460b705af39a7445fcd27fddbc96bc4211f63c68380027acfc6e09",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/continuous-loops/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "creative-director": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "8b4292bb9cda5a3f3c0e8e88dbc87e7d8d5d580c2935ca64a051e252c659d69f",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/creative-director/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "css-native": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "ddee64a5a7e373632c6532b862e9fade3283b7d1a099fe4b81ce473c875684c0",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/css-native/SKILL.md",
+      "source": "dylantarre/animation-principles",
       "sourceType": "github"
     },
     "cuboid-carousel": {
@@ -184,6 +712,262 @@
       "sourceType": "github",
       "commit": "cbfd24dcca91e0dcaa0fbd071b03695587e1cd67"
     },
+    "d-id-avatar-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "f40477e05847e86b99244ccffab73c8f005733ab9df398856c289a3ceab6215f",
+      "installMode": "copy",
+      "skillPath": "skills/providers/avatar-video/d-id-avatar-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "d3-animated-data-visualization": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "d693b185fb2c5fee232b36c76eff1045df5b449ef91ca1a6d2b7d942ff19f9d5",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/d3-animated-data-visualization/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "data-visualization": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "9eb6c5f7ea8d974a6f42b2213f5e7d984f3f6a88790937d0cc6be463a52322b2",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/data-visualization/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "deep-dive": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "302777091132fe859ec5ac3ca75aea803ab5ad23c1a4f2c4143faaa6b735680e",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/deep-dive/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "deepgram-speech": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "489f83b94d5fb51ba8d15fbae963e34fc477b5c7c120f5ee107e4d755f167118",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-and-voice/deepgram-speech/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "deepmotion-animate-3d": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "95ae7d58a2ee5296b249957ef703c35e730c613b37c1cb6dff0cfe2ed5909977",
+      "installMode": "copy",
+      "skillPath": "skills/providers/motion-capture/deepmotion-animate-3d/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "deliberate-1200-2000ms": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "6b13828875b42739cf3fdad0dda9ae71bfca25cf233d48a68ae0bac2f865926e",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/deliberate-1200-2000ms/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "dialogue-editing-adr": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "e7b97100e81c84ddd02bddc0093ce28c297e263e6ec8220d30146280af3ad627",
+      "installMode": "copy",
+      "skillPath": "skills/production/audio-craft/dialogue-editing-adr/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "documentary-montage-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "20f1202095856b507344ff66ad8e11d61a104c941cf3cc8218ea750ec708c45e",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/documentary-montage-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "dramatic-2000ms-plus": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "bb976d7f310ff569788e4a3083068894e369b5cc0dbcb3d7e02f775cbc04268f",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/dramatic-2000ms-plus/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "e-commerce-retail": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "fa7478cb2f2ba5ddc9ac0bbc266798306a060513f70e2a22c55d8aa65954ad4f",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/e-commerce-retail/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "ecommerce-product-imagery": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "83244f89942ee018d4c092395fd4c28c64f97c2bc0a474c1d0aa018b256e0f1f",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/ecommerce-product-imagery/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "editing-montage": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "26ffe7eb58818a6175922fe2620cb9f55da5c688b9e6509f4e7f5471e959ffe1",
+      "installMode": "copy",
+      "skillPath": "skills/production/post-production/editing-montage/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "education-learning": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "af38f87d1a72c90de0447530803da38483b499642d0beffe26f0ff3c5c976483",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/education-learning/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "educational-animation-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ee578af69d372a06255174cdfb224ac135f6e658e8596f0d2192add60b6ecac0",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/educational-animation-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "educator-teacher": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "fd220e9d2f8d7fdde1930394fcbea33b056991007363cfa1c863d05a2df92cba",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/educator-teacher/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "elegance-sophistication": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "fd6f0429b9d6d5a6108a0c779a7b1253e08f2a5a0488a636b2e65a099992229c",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/elegance-sophistication/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "elevenlabs-agents": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "5e237e24d3fa2d7439daac0ffa68606fefb6c40c01dc7a58e77fe374a6b0a689",
+      "installMode": "copy",
+      "skillPath": "skills/providers/voice-agents/elevenlabs-agents/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "elevenlabs-dubbing-voice-conversion": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "76e7f66f475369d91381f2aa1f4175f9a794d81cde8702d27f357896697eee6c",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-and-voice/elevenlabs-dubbing-voice-conversion/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "elevenlabs-music": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ee8a92bb08e620e6745f4c5a69711f33ace3893cb3a343c2e561e7b3d3568a0a",
+      "installMode": "copy",
+      "skillPath": "skills/providers/music-generation/elevenlabs-music/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "elevenlabs-scribe": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c4ff61ae1f06b33e05de646a7f72a1227ff7f1ac778aea5f54cbd0c852749bad",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-to-text/elevenlabs-scribe/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "elevenlabs-sound-effects": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "76458e25b6b7b577795d130dd4e88a1d36a1d9d88542a2c12184b0c47ef29174",
+      "installMode": "copy",
+      "skillPath": "skills/providers/sound-generation/elevenlabs-sound-effects/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "elevenlabs-tts": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "437dff95f0c722b6b2cc3d6584d33f6ca60df02adcfef65787206044b958bdf5",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/elevenlabs-tts/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "emotional-disconnect": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "eeeca5e3642466070e99d1269087d63ff30309f5c6b3c02cd40a415fb48c04c8",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/emotional-disconnect/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "emotional-narrative": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "d4c3aaa9c8ab7c9ff3b457b3b537c254be0032ef1699aae4922dbdc31a277394",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/emotional-narrative/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "enterprise-b2b": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "79e3706677599c83e3a70d8d36ce985586fe5e4bacac21b435f536bc6d2bf29c",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/enterprise-b2b/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "entrance-animations": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "af702e68a8e0905d6eec4b717470bc8a570ffd482f725380da556d683c19a2f0",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/entrance-animations/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "exaggerated-clarity": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "b572c9efd3ab2e6719cd71b42dcc1def683f761a842381ceef40c3aaf23c8592",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/exaggerated-clarity/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "exaggeration-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "8b0d98e8d85316c970ca8932889cc8685edb1a05288f20ce145323817f80a6d5",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/exaggeration-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "excitement-energy": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "c70d1b60a65fef2915f8d509776c3a6b15955bfc1e783b9f2c41b274221d103e",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/excitement-energy/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "exit-animations": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "e78add4df2f51520ead1a34c25c9ed4b2aa3495e0db6b9860d0d5db1f0077a35",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/exit-animations/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "expert": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "e3361dff3dd7fa71f1f7dcad4d98c3ac031a86aca5764c3459c3b90baa3aa314",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/expert/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "explainer-video": {
       "commit": "eaa73411fc299ef205c89ada88f0d74f018378d1",
       "computedHash": "ba5796ffa26f6a767553d8f790aa78648ff956d481159cd7f3c838733f673b27",
@@ -192,12 +976,44 @@
       "source": "iart-ai/motion-skills",
       "sourceType": "github"
     },
+    "explainer-video-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "268e555a9bcbebb30277200ef2ac52418b6f5bd1dce7ba1aa1b7d21831073ab4",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/explainer-video-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "fashion-campaign-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "4a21864b73bfb4ae1c66c70ca2c52947afb9ae35145ef346bef105c2389e381f",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/fashion-campaign-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "faster-whisper": {
       "commit": "1c8d6a682c56813a540640babe49d9b270ea708c",
       "computedHash": "f203c1c5f3d55e169122b15cc3bbb410733e6299d9a8cb2dbc3986268e7437f8",
       "installMode": "copy",
       "skillPath": "SKILL.md",
       "source": "ThePlasmak/faster-whisper",
+      "sourceType": "github"
+    },
+    "feedback-indicators": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "cdf94413c63041ba7110d782d82892db48f7a23b7dd93a214819973fe9484d6d",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/feedback-indicators/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "ffmpeg-media-finishing": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c086495ec842523eeee9ec3f9611be6cc6fd06737be9314e98fcc8bb7e3fbdc6",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/ffmpeg-media-finishing/SKILL.md",
+      "source": "calesthio/generative-media-skills",
       "sourceType": "github"
     },
     "ffmpeg-skill": {
@@ -216,12 +1032,100 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "figma-prototyping": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "804b0fc0c5d3d6488c4a0fa76f033f459a413546d9255c80c218e389e4f9fe73",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/figma-prototyping/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "filmmaker": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "a44c5eda71deaf42b3fa30741dcfd06387ffac077195c6a4203b52d5cf0a8b09",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/filmmaker/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "find-broll": {
       "commit": "36b8a56d2a96e9e603535272df16726e878d9606",
       "computedHash": "686d364733177913fdec777cbb214b496132c9dffb92e1c2058f503cd4831f32",
       "installMode": "copy",
       "skillPath": "SKILL.md",
       "source": "louisedesadeleer/b-roll-finder",
+      "sourceType": "github"
+    },
+    "fintech-banking": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "04af62bcbbd7622d6ddd28cc410c879c59b742acdc005bf2d5167e5db4e52062",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/fintech-banking/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "fish-audio-tts": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "688d2a40d8068f757a2b5b3c85441852f892861a527dbcbead3533ddd79e2732",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/fish-audio-tts/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "fitness-wellness": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "dcfbf931b275135019fb173d09013869309ced43b01a8c91b13d5bf90998b767",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/fitness-wellness/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "follow-through-overlapping": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "b416db47c984cb61ea6a0350b4f47186e2a5ac0dee41202c93df90aa8ee604b1",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/follow-through-overlapping/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "food-beverage-content-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "7418b2c9f49c7e81b56507fd4c84f925b8853bcc30d483d46047ec4f937bb192",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/food-beverage-content-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "forms-inputs": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "c3344b11aa8b73ec347c7df2927fe143d4621725a70a9d449a5c90566b2b7e29",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/forms-inputs/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "framer-motion": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "01db105bedfcd693b4b31ca57418b7e82bbf2fa0c2d54443f27cb6e97b365cc8",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/framer-motion/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "friendliness-approachability": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "ef353f1225c0eb92dacbb894dc6291940d928016cef1ef886d42dfd149fe8951",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/friendliness-approachability/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "frontend-developer": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "7e37759a460ff931e345061104b8825db3ced0490fc3f89b6a2a14d6a332149a",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/frontend-developer/SKILL.md",
+      "source": "dylantarre/animation-principles",
       "sourceType": "github"
     },
     "frost-sequence-camera-orbit": {
@@ -232,6 +1136,62 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "game-designer": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "243343576625e5622376e89b2219e178ecc12387bcafb47370c82bdf7cf0f282",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/game-designer/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "game-development": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "480ce55d01ca81ed22a1e7ad8950cefdacd74b5c4d9c9f3e4bf2ea43ba895e63",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/game-development/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "game-trailer-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9684427f1545a6ec1bc99e136a0c76b87cf9f9f7242adf8e7f4de05159ea31e9",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/game-trailer-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "gaming-entertainment": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "a671408ad7f35c16ccbd8d7d6d161395e89f1c1677d4980d0634b6ce7b9ec987",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/gaming-entertainment/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "gemini-live-audio": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ca7541fe6d60ba005083281690c15bd6a915b4cda4e7e8388451f67be53c61b5",
+      "installMode": "copy",
+      "skillPath": "skills/providers/voice-agents/gemini-live-audio/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "generated-media-qa": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9a405919bfe3b8048bca603467cd32932c48a12aa1d65b728e2cef572399fff8",
+      "installMode": "copy",
+      "skillPath": "skills/production/governance-delivery/generated-media-qa/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "gesture-responses": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "24034e979b37188c7243257c474c515ac0a208121e243aa211839e014b24a6bb",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/gesture-responses/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "glass-shard-title": {
       "commit": "2d7ee509f605c30634f6eafbd4c8fce22134e7ea",
       "computedHash": "b1ef5350d47279bd8c39d8c3f605f51f0995c629dd11522f0411137dc2e0bb34",
@@ -240,12 +1200,132 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "google-cloud-speech": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c60ef0ee47ab48aaf4eae8009e89a9077d977247d9dde3e6ed65093ec37ff5fd",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-and-voice/google-cloud-speech/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "google-cloud-vision": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "f0e20fc1f4e1efbee88d99b7464dbbfcf5767836892b7997d8eca0eea73a50af",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-understanding/google-cloud-vision/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "google-gemini-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c2a4dd06c5f8b663ddb6d25b3609188c12261e5989e98e3043fcfd1b452cf89b",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/google-gemini-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "google-gemini-omni-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "343d990aa1c37b06ccdbeab66267474f740d0198a3c0a58a8af48778dc3c6cfb",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/google-gemini-omni-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "google-lyria": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "53fbe9c10053af74968baeae05e34543b17fa695986248d2d540f6adeca52e1a",
+      "installMode": "copy",
+      "skillPath": "skills/providers/music-generation/google-lyria/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "google-veo": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "3039e970750ae59ffdcfc185260591229c1b11938fc265b37923aed222e07897",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/google-veo/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "gsap-animation-composition": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "34fb090eb61c6d131dcc2a2d38d6383fa05ba43fda7424dae6f3291c2829f7c6",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/gsap-animation-composition/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "gsap-greensock": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "156b094adc1f78011901f989f67f1e70548c8e61a84f5ea6b8df09027ea8e7fa",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/gsap-greensock/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "hand-drawn-diagrams": {
       "commit": "b7b1fc18b5e15c70f8fc50b183a04c4325bcea8b",
       "computedHash": "9be6d22b69204a09ad9b0b5b233b75c70b4a34ae4b29db724d25d82f1e4280cc",
       "installMode": "copy",
       "skillPath": "skills/hand-drawn-diagrams/SKILL.md",
       "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "healthcare-medical": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "952ccf43144a979e5a3d90a2c2eb2d9a849e11edba6a193225b96ca8b53fc0a5",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/healthcare-medical/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "hedra-character-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "1081d60757f2af2148b77e06060197a959a21fcbbc0b9649e982e2a81c997ff1",
+      "installMode": "copy",
+      "skillPath": "skills/providers/avatar-video/hedra-character-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "heygen-avatar-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9604fcfc1a69d8ed56157ea4eb4b11c682157a72c86b74a068051ab8ce715f5d",
+      "installMode": "copy",
+      "skillPath": "skills/providers/avatar-video/heygen-avatar-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "higgsfield-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "b4653055039ba63857568a6a032425abdf6b30d82b18b7e4b9ec0b1372bb0425",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/higgsfield-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "hover-interactions": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "49d64375f3a3d12650909d93084cf078bb00df39db8930eef40404d27a67392c",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/hover-interactions/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "hume-evi": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "dd93e7d5b89b3a1925dc076af9c709a13d91611e61048e6c54d72ab58c0965d0",
+      "installMode": "copy",
+      "skillPath": "skills/providers/voice-agents/hume-evi/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "hume-octave": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "67453d74e63734bf4d4cda4e67cde464f8842e38e0fd1aadeda905489842feae",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/hume-octave/SKILL.md",
+      "source": "calesthio/generative-media-skills",
       "sourceType": "github"
     },
     "hyperframes": {
@@ -272,12 +1352,212 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "hyperframes-video-composition": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9228ce9ed608b75ede88724896a4a6a07cd6f8cd77617fb46291d24d0bf3c7a2",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/hyperframes-video-composition/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "icons-badges": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "4c879616ace1a6fe1d0124a79304dfc97ba60a2fb6536ea71de692fe1fa87939",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/icons-badges/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "ideogram-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "e8f0def52692ef4f7ada8178181c09769bad7b0a4ac172f17722c5a1f22bfa1f",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/ideogram-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "image-generation-gateways": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "7784e488b872bdefd4138c45061ed52aea907b1a545b59b9a6656af8e08fc809",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/image-generation-gateways/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "immersive-spatial-video-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c6bd7e7df29c0fbe1acd9e4b370a05053fe6b65c4ce47cc0050a818eeac36fde",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/immersive-spatial-video-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "implementation-debugging": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "8899431e30312aa5fd415ab1ff0b4390021e8fa8278cafdd81f4f42ace712387",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/implementation-debugging/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "instant-0-100ms": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "891ba03281c9bc27c793f5799b0c6b41008da41a716148f59fcbc9b2fe0eacfa",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/instant-0-100ms/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "intermediate": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "7516ae1dd2a4836363ff2f0c792f83c224359d928117b97798e269aed414a997",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/intermediate/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "javascript-animation": {
       "commit": "eaa73411fc299ef205c89ada88f0d74f018378d1",
       "computedHash": "c1fa5b33e26da174db6ab10b7a831fa13b96e5fd2aa8469bc72211633bef6b11",
       "installMode": "copy",
       "skillPath": "skills/javascript-animation/SKILL.md",
       "source": "iart-ai/motion-skills",
+      "sourceType": "github"
+    },
+    "joy-delight": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "659cfde57b608e9ccd54b8cd80ec2ad009edffc4ba5f7039b86f38b7cc38d42f",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/joy-delight/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "kling-advanced-lip-sync": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ac10f770ed60ade171a67e226ac4b783b5244d313fcf2f06175e59fc6787e8a8",
+      "installMode": "copy",
+      "skillPath": "skills/providers/lip-sync/kling-advanced-lip-sync/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "kling-kolors-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "a5f842fe8e121bd4386c93cf7cf29cd1fd9a716ea83c0387117641091078a63f",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/kling-kolors-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "kling-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "7d9239298be6b54b42f5e2b668968b6cf55a3977f2b5e1091e0993ffabd6559e",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/kling-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "kokoro-tts": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "a17e1b2711d4e9578a9f8ebca24cc89dca024b66877483b5170af38d69572762",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/kokoro-tts/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "large-500-800ms": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "c6a07f8165d5817264750f2e90d2bc3266728fbaaa77c561e0e1b58ca13c5da9",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/large-500-800ms/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "launch-video": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "24598ef132226ac729f6c832feaa557de9793b082b72c9945058c35b02cab42a",
+      "installMode": "copy",
+      "skillPath": "skills/launch-video/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "leonardo-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9ee41f54fdb2f1c8dc3b220601d33dcaab6a32bbd3f61615f42e0a3cdfb91b35",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/leonardo-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "lighting-direction": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "cfaccc65fefa3ff563557d7a1602c22f08f95893859582400412e0e0db5ef554",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/lighting-direction/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "lists-grids": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "2797cbc2a4f1811e094b9022a6c03fc15b655df899fda900f94a1b391f638fe3",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/lists-grids/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "livestream-event-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "249cba8737e094eec0efbebac2e39a21e6ee060fd6c76c5d0ac3e228b88b880d",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/livestream-event-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "loaders-spinners": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "997e0b0ba73fa50d2cb4990aa3548a2617641d6162094044cc089b5374364fed",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/loaders-spinners/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "loading-states": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "8767457b5bb76da95562af5813c1bdc965588895df4f777bc659acc2189d7092",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/loading-states/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "localization-dubbing-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ed6800a8432bf560b1ca118707368e0adefd029157957532d059cf1eb032713f",
+      "installMode": "copy",
+      "skillPath": "skills/production/audio-craft/localization-dubbing-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "loop-cover": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "19c1a6695deb66542a409d8dae4d90c2886133bf96613c8542a107916420cea8",
+      "installMode": "copy",
+      "skillPath": "skills/loop-cover/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "lottie-animation-delivery": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "47af440289e6a7aa07738bb801a5cb84afd4ea49645de360ff0cad30e7ff3a32",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/lottie-animation-delivery/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "lottie-bodymovin": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "b97c4ddb031a7f47ad6fc9d2dadf390db696cc91484ace5a422368d5bd31bf7f",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/lottie-bodymovin/SKILL.md",
+      "source": "dylantarre/animation-principles",
       "sourceType": "github"
     },
     "lower-thirds": {
@@ -288,12 +1568,44 @@
       "source": "iart-ai/motion-skills",
       "sourceType": "github"
     },
+    "ltx-2-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "5b0ed88a49b196428f3c82fc3ac9cd98971045f06682770018b90cd44df87110",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/ltx-2-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "luma-photon": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "afbb57490afff3c038f03ac02a0a960b4bba6889b74a8c573b6964b001acef6a",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/luma-photon/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "luma-ray-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "f0f2435ea1e7d5d075a5e1481c6d696f6fed174e109b9e55baf62cc2cc27f5e3",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/luma-ray-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "manim-composer": {
       "commit": "cef045011722d285692e3381d12d4d637da56e18",
       "computedHash": "e6d151341a7be977e3fd41234bf75f7521da4dd2d9029f7a47de645ca94b3669",
       "installMode": "copy",
       "skillPath": "skills/manim-composer/SKILL.md",
       "source": "adithya-s-k/manim_skill",
+      "sourceType": "github"
+    },
+    "manim-explainer-animation": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "95fbe9b110ef7cab7501add53416f3b15c373ce0a9618a554aafe1f2a0410fdd",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/manim-explainer-animation/SKILL.md",
+      "source": "calesthio/generative-media-skills",
       "sourceType": "github"
     },
     "manimce-best-practices": {
@@ -304,12 +1616,148 @@
       "source": "adithya-s-k/manim_skill",
       "sourceType": "github"
     },
+    "master": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "f014a21fe92a1c76b09f3bbe68b2ad24b398e78f224a36f2b92228b7c474ba1f",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/master/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "media-provenance-rights": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "8516c04ef247cd9e131a589ed0b17224b6483418da54a84f4566de6d3e4d6830",
+      "installMode": "copy",
+      "skillPath": "skills/production/governance-delivery/media-provenance-rights/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "media-publishing": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "71d4693d876b04273c0fdb7513f1e4f7af43f9b7ac938e1f48be803e3f59092d",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/media-publishing/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "media-qc-delivery": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "b61cfb9ecab942e7e491ca9c10d91d15466ab2cdf05cfcc8ab9ddb8536987691",
+      "installMode": "copy",
+      "skillPath": "skills/production/governance-delivery/media-qc-delivery/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "media-use": {
       "commit": "2d7ee509f605c30634f6eafbd4c8fce22134e7ea",
       "computedHash": "6381fbc619748791807da6e4e5409d1bf7821fb60c0d26888c8563747988b764",
       "installMode": "copy",
       "skillPath": "skills/media-use/SKILL.md",
       "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "medium-300-500ms": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "c1cb23a73e3515f680d5ec28f6b80522b2a990a0768187c82bf8405c37ed5136",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/medium-300-500ms/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "meshy-3d": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "f5458dcdaa8b406039b9eb0c15e21cd31671537079690fee5cf5607d52fb49d1",
+      "installMode": "copy",
+      "skillPath": "skills/providers/3d-generation/meshy-3d/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "micro-100-200ms": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "4ada4de06fbb9da26afb334e2b19de01554ec94379bc02a303ad593dd8a77ef8",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/micro-100-200ms/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "micro-interactions": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "7d924216a1b06ca105613268accb210105afb77437d854c44aacac0aa4aba396",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/micro-interactions/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "midjourney-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "f530040a21016832433ed841bdf90c43748e275bfbc461db4cfdef91dff12f40",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/midjourney-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "midjourney-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c5c96b9c3e974b66589846df060b406105fb4dd76c6f80c1ba8ce19fe30dc340",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/midjourney-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "milestone-reveal": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "d45c94b64ba005afb2ad92ed03bdd4e2e76e44555433ab1b2346074307de78a2",
+      "installMode": "copy",
+      "skillPath": "skills/milestone-reveal/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "minimax-hailuo-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "aa77287e60a6f1780cfc25536c958162ea4722753827faa369428cf3faf7009a",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/minimax-hailuo-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "minimax-music": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c63cefe515785bb4d51e74260bf60a5f2e4130f37eea36cc88f0514ed166c824",
+      "installMode": "copy",
+      "skillPath": "skills/providers/music-generation/minimax-music/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "minimax-speech": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "0c04a04a540b488f3b93a8271e758f946765e67072423d360f8b95df179f88ce",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/minimax-speech/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "mobile-touch": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "e760e2a9cb327ec41988cb1b72d27da144d324b0106d5cbe10c27b53db91a0c4",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/mobile-touch/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "modals-dialogs": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "b36ebdddb1f74cfaabef5468dbf5e8dbff59f66fc33b2fb91d0e73369de47294",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/modals-dialogs/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "model-showdown": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "26a11cbf2d94d75826c6684e7ce282b158d56beb2827b937e3b347de0dbc3f2b",
+      "installMode": "copy",
+      "skillPath": "skills/model-showdown/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
       "sourceType": "github"
     },
     "moneyprinterturbo-video": {
@@ -320,12 +1768,28 @@
       "source": "harry0703/MoneyPrinterTurbo",
       "sourceType": "github"
     },
+    "moonvalley-marey": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "88e639f9201b0d816a9e749bb697ef2c77a7b94ae0d0e1dd9e82cffae9506cfb",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/moonvalley-marey/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "motion-art-direction": {
       "commit": "eaa73411fc299ef205c89ada88f0d74f018378d1",
       "computedHash": "5ae2ee239b41f8183b14ae3cbaf0a328a7ed49909e390a93f22ffceff1e0a80e",
       "installMode": "copy",
       "skillPath": "skills/motion-art-direction/SKILL.md",
       "source": "iart-ai/motion-skills",
+      "sourceType": "github"
+    },
+    "motion-brief-writer": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "d377ed0c5dda6dcda8a632194dcbd682e3bf5cbba746388cc7fe3c5673bae903",
+      "installMode": "copy",
+      "skillPath": "skills/motion-brief-writer/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
       "sourceType": "github"
     },
     "motion-canvas": {
@@ -344,6 +1808,14 @@
       "source": "VideoZero/skills",
       "sourceType": "github"
     },
+    "motion-designer": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "5ebade017d451eb9beb6162489000bfc1ed417d2536c024a1c0e43c49c641e8f",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/motion-designer/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "motion-doctrine": {
       "commit": "173a698b8597dd75c14f7e8b98516b54a33b42af",
       "computedHash": "f78e04b95437299e57e1dde75ac810c428ea9ad066d08c3f6d6efe2fa7abf278",
@@ -360,12 +1832,180 @@
       "source": "charlie947/motion-graphics-skills",
       "sourceType": "github"
     },
+    "motion-graphics": {
+      "commit": "b860c7921f2220b9e2a84e815ba0ae7b10858f08",
+      "computedHash": "8bd64626a0eea21b6789068acd36c23e4e1dba5e1c4a6149425f3944b4a0f487",
+      "installMode": "copy",
+      "skillPath": "skills/motion-graphics/SKILL.md",
+      "source": "Liamrjohnston/remotion-motion-graphics-skill",
+      "sourceType": "github"
+    },
+    "motion-graphics-direction": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "b7053b29c4fe5c81021543d8b7b94bd71f3deca5b98af293411f24cfd50ca22e",
+      "installMode": "copy",
+      "skillPath": "skills/production/post-production/motion-graphics-direction/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "motion-one": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "612481a63794cd83173f783f1ece36f0062889dacf647c6d8912807cd742bda5",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/motion-one/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "motion-prompt-writer": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "9253d5f1929bfe13b406e379ede30bd1d4757fef83d741139fa7f64303da8ad6",
+      "installMode": "copy",
+      "skillPath": "skills/motion-prompt-writer/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "motion-sickness": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "871f7d9025eadca029971f6e4976e8aace47fbd279eecb5f040e767f2f4e9dbe",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/motion-sickness/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "move-ai-motion-capture": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "6ec5b6fe6af7a0f5105ac95f59c8be81fd8c45d67e6c436c0a9e37e332157c98",
+      "installMode": "copy",
+      "skillPath": "skills/providers/motion-capture/move-ai-motion-capture/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "music-supervision-scoring": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "f69333fbf40a4828bc91aeaeb933b4f759bb2f305106920601290d7f4dd800a7",
+      "installMode": "copy",
+      "skillPath": "skills/production/audio-craft/music-supervision-scoring/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "music-video-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "08909f4b36ab8aba292f0d9f9eace335bf851d49f07e5c10c2d06cb5b2fd05e1",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/music-video-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "naturalistic-motion": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "76c3c687585da8b87238d4fa52c05fb0648225cdb06620eb276275bd628354b8",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/naturalistic-motion/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "navigation-menus": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "9b69549dc8f56ce17ea3bfc10c7beefac94012d1758e7e0b589311571f669bc0",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/navigation-menus/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "neural-reality-capture": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "3091d618f752c4b801255a0b7bf630d924bdb5480a2704d22664dfab7cb9ac19",
+      "installMode": "copy",
+      "skillPath": "skills/production/3d-craft/neural-reality-capture/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "newsletter-promo": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "53d5362777994f2e5aaa1e05c6cac9e55ce62327325b2ad7ccc532472bfbcdec",
+      "installMode": "copy",
+      "skillPath": "skills/newsletter-promo/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
     "no-slop-motion": {
       "commit": "dc4896d2012760f81af5a24b064a883ba271211f",
       "computedHash": "f1663b90b7b2b46ee75a42efeff6f2a4019ea3b1d1db0542423a6fa499209dea",
       "installMode": "copy",
       "skillPath": "skills/no-slop-motion/SKILL.md",
       "source": "ferndesk/no-slop-motion",
+      "sourceType": "github"
+    },
+    "notifications-toasts": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "52d1db7d918aa3f9f03213e79d1371d39b47aee3fd642f3bdd691a54d2def737",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/notifications-toasts/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "novice": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "16c47a73a91b0b1b055cb7084e5efaae58994289ad2f6c2a0bfd5106840cad7f",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/novice/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "nvidia-cosmos-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "5d0d23c85f0153d88fef6e00a1ae15d94e1558a9a20e36d09ea304a79b636774",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/nvidia-cosmos-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "nvidia-maxine-audio-effects": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "5592f1ab9568dde84d84f458699de65b780705030f9e8518c7fcaa4c409e94d3",
+      "installMode": "copy",
+      "skillPath": "skills/providers/audio-enhancement/nvidia-maxine-audio-effects/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "nvidia-speech-nim": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c9b4d77d934720ebf846f07e8993f1ac6127205af08f8c2bdfe644933cddecba",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-and-voice/nvidia-speech-nim/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "odyssey-interactive-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c6c9470f105bb927b443158388e818c30ad0223736c2dd9361f8743f80cf273b",
+      "installMode": "copy",
+      "skillPath": "skills/providers/world-models/odyssey-interactive-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "openai-audio": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "05dee1bb4a991599cad3397a88dac3fa3620944d462a97ea40d06b6dba7a4b81",
+      "installMode": "copy",
+      "skillPath": "skills/providers/speech-and-voice/openai-audio/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "openai-gpt-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "22d76a55480f7f55db210a52bf3c643748357e19003b3c8322325df4efa17f66",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/openai-gpt-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "openai-realtime-voice": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "438208ef8c4b248866f5d72bb1aef4f20331ebae49f507e596da7c44d3335449",
+      "installMode": "copy",
+      "skillPath": "skills/providers/voice-agents/openai-realtime-voice/SKILL.md",
+      "source": "calesthio/generative-media-skills",
       "sourceType": "github"
     },
     "openshorts": {
@@ -392,6 +2032,30 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "orchestrated-sequences": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "8aa7264e9594f875d710ed6dbbf541d135b890e9fa94bbb18ffe87f58cb2192c",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/orchestrated-sequences/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "oversized-cursor": {
+      "commit": "173a698b8597dd75c14f7e8b98516b54a33b42af",
+      "computedHash": "966fe5f270a4d4c24a9ab3c1417ff75a7f9dc428aa3e4b8ca75d2e340aaf7552",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/oversized-cursor/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "page-transitions": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "9f4eca3ddc750f3a65a1b7fb944febd7625d52882e575e005efe81c70bc532ea",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/page-transitions/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "particle-system": {
       "computedHash": "a29cba4f7c208f23522a4848a07b759112b31dd459eb608f3a382f08dca5804c",
       "installMode": "copy",
@@ -400,12 +2064,204 @@
       "sourceType": "github",
       "commit": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32"
     },
+    "performance-direction": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ff150e74a4be02588d1d802edbfbd45674a65278828c29f8b61b1a82962edeba",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/performance-direction/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "performance-optimization": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "fd203922a9a9f14a5d25aee057f664415275215e120d0932a27d619a4b053855",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/performance-optimization/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "physics-intuition": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "00e3ecdfb0cd354bbacbe856859d9b5e00b17650f0320583ffa9143cf8a150f8",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/physics-intuition/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "pika-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "7de29bec6a7c196beacc6a86d9ff5b6e79035b66b50f8c1f03e403943ce20f44",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/pika-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "playfulness-fun": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "ea1210525804c3d7d211befaed49454a8e3d27f21d87eaa4e9be2b2ce52440f6",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/playfulness-fun/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "podcast-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "d4fc7a4a5c4796b83edbd7d13cbe51ebfbdf2848d927deb22a13ee6d0ca87c84",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/podcast-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "popmotion": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "6f4f68196adf945c97b0390178f105b72f0d3fb94ba69c49684d568003dae847",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/popmotion/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "power-confidence": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "da19cf179cd1792c019189ee69a2def3d77a902c91098be04dbea4321967c900",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/power-confidence/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "precise-video-description": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "0aaadea78df233821c166b664aa5b9c5a8bbaec6b3810e2792ceba2ff50f46dc",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/precise-video-description/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "presentations": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "d053e06740d7cc786a5b2f1160421d126ec44a9ed03737618b523da5a3fcd11a",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/presentations/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "problem-diagnosis": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "143c7c330cc36f55fd505d01b516247ee9b80c5d4954d2276d18d88ca6323d3d",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/problem-diagnosis/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "procedural-canvas-animation": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "d116e3734ecee0d2b5e6e2d7b991323926f6cd75d5e16e1ce3ea138fd0a33eff",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/procedural-canvas-animation/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "product-ad-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "8a27c4d5ae3b7bccb966ebae421444323e21271bc6c5ac4f4666f78b4faadb79",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/product-ad-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "product-manager": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "60fdc1608ba6b50966ef8605497f9ec0ef15dfee60d7c3407401b9cf17ed6d08",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/product-manager/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "production-design-direction": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "26e618ee6315c55ac8f50c1781b18aa91a55978d93b684c9fec2d7b037270d35",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/production-design-direction/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "professionalism-credibility": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "049d0372fcea0dccd3f38d80ef3103e3b639146ebb9d3e2025605ed409683d00",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/professionalism-credibility/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "quick-start": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "336736defaf67efbf051965ea7a352d911c5151aa44e7bf5ca00988c93ce6f48",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/quick-start/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "qwen3-tts": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "28627b3914f225c05d91682464951683a83e02d6f8a8aa287b020c7ea686d14f",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/qwen3-tts/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "react-spring": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "4b9c0e2c27396457706954e1ade167588423ffb2c33a9a36914079be995e11a1",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/react-spring/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "real-estate-content-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "10108a32459e3dd07d47809b39f38d19510cd4177b38a9ff2b2b792e7c5e8d77",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/real-estate-content-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "recraft-image-design": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "85505cf0721271e5148f2c501676e1578e0af0cf3f4627194728e1a593daa06e",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/recraft-image-design/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "reel-export": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "6ac1e9d963d63f5f97d5145977bcf008854c0559a07cfa431e3058dcc60a3661",
+      "installMode": "copy",
+      "skillPath": "skills/reel-export/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "reference-media-analysis": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "5ac20fdd7722b4b13b96e0c6aa0b2c9e151e65dd4bce4749a3f2a3491ab0ba68",
+      "installMode": "copy",
+      "skillPath": "skills/production/governance-delivery/reference-media-analysis/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "reference-to-motion": {
       "commit": "229022ebca76972e119e36ada23a1648d51665ab",
       "computedHash": "e090335adae1b0233d00fe2e341c19b0a02a18579af7b61765164655de45934f",
       "installMode": "copy",
       "skillPath": "skills/reference-to-motion/SKILL.md",
       "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "refresher": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "9590e384df85fac52c224b0dd4dd1f367e7eb0d3a981b5f61c7945854fd74e5d",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/refresher/SKILL.md",
+      "source": "dylantarre/animation-principles",
       "sourceType": "github"
     },
     "remotion-to-hyperframes": {
@@ -424,12 +2280,36 @@
       "source": "iart-ai/motion-skills",
       "sourceType": "github"
     },
+    "remotion-video-composition": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "7992580b5c423f3f23c62aa954ef5db70606a4b12bdb1e484fb158332bc20333",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/remotion-video-composition/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "repo-launch-video": {
       "commit": "eaa73411fc299ef205c89ada88f0d74f018378d1",
       "computedHash": "f6d6b01207bdb6efcbbd7fb85dcb5c45730feeadd4ee2835a134bacc169e93d6",
       "installMode": "copy",
       "skillPath": "skills/repo-launch-video/SKILL.md",
       "source": "iart-ai/motion-skills",
+      "sourceType": "github"
+    },
+    "resemble-chatterbox": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "83aecac4eb0c3dc13f5e995a414d6b0a0f02ff609fa9bbc4acc82a442138c4c7",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/resemble-chatterbox/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "responsive-adaptive": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "746f1651c886a3c5971178a0de82f14a9c6e815cdff002768e273c90aba4bcf0",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/responsive-adaptive/SKILL.md",
+      "source": "dylantarre/animation-principles",
       "sourceType": "github"
     },
     "reverse-any-video": {
@@ -440,12 +2320,92 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "rhythm-pacing": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "ae296b3fcbeb19ccd5cf8b258710f505b9f76c19f0d2cc7fdcadc9cf8511ae76",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/rhythm-pacing/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "rive-animations": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "a7fac68ae898992aaf8ce8cba5d201c4dafcf36d9a13d88ec4f1a22fc151daaf",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/rive-animations/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "runway-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "6a5968a2303173ae7328628e02267b1ef6032726d54810b6f98b1275f6690e04",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/runway-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "runway-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c64e9b0a90f87939e0305069ced9064034184db6f6fab9d2bd7c6c598d7668c5",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/runway-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "saas-product-demo-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ea40b5a16139b2eeea6c1b6ddeb08016a6d6f0b8e4fe7d0224a72bad8a95c893",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/saas-product-demo-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "saas-productivity": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "05ab779911802b89afc19696f9cdcc87c15cdcca0e018a8376b128f1dc2e5797",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/saas-productivity/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "screen-demo-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "86f47cfac8f90bba939103afeed8da1408301fb09e76b4c2e6d7c544ae894e64",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/screen-demo-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "scroll-animations": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "3fc1972c865e4460e105b936362199c399b602b8553462d9d4525f9a64dd1684",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/scroll-animations/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "seam-craft": {
       "commit": "173a698b8597dd75c14f7e8b98516b54a33b42af",
       "computedHash": "95fa0b92aafd21dc7161dbf07ca8b651467b605d9c8d4af2d88c18330644fe5e",
       "installMode": "copy",
       "skillPath": ".agents/skills/seam-craft/SKILL.md",
       "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "secondary-action-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "42bfe3c1a0216347a1a5070a57e3a59788d2959b8b3be04bccb599fa10b8dad2",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/secondary-action-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "seedance-2-0": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "4811c0e77839ba02574b2302780ee4208fc268853fafa0ebd00f628e39775544",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/seedance-2-0/SKILL.md",
+      "source": "calesthio/generative-media-skills",
       "sourceType": "github"
     },
     "shader-glsl": {
@@ -472,12 +2432,140 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "slow-800-1200ms": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "47fba7b49eeecef172b8053d801a799b0e541aed9151cbe8fbd61ea5ae21af60",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/slow-800-1200ms/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "slow-in-out-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "f69b851f5345d7c669f23b08b023c9a6a6ddb3252b8d2a6905e3e1c7d9c0ebc1",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/slow-in-out-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "small-200-300ms": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "c748d7a90f0fe8bfa8033938e4b09bafe6097755727ec402c7e7e15671e17542",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/small-200-300ms/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "social-media": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "b83ae4f67adbbfc04989055f0d619700c62bcf8cff3f82e708b75a1aa4b339d3",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/social-media/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "social-short-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "ce4de8cf6348527d500aea2bda610994b3547ea174ca9343bd2149810efbcadc",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/social-short-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "solid-drawing-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "2e5b838d25ea15c4e9a84df2d6e63c7bbcc0477476f7469a40aded36d1faf1fd",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/solid-drawing-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "sound-design-foley": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9ab30f1b54f2a6ae4ac2a4f0542fed13ceb45e4b15ab38dc5adadf10ecec171e",
+      "installMode": "copy",
+      "skillPath": "skills/production/audio-craft/sound-design-foley/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "soundtrack": {
       "commit": "096fc18e7db291ea4e00f124df5da370113156b6",
       "computedHash": "e4e45a3dbd48f597ae348dbc5b1c21029d75dd9f0bf684055adb29a340717bb8",
       "installMode": "copy",
       "skillPath": "skills/soundtrack/SKILL.md",
       "source": "iart-ai/javascript-animation-skills",
+      "sourceType": "github"
+    },
+    "spatial-thinking": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "498bdcbea37c5b89d82d7e3a7d240884ea8774186b6614318b13a2c6ff258610",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/spatial-thinking/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "squash-stretch-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "06222df824d5b77cd7fc6632b0c66984860086c95a6a158ad6cb4447e4dfe422",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/squash-stretch-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "stability-ai-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "040996c283a310e34949ea58e04f4873b1b712c1c547cf02d330f95f0f437f78",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/stability-ai-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "stable-audio": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "1340765207072a3ad1dec7dce5416a65ea55a7ca4b7eec65232aae5a5e939407",
+      "installMode": "copy",
+      "skillPath": "skills/providers/sound-generation/stable-audio/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "staging-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "ad867602300104fc5f1b39bca98bd63eb06ec34c240b36ac029b2ae4bdbfdb15",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/staging-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "state-changes": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "448ec9dec87f74f616f5bb1f353ffe8644b886b8a57a9b55432c416a9363e559",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/state-changes/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "still-image-retouching-finishing": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "b5d1522e1d63f54fc27d68cc032e5442ec094fcb9f567625d759a7459767c1c6",
+      "installMode": "copy",
+      "skillPath": "skills/production/post-production/still-image-retouching-finishing/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "storyboard-previsualization": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "57fa0601178e8b2b4c84f904355d18bfc1224afb7da2c399cb7516eb697a40c8",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/storyboard-previsualization/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "straight-ahead-pose-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "9bb931ccb356f33011fa55ff1ff8222d22d28db37309bcd89410ba6fa3c0786b",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/straight-ahead-pose-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
       "sourceType": "github"
     },
     "style-sampling": {
@@ -488,12 +2576,92 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "suno-music": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "529edf85aaa6280175228274f5be715d7163656487995a20682a42838fce75f5",
+      "installMode": "copy",
+      "skillPath": "skills/providers/music-generation/suno-music/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "sync-labs-lipsync": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "03e468a238af0da6bdfe8b013f70f698d741d0982462f4ccd14a02dd576b86cc",
+      "installMode": "copy",
+      "skillPath": "skills/providers/lip-sync/sync-labs-lipsync/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "synthesia-avatar-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "10297635ac74effc32b3515aa7731f46db3a912c0dadc05b436cf45bc93a112f",
+      "installMode": "copy",
+      "skillPath": "skills/providers/avatar-video/synthesia-avatar-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "talking-head-b-roll": {
       "commit": "eaa73411fc299ef205c89ada88f0d74f018378d1",
       "computedHash": "6eba23c4ccaca57f373d97cbbfcfbef9ec12f5fb2c1e4511b7144855ea64f45e",
       "installMode": "copy",
       "skillPath": "skills/talking-head-b-roll/SKILL.md",
       "source": "iart-ai/motion-skills",
+      "sourceType": "github"
+    },
+    "talking-head-podcast-recut": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "9e3c766b7aab945fbcdb9dbf0b319c07809ba7f89deb6535d19e5506e3143e34",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/talking-head-podcast-recut/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "tavus-replica-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "b49ce9c68071434146cc730d1dc34bed9fde38f1415ac3b9f7a940ddb5e8d418",
+      "installMode": "copy",
+      "skillPath": "skills/providers/avatar-video/tavus-replica-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "teaching-others": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "0a26fd3b59b9b8bc9d71375b741badc8e906cb2b29226bcaf1adeb0224856c7a",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/teaching-others/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "technical-constraints": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "5d9713584bdb499cae29175ae0a7cceae4002bf2730a48ede9e492a8f161fbae",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/technical-constraints/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "tencent-hunyuan3d": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "4ad436e880ad2635bd67028c299e71c0a5255438b0aa3a1687a1b73c4f09fe7a",
+      "installMode": "copy",
+      "skillPath": "skills/providers/3d-generation/tencent-hunyuan3d/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "tencent-hunyuanvideo": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "4ba17ccc11c1c1921f915781029dbc9a05bdbe1d389818d38492c04703a63002",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/tencent-hunyuanvideo/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "terminal-inserts": {
+      "commit": "b860c7921f2220b9e2a84e815ba0ae7b10858f08",
+      "computedHash": "f0f52bcc9ce756fb16e18cad2daa26f58c5c7e0762bb5a34892382d4530d0306",
+      "installMode": "copy",
+      "skillPath": "skills/terminal-inserts/SKILL.md",
+      "source": "Liamrjohnston/remotion-motion-graphics-skill",
       "sourceType": "github"
     },
     "threejs-animation": {
@@ -504,12 +2672,284 @@
       "sourceType": "github",
       "commit": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32"
     },
+    "threejs-scene-composition": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "24837e427085498db026942c4fcee44914485edb39eaa71f56511738e21277be",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/threejs-scene-composition/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "tiktok-captions": {
       "commit": "1fd979a0d04d8f99c257526f42d4545343c6285f",
       "computedHash": "d9314a47ff14a156cdfe085bfc6ec350b0771e57677a31f429240f6624b93989",
       "installMode": "copy",
       "skillPath": "skills/platforms/tiktok/SKILL.md",
       "source": "kostja94/marketing-skills",
+      "sourceType": "github"
+    },
+    "timing-calibration": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "88a0372693afadbbf7d44f0ab5ffc4b013fc8391d1b935a0c8d5402b29ce36fe",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/timing-calibration/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "timing-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "c70186f01507bcaab5b97bae8c4db1857b5babe24f06b92e6ed145b08a8e0ff3",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/timing-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "timing-principle-mastery": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "3a99d1a5c3fb46fa02fc84a0435114713015c2d47091b42d02ae14072a3e35bf",
+      "installMode": "copy",
+      "skillPath": "skills/11-by-principle-focus/timing-principle-mastery/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "title-kinetic-typography": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "552f1ad4b964839e9bc447894070f9d7826519c12b2ab9ab3a708f83fe550070",
+      "installMode": "copy",
+      "skillPath": "skills/production/post-production/title-kinetic-typography/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "title-sequence-3d": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "a8ceb02b19519b17000a1ed412b797535178cf4bb03c9496465e27b2d6008385",
+      "installMode": "copy",
+      "skillPath": "skills/title-sequence-3d/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "topaz-video-enhancement": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "6acb32c0788a1c1d152a21a8e334c30ce318f73782524db917bf50ccbe25f78d",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-enhancement/topaz-video-enhancement/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "transition-sequences": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "64ab54cc797c41a2154b7d3981492206aa6b2a8fdec577949e21ca19485c2002",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/transition-sequences/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "travel-hospitality": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "ebdcc1fb665eca48f7593d4498c3cfa995c8eade948a8b51799dea4566ff501f",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/travel-hospitality/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "tripo-3d": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "1f259cc2698f517324c3eb54b24a1b25be975b009e9ce9edb06a4cb9c84eae85",
+      "installMode": "copy",
+      "skillPath": "skills/providers/3d-generation/tripo-3d/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "troubleshooting": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "a8a92a3f0db4774141e502351bb73fdb7b812504e3b2fb642f3079453b1e982e",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/troubleshooting/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "trust-reliability": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "1fcd3e0df14e354204b0dcc7e867e8ee93cf454a9c8267fc571984cef74280c6",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/trust-reliability/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "twelvelabs-video-understanding": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "8c4744a50d6b77a4e348107bfd5e315dc7babecbe613e044fd945d6d99aa7519",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-understanding/twelvelabs-video-understanding/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "ugc-ad-production": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "8518f327528a4b4dc08f0477645a6a6d3dfa517ef016d93b9b92d16bfd186ea8",
+      "installMode": "copy",
+      "skillPath": "skills/production/content-formats/ugc-ad-production/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "universal-elements": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "ee18eaba18969b7358e56b80b08ad36952e6868d27b79cff9b59979b949c84ae",
+      "installMode": "copy",
+      "skillPath": "skills/07-by-ui-element/universal-elements/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-emotion": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "49820b03b86fabbb20378ea44bab643fc5fff9146789d1031d322d7cffa6eb78",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/universal-emotion/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-fallback": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "70a2c108441a0f92bb742dc3aadec59c94eef11d60c76fa335c944f0a1dcbaf0",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/universal-fallback/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-industry": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "e19290bf744c00e6792a34e3f32f853f721bcd8d22089cc73f071671283c42f7",
+      "installMode": "copy",
+      "skillPath": "skills/08-by-industry/universal-industry/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-mindset": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "9ecf07617427f25fa056acfe7a5eb680395469a1618a633eb36d77c2724e64ea",
+      "installMode": "copy",
+      "skillPath": "skills/02-by-thinking-style/universal-mindset/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-patterns": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "f187626d1ee4182595fae8a3797be2ce2e80500082ae1a7353a14bf7cd451ff4",
+      "installMode": "copy",
+      "skillPath": "skills/05-by-animation-type/universal-patterns/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-practitioner": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "7c2067050e1c6bb513b1bc4ba3a9590e45031744fe7d18ca2094699e36e5745a",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/universal-practitioner/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-reference": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "fbbd80838a147a2406e5ec82ea7c2bd84c3ad3e1d5d43f1abe1330f8907c233f",
+      "installMode": "copy",
+      "skillPath": "skills/04-by-skill-level/universal-reference/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-solutions": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "035b02f860e3fdd204f7283e7d118b6cb1bfd323fe98f8965553c997d7738e54",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/universal-solutions/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-timing": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "820a4187734bd8785216fc549f272ef9181cd3cea353260cf459666797ee6e8a",
+      "installMode": "copy",
+      "skillPath": "skills/10-by-time-scale/universal-timing/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "universal-tool": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "4f551c1145c0dc929c9a72cd518c5a5e42fbb61c438386260a4c3bc2c29dcd38",
+      "installMode": "copy",
+      "skillPath": "skills/09-by-tool-framework/universal-tool/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "urgency-action": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "3c8131335edc4f89b0037ad4eb4337e60ce34b857d8fc1865daedd024625db75",
+      "installMode": "copy",
+      "skillPath": "skills/06-by-emotional-outcome/urgency-action/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "user-feedback-clarity": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "a5ad6b3395039a2cebd907161c1740677830ac6508e8572a3c9fa86ef4d50107",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/user-feedback-clarity/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "ux-friction": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "28e37c167daafee34b104fa0c721714f7d667252cb57078f03ba985bb75f5000",
+      "installMode": "copy",
+      "skillPath": "skills/12-by-problem-type/ux-friction/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "ux-researcher": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "6499f229d0ae446499ebdfaed2c8f21f3b2c0bcb23646ffac39f911e78e3ab9f",
+      "installMode": "copy",
+      "skillPath": "skills/03-by-role-persona/ux-researcher/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "vfx-compositing": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "43bef4aebc927305d436c0a1a9f8e77262b9784643cc9ff865e6a70f2d130e9b",
+      "installMode": "copy",
+      "skillPath": "skills/production/post-production/vfx-compositing/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "video-add-b-roll": {
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "computedHash": "a618ada9fd8dd5219fbfee41c46f6bbdce4f7eb674fdaed871952da4e8f84d2a",
+      "installMode": "copy",
+      "skillPath": "skills/video-add-b-roll/SKILL.md",
+      "source": "WhiteTowerAI/cut-as-code",
+      "sourceType": "github"
+    },
+    "video-add-captions": {
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "computedHash": "881b0d2b8d092ef9e8d0feae5a119f4ee74e42a483e4a3e88ed883d0466144cb",
+      "installMode": "copy",
+      "skillPath": "skills/video-add-captions/SKILL.md",
+      "source": "WhiteTowerAI/cut-as-code",
+      "sourceType": "github"
+    },
+    "video-add-content-cards": {
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "computedHash": "4273bd517cc57730b94f855b4f40c23d73364d607a395c2dbfcce22e2ebd69a8",
+      "installMode": "copy",
+      "skillPath": "skills/video-add-content-cards/SKILL.md",
+      "source": "WhiteTowerAI/cut-as-code",
+      "sourceType": "github"
+    },
+    "video-color-grade": {
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "computedHash": "f0919523db274aa4e2c9f8159cf8bf0d3d4e850fa2690f3951aee255dbe16e6a",
+      "installMode": "copy",
+      "skillPath": "skills/video-color-grade/SKILL.md",
+      "source": "WhiteTowerAI/cut-as-code",
       "sourceType": "github"
     },
     "video-cut": {
@@ -519,6 +2959,14 @@
       "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
       "installMode": "copy",
       "computedHash": "d5a6f2ed381745afba6e6f8860eaddab7ffdc515f8f4ab0a94f760865f094b09"
+    },
+    "video-description-oversight": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "98205e328885b3fd631051dba07f01681def0c752234272c813b4fdb18f849f7",
+      "installMode": "copy",
+      "skillPath": "skills/production/governance-delivery/video-description-oversight/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
     },
     "video-edit-compare": {
       "source": "WhiteTowerAI/cut-as-code",
@@ -536,12 +2984,36 @@
       "source": "affaan-m/ECC",
       "sourceType": "github"
     },
+    "video-generation-gateways": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "d2d29f1f332513730c67fefc9caf6e01fb6a20009e50a78d5fcdc93df653fb58",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/video-generation-gateways/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
     "video-motion-graphics": {
       "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
       "computedHash": "62d84ec37fd9826decb541c14069e837e3ba1d1b38a3ffa1a72a58327da9a6a4",
       "installMode": "copy",
       "skillPath": "skills/01-by-domain/video-motion-graphics/SKILL.md",
       "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
+    "video-to-audio-foley": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "2f1b3c397ee7d37b20d7eac9ffa738ebc0dd517642375a17a0778a38d80c2a04",
+      "installMode": "copy",
+      "skillPath": "skills/production/audio-craft/video-to-audio-foley/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "video-to-shorts": {
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "computedHash": "c6dcb0786e8b5b3f856496a5395a6e21324181cc3433f4007f6c0431c78b68da",
+      "installMode": "copy",
+      "skillPath": "skills/video-to-shorts/SKILL.md",
+      "source": "WhiteTowerAI/cut-as-code",
       "sourceType": "github"
     },
     "video-understand": {
@@ -551,6 +3023,14 @@
       "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
       "installMode": "copy",
       "computedHash": "d0cf54448fb2ba5e17ac17cc0fa9634172650cca53f320c22840e8b0915209b4"
+    },
+    "vidu-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c1dc163379aac6cbbdddf2a5e7972e0a5dd66368e0f727c8e3800031cfbac889",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/vidu-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
     },
     "viral-captions-and-ctas": {
       "computedHash": "b81d9defc02806ab2bce42ecc36c7eb7bed72adf359e301032a234e76f2535cf",
@@ -576,6 +3056,30 @@
       "sourceType": "github",
       "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe"
     },
+    "viral-short-form": {
+      "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe",
+      "computedHash": "ff02a9b15cdd97f8ca3844efdaf061c76d31987161ac99dc05ec09d17861b946",
+      "installMode": "copy",
+      "skillPath": "skills/viral-short-form/SKILL.md",
+      "source": "vyralcontent/content-skills",
+      "sourceType": "github"
+    },
+    "viral-short-form-ideas": {
+      "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe",
+      "computedHash": "0645bf8637bf8751f06216a81fcecf6a7bd34859370761104515c2d0363645e5",
+      "installMode": "copy",
+      "skillPath": "skills/viral-short-form-ideas/SKILL.md",
+      "source": "vyralcontent/content-skills",
+      "sourceType": "github"
+    },
+    "viral-tiktok-content": {
+      "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe",
+      "computedHash": "9882539688b08b24aec908c408a493baf844691533d2a6783c47154a7bdf29fa",
+      "installMode": "copy",
+      "skillPath": "skills/viral-tiktok-content/SKILL.md",
+      "source": "vyralcontent/content-skills",
+      "sourceType": "github"
+    },
     "viral-youtube-shorts": {
       "computedHash": "d8b3ed29ff036639245e36c62ae46e318a656c21091eb705a841eee4679f80d9",
       "installMode": "copy",
@@ -584,12 +3088,76 @@
       "sourceType": "github",
       "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe"
     },
+    "virtual-production-icvfx": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "5bbb3e69862b1f994958d1c628286864b6ca2982784dedb1ded5e7511524c495",
+      "installMode": "copy",
+      "skillPath": "skills/production/runtime-assembly/virtual-production-icvfx/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "visual-style-direction": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "d1d86ca2207d9aabf8eba967e145c1ceb731a74a3596d7684202877c7144dab9",
+      "installMode": "copy",
+      "skillPath": "skills/production/creative-direction/visual-style-direction/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "volcengine-doubao-speech-tts": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "20605d954634c69cba8e68e08919a512ff8af4d5f4754d3780bd1f5db8c03cb0",
+      "installMode": "copy",
+      "skillPath": "skills/providers/text-to-speech/volcengine-doubao-speech-tts/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "vox-explainer": {
+      "commit": "229022ebca76972e119e36ada23a1648d51665ab",
+      "computedHash": "2d0fa3391c797fe2e83bec8d981dbd3f40b65f7c85dab503a4afee836ca6c88b",
+      "installMode": "copy",
+      "skillPath": "skills/vox-explainer/SKILL.md",
+      "source": "charlie947/motion-graphics-skills",
+      "sourceType": "github"
+    },
+    "web-motion-design": {
+      "commit": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "computedHash": "7403e6e4146b54955f9b63bb4ad6ecf392c6d322ef4270441acaab39165953e0",
+      "installMode": "copy",
+      "skillPath": "skills/01-by-domain/web-motion-design/SKILL.md",
+      "source": "dylantarre/animation-principles",
+      "sourceType": "github"
+    },
     "wireframe-portal-title": {
       "commit": "2d7ee509f605c30634f6eafbd4c8fce22134e7ea",
       "computedHash": "1313173abab2e8a081257a39348f96b041613d6ab1a2679a12da4e051ddd43f9",
       "installMode": "copy",
       "skillPath": "registry/blocks/wireframe-portal-title/SKILL.md",
       "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "world-labs-marble": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "c274107738b954fd548574668794c0134b7333511d1fec215d662fc52ed55c31",
+      "installMode": "copy",
+      "skillPath": "skills/providers/world-models/world-labs-marble/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "xai-grok-imagine-image": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "16477b067664e4f0090ddce1f8fd9a596f42b8643c04823e229674a10744422d",
+      "installMode": "copy",
+      "skillPath": "skills/providers/image-generation/xai-grok-imagine-image/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "xai-grok-imagine-video": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "48c7dd86dc94d58499e34937991e0707e115371211a2896e7df489dc7e0fbe9f",
+      "installMode": "copy",
+      "skillPath": "skills/providers/video-generation/xai-grok-imagine-video/SKILL.md",
+      "source": "calesthio/generative-media-skills",
       "sourceType": "github"
     },
     "youtube-clipper": {
@@ -608,6 +3176,38 @@
       "source": "Anil-matcha/AI-Youtube-Shorts-Generator",
       "sourceType": "github"
     },
+    "yt-audience-insights": {
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
+      "computedHash": "e9f87ba7247066215a98b9074c4ee693772893f4784b838dfc96c6902dfa734d",
+      "installMode": "copy",
+      "skillPath": "skills/yt-audience-insights/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github"
+    },
+    "yt-channel-optimizer": {
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
+      "computedHash": "191480363d8c9116be752d1ecc5706f0ba21ec0ae5fae94dbe3293d0eab223a3",
+      "installMode": "copy",
+      "skillPath": "skills/yt-channel-optimizer/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github"
+    },
+    "yt-community-post-writer": {
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
+      "computedHash": "3895af0c5236447516643cea6395b961d166a6fd60a21f30b5163b54e6d68b3b",
+      "installMode": "copy",
+      "skillPath": "skills/yt-community-post-writer/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github"
+    },
+    "yt-content-planner": {
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
+      "computedHash": "4e9c347f727b7a8439df26bae7daad42f932d33b8dc7dbb717e51249e103ab63",
+      "installMode": "copy",
+      "skillPath": "skills/yt-content-planner/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github"
+    },
     "yt-description-writer": {
       "computedHash": "e6d3c246beb0e77cc0160d30a8c029a276f3c97c05bafc34ab6deefca30fd2ca",
       "installMode": "copy",
@@ -615,6 +3215,14 @@
       "source": "sergebulaev/youtube-skills",
       "sourceType": "github",
       "commit": "ace74da11c417d112fe787c68d7982f525cf048e"
+    },
+    "yt-hook-scripter": {
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
+      "computedHash": "3694caa70a5e3357bb7a6a4b8af336e75f86234140d938bf671f87aa5100ba08",
+      "installMode": "copy",
+      "skillPath": "skills/yt-hook-scripter/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github"
     },
     "yt-repurposer": {
       "computedHash": "5a9a676f82160da56cdf1a271157a3cd51e4d476eb1f2e232af3892af01ee213",
