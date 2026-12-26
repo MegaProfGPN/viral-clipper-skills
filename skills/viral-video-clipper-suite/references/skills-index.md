@@ -3,7 +3,7 @@
 > This file is generated automatically by `tools/sync_skills.py`. Do not edit manually.
 > If a needed skill is not listed, run `python tools/sync_skills.py`.
 
-**Total skills:** 409
+**Total skills:** 416
 
 | Name | Short description | Path |
 | :--- | :--- | :--- |
@@ -20,6 +20,7 @@
 | `adobe-firefly-image` | Use Adobe Firefly Services to generate, edit, expand, fill, match, composite, and upscale still images through the… | [`adobe-firefly-image/SKILL.md`](../../adobe-firefly-image/SKILL.md) |
 | `advanced` | Use when someone has strong command of animation principles and seeks deeper understanding of subtle applications… | [`advanced/SKILL.md`](../../advanced/SKILL.md) |
 | `after-effects` | Use when implementing Disney's 12 animation principles in Adobe After Effects | [`after-effects/SKILL.md`](../../after-effects/SKILL.md) |
+| `ai-stream-clipper` | Turn long Twitch, YouTube, or Kick gaming and reaction stream VODs (or local recordings) into vertical 1080x1920 clips… | [`ai-stream-clipper/SKILL.md`](../../ai-stream-clipper/SKILL.md) |
 | `alibaba-image-models` | Plan, prompt, call, edit, iterate, and productionize Alibaba Cloud Model Studio image generation with current Wan 2.7… | [`alibaba-image-models/SKILL.md`](../../alibaba-image-models/SKILL.md) |
 | `alibaba-wan-video` | Plan, implement, and review Alibaba Wan video generation using Alibaba Cloud Model Studio/DashScope hosted APIs or… | [`alibaba-wan-video/SKILL.md`](../../alibaba-wan-video/SKILL.md) |
 | `amazon-nova-canvas` | Produce and review production image-generation and image-editing workflows with Amazon Nova Canvas on Amazon Bedrock… | [`amazon-nova-canvas/SKILL.md`](../../amazon-nova-canvas/SKILL.md) |
@@ -73,6 +74,7 @@
 | `character-appeal` | Use when creating or animating characters that need to connect with audiences—hero protagonists, memorable villains… | [`character-appeal/SKILL.md`](../../character-appeal/SKILL.md) |
 | `character-design-continuity` | Provider-independent character design and continuity direction for generated media. Use when an agent must create… | [`character-design-continuity/SKILL.md`](../../character-design-continuity/SKILL.md) |
 | `chart-animation` | This skill should be used when the user asks to "make a bar chart race", "turn a CSV into a video", "make a motion… | [`chart-animation/SKILL.md`](../../chart-animation/SKILL.md) |
+| `chat-spike-finder` | Download YouTube Live, Twitch, or Zoom chat replays with zero authentication using xenova/chat-downloader (MIT) and… | [`chat-spike-finder/SKILL.md`](../../chat-spike-finder/SKILL.md) |
 | `chengfeng-check-updates` | 剪辑环境的唯一管理者：就绪检查（skills 是否最新 → Runtime 是否配套）、Skills 更新激活、Runtime 安装与体检。用户说检查更新、安装剪辑环境、装播放器、检查剪辑环境、剪辑环境就绪了吗、配置转录凭证时使用；业务… | [`chengfeng-check-updates/SKILL.md`](../../chengfeng-check-updates/SKILL.md) |
 | `chengfeng-cut` | 剪辑中文口播原素材：逐词转录、词典修字出修字表、五轮扫描找口误与重复、汇总表与重复句子表、打开 Studio… | [`chengfeng-cut/SKILL.md`](../../chengfeng-cut/SKILL.md) |
 | `chengfeng-export` | 把剪好的口播烧成一个成片文件：账本切片段、推近、字幕、HTML 画面层，一次全部烧进 mp4。用户说导出、出成片、烧字幕、渲染、导出视频、生成最终文件时使用。不要用于生成删词候选、写字幕、做画面动画。 | [`chengfeng-export/SKILL.md`](../../chengfeng-export/SKILL.md) |
@@ -193,6 +195,7 @@
 | `kling-video` | Plan, prompt, generate, reference, edit, motion-control, and quality-review videos with Kuaishou's direct Kling AI… | [`kling-video/SKILL.md`](../../kling-video/SKILL.md) |
 | `kokoro-tts` | Local and self-hosted text-to-speech with Kokoro, the ~82M-parameter open-weight (Apache 2.0) model by hexgrad. Use… | [`kokoro-tts/SKILL.md`](../../kokoro-tts/SKILL.md) |
 | `large-500-800ms` | Use when building larger movement animations between 500-800ms - hero transitions, complex reveals, animations that… | [`large-500-800ms/SKILL.md`](../../large-500-800ms/SKILL.md) |
+| `laughter-peak-detector` | Detect and segment human laughter timestamps from noisy gaming podcast, livestream, or reaction video audio locally… | [`laughter-peak-detector/SKILL.md`](../../laughter-peak-detector/SKILL.md) |
 | `launch-video` | Make a 30-45 second product launch video in code with Claude Code, the kind SaaS companies post on launch day. One… | [`launch-video/SKILL.md`](../../launch-video/SKILL.md) |
 | `leonardo-image` | Create, edit, guide, upscale, and quality-control still images with Leonardo.Ai's official Production API, including… | [`leonardo-image/SKILL.md`](../../leonardo-image/SKILL.md) |
 | `lighting-direction` | Provider-independent lighting direction for AI-generated images, video clips, ads, film scenes, avatars, product… | [`lighting-direction/SKILL.md`](../../lighting-direction/SKILL.md) |
@@ -256,11 +259,13 @@
 | `nvidia-cosmos-video` | Select, run, and govern NVIDIA Cosmos world-video generation across Cosmos 3 Generator, Predict2.5, Transfer2.5… | [`nvidia-cosmos-video/SKILL.md`](../../nvidia-cosmos-video/SKILL.md) |
 | `nvidia-maxine-audio-effects` | Use NVIDIA Maxine / NVIDIA AI for Media audio effects for speech cleanup and enhancement in live or offline media… | [`nvidia-maxine-audio-effects/SKILL.md`](../../nvidia-maxine-audio-effects/SKILL.md) |
 | `nvidia-speech-nim` | Use NVIDIA Speech NIM microservices for speech production and voice workflows, including self-hosted ASR/STT, TTS… | [`nvidia-speech-nim/SKILL.md`](../../nvidia-speech-nim/SKILL.md) |
+| `obs-replay-control` | Automate OBS Studio locally via WebSocket v5 using Elektordi/obs-websocket-py (MIT) to save Replay Buffer clips… | [`obs-replay-control/SKILL.md`](../../obs-replay-control/SKILL.md) |
 | `odyssey-interactive-video` | Plan and scope production work with Odyssey's real-time interactive video world models (odyssey.ml —… | [`odyssey-interactive-video/SKILL.md`](../../odyssey-interactive-video/SKILL.md) |
 | `openai-audio` | Produce and understand audio with OpenAI request-based audio APIs and audio-capable chat models, including… | [`openai-audio/SKILL.md`](../../openai-audio/SKILL.md) |
 | `openai-gpt-image` | Generate, edit, composite, stream, and production-review still images with OpenAI GPT Image models. Use when an agent… | [`openai-gpt-image/SKILL.md`](../../openai-gpt-image/SKILL.md) |
 | `openai-realtime-voice` | Build production OpenAI Realtime voice agents and low-latency spoken interactions with live audio sessions, WebRTC or… | [`openai-realtime-voice/SKILL.md`](../../openai-realtime-voice/SKILL.md) |
 | `openshorts` | Turn long videos (podcasts, webinars, streams) into vertical 9:16 clips with subtitles, re-cut them, and publish them… | [`openshorts/SKILL.md`](../../openshorts/SKILL.md) |
+| `opensource-clipping` | Auto-clipper supporting Gaming Mode (--layout gaming-split with webcam-over-gameplay), YouTube replay heatmap… | [`opensource-clipping/SKILL.md`](../../opensource-clipping/SKILL.md) |
 | `openverse-sfx` | Add a licensed soundtrack to any video for $0 with beat-matched music, Openverse sound effects, -16 LUFS mastering… | [`openverse-sfx/SKILL.md`](../../openverse-sfx/SKILL.md) |
 | `orbit-card` | A single feature card orbits a dot sphere on approved Blender camera motion. HyperFrames block, 1920×1080, 10s, 4… | [`orbit-card/SKILL.md`](../../orbit-card/SKILL.md) |
 | `orchestrated-sequences` | Use when building multi-part animation sequences - staggered reveals, choreographed UI, coordinated motion where… | [`orchestrated-sequences/SKILL.md`](../../orchestrated-sequences/SKILL.md) |
@@ -286,6 +291,7 @@
 | `quick-start` | Use when someone needs a rapid overview of all 12 animation principles in under 5 minutes | [`quick-start/SKILL.md`](../../quick-start/SKILL.md) |
 | `qwen3-tts` | Produce text-to-speech with Alibaba/Qwen Qwen3-TTS through DashScope/Model Studio or open-weight Qwen3-TTS… | [`qwen3-tts/SKILL.md`](../../qwen3-tts/SKILL.md) |
 | `react-spring` | Use when implementing Disney's 12 animation principles with React Spring's physics-based animations | [`react-spring/SKILL.md`](../../react-spring/SKILL.md) |
+| `reaction-video-composer` | Compose dual-source reaction videos locally on Windows using native FFmpeg filtergraphs or the official MIT library… | [`reaction-video-composer/SKILL.md`](../../reaction-video-composer/SKILL.md) |
 | `real-estate-content-production` | Provider-independent real estate media production for listing photos, virtual staging, property videos, walkthrough… | [`real-estate-content-production/SKILL.md`](../../real-estate-content-production/SKILL.md) |
 | `recraft-image-design` | Design and produce raster images, native SVG artwork, brand-controlled visuals, and documented image edits with… | [`recraft-image-design/SKILL.md`](../../recraft-image-design/SKILL.md) |
 | `reel-export` | Turn any horizontal or square motion video into a 1080 x 1920 Instagram Reel or TikTok that uploads cleanly. Headline… | [`reel-export/SKILL.md`](../../reel-export/SKILL.md) |
@@ -357,6 +363,7 @@
 | `troubleshooting` | Use when animation feels wrong and you need to diagnose which principle is failing or being misapplied | [`troubleshooting/SKILL.md`](../../troubleshooting/SKILL.md) |
 | `trust-reliability` | Use when creating animations that build user confidence, establish credibility, and communicate dependability. | [`trust-reliability/SKILL.md`](../../trust-reliability/SKILL.md) |
 | `twelvelabs-video-understanding` | Use when an agent must make TwelveLabs do real video-understanding work: indexing footage, semantic/visual search… | [`twelvelabs-video-understanding/SKILL.md`](../../twelvelabs-video-understanding/SKILL.md) |
+| `twitch-downloader` | Download Twitch VODs, clips, and chat logs (JSON/HTML/TXT with BTTV, FFZ, and 7TV emotes) and render transparent or… | [`twitch-downloader/SKILL.md`](../../twitch-downloader/SKILL.md) |
 | `ugc-ad-production` | Provider-independent workflow for producing UGC-style paid and social ads, creator testimonials, product demos, hooks… | [`ugc-ad-production/SKILL.md`](../../ugc-ad-production/SKILL.md) |
 | `universal-elements` | Use when animating any UI element not covered by specific skills, or when applying general animation principles across… | [`universal-elements/SKILL.md`](../../universal-elements/SKILL.md) |
 | `universal-emotion` | Use when you need to achieve any emotional outcome through animation—provides a framework for mapping Disney… | [`universal-emotion/SKILL.md`](../../universal-emotion/SKILL.md) |

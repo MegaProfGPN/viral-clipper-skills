@@ -7,10 +7,10 @@ The inventory summary and source tables below are generated automatically by `to
 <!-- AUTO-GENERATED:CREDITS:START -->
 ## Inventory Summary
 
-- **Total top-level skills (`skills/<name>/SKILL.md`):** 409
+- **Total top-level skills (`skills/<name>/SKILL.md`):** 416
 - **Skills from external sources (`skills-lock.json`):** 406 (from 31 unique sources)
 - **Skills marked local (`skills-lock.json`):** 0
-- **Skills without a `skills-lock.json` entry:** 3
+- **Skills without a `skills-lock.json` entry:** 10
 
 ## External Sources Summary (`skills-lock.json` — 406 Skills)
 
@@ -52,14 +52,21 @@ The inventory summary and source tables below are generated automatically by `to
 
 _No local entries recorded in `skills-lock.json`._
 
-## Skills Without a `skills-lock.json` Entry (3 Skills)
+## Skills Without a `skills-lock.json` Entry (10 Skills)
 
 These skills live at top level under `skills/` without a `skills-lock.json` entry. Absence of a lockfile entry does not imply upstream origin or license terms.
 
 | Skill | License |
 | :--- | :--- |
+| `ai-stream-clipper` | MIT (`LICENSE`) |
+| `chat-spike-finder` | MIT (`LICENSE`) |
 | `clipper` | MIT (`LICENSE`) |
 | `clipsai` | MIT (`LICENSE`) |
+| `laughter-peak-detector` | MIT (`LICENSE`) |
+| `obs-replay-control` | MIT (`LICENSE`) |
+| `opensource-clipping` | MIT (`LICENSE`) |
+| `reaction-video-composer` | MIT (`LICENSE`) |
+| `twitch-downloader` | MIT (`LICENSE`) |
 | `viral-video-clipper-suite` | MIT (`LICENSE`) |
 
 ## Full External Skills List (`skills-lock.json` — 406 Skills)
@@ -484,7 +491,14 @@ This section sits outside the generator markers and is preserved verbatim whenev
 - **`adithya-s-k/manim_skill`**: Only the two **MIT**-licensed skills (`manim-composer` and `manimce-best-practices`) remain bundled. `manimgl-best-practices` (CC BY-NC-SA 4.0) was moved to [`external-skills.json`](../external-skills.json) for opt-in download.
 - **`ferndesk/no-slop-motion` (`no-slop-motion`, commit `dc4896d`)**: All 68 skill files match pinned commit `dc4896d` (with a 1-line YAML folded-block formatting normalization on `SKILL.md` frontmatter `description: >-` and the upstream MIT `LICENSE` copied at `dc4896d`).
 - **Excluded external skills (`external-skills.json`)**: 17 third-party skills (`14` from `remotion-dev/skills`, `super-video-maker` from `Bomx/OpenVideo`, `openchatcut` from `0xsline/OpenChatCut` [AGPL-3.0], and `manimgl-best-practices` from `adithya-s-k/manim_skill` [CC BY-NC-SA 4.0]) are excluded from the core bundle and never installed automatically by `install.ps1`. Users may inspect terms and opt in to downloading them directly from upstream via `python tools/fetch_external_skill.py`.
-- **Native bundler skills without a `skills-lock.json` entry**: `clipper`, `viral-video-clipper-suite`, and `clipsai` (an original wrapper skill authored in this repository for the MIT-licensed `ClipsAI/clipsai` Python library, which has no upstream `SKILL.md`) are distributed under this repository's MIT `LICENSE`.
+- **Native bundler skills without a `skills-lock.json` entry**: `clipper`, `viral-video-clipper-suite`, `clipsai` (an original wrapper skill authored in this repository for the MIT-licensed `ClipsAI/clipsai` Python library, which has no upstream `SKILL.md`), and the 7 gaming/reaction/livestream MIT wrapper skills below are distributed under this repository's MIT `LICENSE`:
+  - `ai-stream-clipper` → wrapper for [`arcticloud/ai-stream-clipper`](https://github.com/arcticloud/ai-stream-clipper) (`5d800b2`, MIT)
+  - `chat-spike-finder` → wrapper + pure-stdlib `scripts/find_chat_spikes.py` for [`xenova/chat-downloader`](https://github.com/xenova/chat-downloader) (`94ed3fe`, MIT)
+  - `laughter-peak-detector` → wrapper for [`jrgillick/laughter-detection`](https://github.com/jrgillick/laughter-detection) (`5d5e032`, MIT)
+  - `obs-replay-control` → wrapper for [`Elektordi/obs-websocket-py`](https://github.com/Elektordi/obs-websocket-py) (`5099bbd`, MIT)
+  - `opensource-clipping` → wrapper for [`NaufalRizqullah/opensource-clipping`](https://github.com/NaufalRizqullah/opensource-clipping) (`d85b7f3`, MIT)
+  - `reaction-video-composer` → wrapper for native FFmpeg + [`Zulko/moviepy`](https://github.com/Zulko/moviepy) (`211e4b1`, MIT)
+  - `twitch-downloader` → wrapper for [`lay295/TwitchDownloader`](https://github.com/lay295/TwitchDownloader) (`1c89b32`, MIT)
 - **License evidence labels**:
   - Every bundled skill folder contains a local `LICENSE` / `LICENSE.txt` / `LICENSE.md` file (plus `NOTICE.md` where Apache-2.0 requires it).
   - **`not yet checked`** indicates no local license file or frontmatter declaration has been verified — the core bundle enforces zero `not yet checked` skills.
