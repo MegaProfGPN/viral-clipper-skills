@@ -240,11 +240,56 @@ test('A4: subtitled.html cover tone dark renders gold/light subtitle; light rend
     );
     const lightPage = join(dir, 'light.html');
     writeFileSync(lightPage, lightHtml);
-    const rLight = spawnSync(process.execPath, [RENDER_MJS, lightPage, join(dir, 'l'), '--stills', '1.0s'], { encoding: 'utf8' });
+    const rLight = spawnSync(process.execPath, [RENDER_MJS, lightPage, join(dir, 'l'), '--stills', '0.50s,0.57s,0.90s'], { encoding: 'utf8' });
     assert.equal(rLight.status, 0, rLight.stderr);
-    const lStats = await sampleImageRgb(join(dir, 'l-1.00s.jpg'), 0.3, 0.72, 0.4, 0.08);
+    const lStats = await sampleImageRgb(join(dir, 'l-0.90s.jpg'), 0.3, 0.72, 0.4, 0.08);
     assert.ok(lStats.dark > 200, `Expected dark ink pixels on light cover, got dark=${lStats.dark}`);
+    assert.ok(lStats.gold > 1500, `Expected gold rounded pill behind active word on light cover, got gold=${lStats.gold}`);
     assert.equal(lStats.white, 0, `Did not expect white text on light cover, got white=${lStats.white}`);
+
+    // Verify scale pop increases gold pill coverage across pop frames and pill corners are rounded (not hard square)
+    const popStart = await sampleImageRgb(join(dir, 'l-0.50s.jpg'), 0.3, 0.72, 0.4, 0.08);
+    const popEnd = await sampleImageRgb(join(dir, 'l-0.90s.jpg'), 0.3, 0.72, 0.4, 0.08);
+    assert.ok(popEnd.gold > popStart.gold, `Expected gold pill area to grow during pop (start=${popStart.gold}, end=${popEnd.gold})`);
+
+    // Measure actual gold bbox and confirm corners are paper color (#EAE2D3), not gold (rounded corners)
+    const pillCheck = await (async () => {
+      const req = createRequire(process.cwd() + '/');
+      let chromium;
+      try { chromium = (await import('playwright-core')).chromium; } catch { chromium = req('playwright-core').chromium; }
+      let browser;
+      try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
+      try {
+        const page = await browser.newPage();
+        const b64 = readFileSync(join(dir, 'l-0.90s.jpg')).toString('base64');
+        return await page.evaluate(async b64 => {
+          const img = new Image(); img.src = 'data:image/jpeg;base64,' + b64; await img.decode();
+          const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+          const d = x.getImageData(0, Math.round(c.height * 0.72), c.width, Math.round(c.height * 0.08)).data;
+          const h = Math.round(c.height * 0.08), w = c.width;
+          const isGold = (px, py) => {
+            const i = (py * w + px) * 4;
+            return d[i] > 210 && d[i + 1] > 180 && d[i + 2] < 120;
+          };
+          let x0 = w, x1 = 0, y0 = h, y1 = 0;
+          for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+            if (isGold(px, py)) { if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+          }
+          return {
+            x0, x1, y0, y1,
+            topLeftCornerGold: isGold(x0, y0),
+            topRightCornerGold: isGold(x1, y0),
+            botLeftCornerGold: isGold(x0, y1),
+            botRightCornerGold: isGold(x1, y1),
+            midEdgeGold: isGold(Math.round((x0 + x1) / 2), y0 + 2),
+          };
+        }, b64);
+      } finally { await browser.close(); }
+    })();
+    assert.ok(pillCheck.midEdgeGold, 'Expected gold along pill top edge midpoint');
+    assert.ok(!pillCheck.topLeftCornerGold && !pillCheck.topRightCornerGold && !pillCheck.botLeftCornerGold && !pillCheck.botRightCornerGold,
+      `Expected rounded corners on gold pill, got ${JSON.stringify(pillCheck)}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -276,4 +321,196 @@ test('A5: --stills --face only renders recording and FACE box (no overlay or sub
 test('A5b: subtitled.html comment documents real scripts/render.mjs --face command', () => {
   const rawTpl = readFileSync(TEMPLATE_HTML, 'utf8');
   assert.match(rawTpl, /node scripts\/render\.mjs page\.html face --stills 2s --face/);
+});
+
+function makeShortEnv(prefix, w = 180, h = 320, d = 1) {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  execFileSync('ffmpeg', [
+    '-v', 'error', '-y',
+    '-f', 'lavfi', '-i', `color=c=black:s=${w}x${h}:r=30:d=${d}`,
+    '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
+    '-t', String(d), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac',
+    join(dir, 'talk_mixed.mp4'),
+  ]);
+  return dir;
+}
+
+test('E3: .subs-failed blocks subtitled check/export while --no-subs still succeeds', () => {
+  const dir = makeShortEnv('tr-e3-');
+  try {
+    writeSubs(dir, [{ start: 0.1, end: 0.8, words: [['Halo', 0.1]] }]);
+    writeFileSync(join(dir, '.subs-failed'), 'interrupted');
+    const html = readFileSync(TEMPLATE_HTML, 'utf8')
+      .replace(/<link rel="stylesheet".*?>/, '')
+      .replace(/const FONTS = .*?;/, 'const FONTS = [];')
+      .replace('DURATION = 30;', 'DURATION = 1;')
+      .replace(/const SCENES = \[[\s\S]*?\];/, 'const SCENES = [];');
+    const page = join(dir, 'p.html');
+    writeFileSync(page, html);
+    const out = join(dir, 'out.mp4');
+    const rCheck = runCheck(page);
+    assert.equal(rCheck.status, 1);
+    assert.match(rCheck.stderr, /\.subs-failed/);
+    const rExp = spawnSync(process.execPath, [RENDER_MJS, page, out, '--require-subtitles'], { encoding: 'utf8' });
+    assert.equal(rExp.status, 1);
+    assert.equal(spawnSync('cmd', ['/c', 'if', 'exist', out, 'exit', '9']).status, 0);
+    const rNoSubs = runCheck(page, ['--no-subs']);
+    assert.equal(rNoSubs.status, 0, rNoSubs.stdout + rNoSubs.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('E4: short half-opaque cover fails check and export before creating output; opaque short cover passes with warning', () => {
+  const dir = makeShortEnv('tr-e4-');
+  try {
+    const baseHtml = readFileSync(TEMPLATE_HTML, 'utf8')
+      .replace(/<link rel="stylesheet".*?>/, '')
+      .replace(/const FONTS = .*?;/, 'const FONTS = [];')
+      .replace('DURATION = 30;', 'DURATION = 1;');
+    const halfHtml = baseHtml.replace(
+      /const SCENES = \[[\s\S]*?\];/,
+      `const SCENES = [{from:0.3,to:0.8,kind:'cover',tone:'light',draw:()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H/2);}}];`
+    );
+    const pageHalf = join(dir, 'half.html');
+    writeFileSync(pageHalf, halfHtml);
+    writeSubs(dir, [{ start: 0.1, end: 0.9, words: [['OK', 0.1]] }]);
+
+    for (const flags of [['--no-subs'], []]) {
+      const rCheck = runCheck(pageHalf, flags);
+      assert.equal(rCheck.status, 2, `Expected exit 2 for half cover ${flags}: ${rCheck.stdout}\n${rCheck.stderr}`);
+      assert.match(rCheck.stdout, /peak opacity/i);
+      const outMp4 = join(dir, 'blocked.mp4');
+      const rExp = spawnSync(process.execPath, [RENDER_MJS, pageHalf, outMp4, ...flags], { encoding: 'utf8' });
+      assert.equal(rExp.status, 2);
+      assert.equal(spawnSync('cmd', ['/c', 'if', 'exist', outMp4, 'exit', '9']).status, 0);
+    }
+
+    const fullHtml = baseHtml.replace(
+      /const SCENES = \[[\s\S]*?\];/,
+      `const SCENES = [{from:0.3,to:0.8,kind:'cover',tone:'light',draw:()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);}}];`
+    );
+    const pageFull = join(dir, 'full.html');
+    writeFileSync(pageFull, fullHtml);
+    const rFull = runCheck(pageFull, ['--no-subs']);
+    assert.equal(rFull.status, 0, rFull.stdout + rFull.stderr);
+    assert.match(rFull.stdout, /verified peak opacity/i);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('E5: rotated text bounding box transforms all four corners', () => {
+  const dir = makeShortEnv('tr-e5-');
+  try {
+    const base = readFileSync(TEMPLATE_HTML, 'utf8')
+      .replace(/<link rel="stylesheet".*?>/, '')
+      .replace(/const FONTS = .*?;/, 'const FONTS = [];')
+      .replace('DURATION = 30;', 'DURATION = 1;');
+    const makePage = (name, drawBody) => {
+      const p = join(dir, name);
+      writeFileSync(p, base.replace(/const SCENES = \[[\s\S]*?\];/, `const SCENES = [{from:0.2,to:0.9,kind:'overlay',draw:()=>{${drawBody}}}];`));
+      return p;
+    };
+    // Exact reproduction from audit: translate(-35,1200) + rotate(+45°)
+    const rPos = runCheck(makePage('rot_pos.html', `ctx.save();ctx.translate(-35,1200);ctx.rotate(Math.PI/4);ctx.font='bold 130px Arial';ctx.fillStyle='#fff';ctx.fillText('HEBAT',0,0);ctx.restore();`), ['--no-subs']);
+    assert.equal(rPos.status, 2, rPos.stdout);
+    assert.match(rPos.stdout, /runs off the frame/i);
+
+    // Negative rotation off right edge
+    const rNeg = runCheck(makePage('rot_neg.html', `ctx.save();ctx.translate(W-60,1200);ctx.rotate(-Math.PI/4);ctx.font='bold 130px Arial';ctx.fillStyle='#fff';ctx.fillText('HEBAT',0,0);ctx.restore();`), ['--no-subs']);
+    assert.equal(rNeg.status, 2, rNeg.stdout);
+    assert.match(rNeg.stdout, /runs off the frame/i);
+
+    // Scaled text off bottom edge
+    const rScale = runCheck(makePage('scaled_bot.html', `ctx.save();ctx.textBaseline='top';ctx.translate(300,H-30);ctx.scale(2,2);ctx.font='bold 60px Arial';ctx.fillStyle='#fff';ctx.fillText('TEKS',0,0);ctx.restore();`), ['--no-subs']);
+    assert.equal(rScale.status, 2, rScale.stdout);
+    assert.match(rScale.stdout, /runs off the frame/i);
+
+    // Rotated text off top edge
+    const rTop = runCheck(makePage('rot_top.html', `ctx.save();ctx.translate(300,30);ctx.rotate(-0.35);ctx.font='bold 80px Arial';ctx.fillStyle='#fff';ctx.fillText('ATAS',0,0);ctx.restore();`), ['--no-subs']);
+    assert.equal(rTop.status, 2, rTop.stdout);
+    assert.match(rTop.stdout, /runs off the frame/i);
+
+    // Valid rotated text fully inside frame passes
+    const rOk = runCheck(makePage('rot_ok.html', `ctx.save();ctx.translate(420,1250);ctx.rotate(-0.2);ctx.font='bold 56px Arial';ctx.fillStyle='#fff';ctx.fillText('AMAN',0,0);ctx.restore();`), ['--no-subs']);
+    assert.equal(rOk.status, 0, rOk.stdout);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('E6: per-word timestamps reject invalid, negative, backward, and out-of-phrase times while allowing equal times', () => {
+  const dir = makeShortEnv('tr-e6-');
+  try {
+    const html = readFileSync(TEMPLATE_HTML, 'utf8')
+      .replace(/<link rel="stylesheet".*?>/, '')
+      .replace(/const FONTS = .*?;/, 'const FONTS = [];')
+      .replace('DURATION = 30;', 'DURATION = 1;')
+      .replace(/const SCENES = \[[\s\S]*?\];/, 'const SCENES = [];');
+    const page = join(dir, 'p.html');
+    writeFileSync(page, html);
+
+    const badCases = [
+      [{ start: 0.1, end: 0.8, words: [['Halo', 0.1], ['teman', 9]] }],
+      [{ start: 0.1, end: 0.8, words: [['Halo', -0.1]] }],
+      [{ start: 0.1, end: 0.8, words: [['Halo', 0.5], ['teman', 0.3]] }],
+      [{ start: 0.1, end: 0.8, words: [['Halo', 0.05]] }],
+      [{ start: 0.1, end: 0.8, words: [['Halo', 0.85]] }],
+      [{ start: 0.1, end: 0.8, words: [['Halo', null]] }],
+    ];
+    for (const subs of badCases) {
+      writeSubs(dir, subs);
+      const r = runCheck(page);
+      assert.equal(r.status, 2, `Expected exit 2 for ${JSON.stringify(subs)}\n${r.stdout}\n${r.stderr}`);
+      assert.match(r.stderr + r.stdout, /SUBS\[0\]\.words\[\d+\]/);
+    }
+
+    // Equal timestamps (shared/translated words) and 1-frame end tolerance pass
+    writeSubs(dir, [{ start: 0.1, end: 1 + 1 / 30, words: [['Halo', 0.1], ['teman', 0.1], ['dunia', 0.9]] }]);
+    const rOk = runCheck(page);
+    assert.equal(rOk.status, 0, rOk.stdout + rOk.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('E7: 1-to-4-line subtitle blocks stay within y <= 1520 on light and dark 1080x1920 covers', () => {
+  const dir = makeShortEnv('tr-e7-', 1080, 1920, 1);
+  try {
+    const base = readFileSync(TEMPLATE_HTML, 'utf8').replace('DURATION = 30;', 'DURATION = 1;');
+    const phrases = [
+      [['Satu', 0.1]],
+      [['Dua', 0.1], ['kata', 0.25], ['pendek', 0.4]],
+      [['Pemerintah', 0.1], ['membatasi', 0.2], ['perjalanan', 0.3], ['jauh', 0.4]],
+      [['Pemerintah', 0.1], ['mempertimbangkan', 0.2], ['pembatasan', 0.3], ['perjalanan', 0.4], ['internasional', 0.5]],
+    ];
+    for (const tone of ['light', 'dark']) {
+      const bg = tone === 'light' ? '#F4EFE6' : '#0F172A';
+      const page = join(dir, `e7-${tone}.html`);
+      writeFileSync(page, base.replace(
+        /const SCENES = \[[\s\S]*?\];/,
+        `const SCENES = [{from:0,to:1,kind:'cover',tone:'${tone}',draw:()=>{ctx.fillStyle='${bg}';ctx.fillRect(0,0,W,H);}}];`
+      ));
+      for (const words of phrases) {
+        writeSubs(dir, [{ start: 0.1, end: 0.9, words }]);
+        const r = runCheck(page);
+        assert.equal(r.status, 0, `E7 failed for ${tone} ${words.length} words:\n${r.stdout}\n${r.stderr}`);
+      }
+    }
+
+    // Confirm renderer QC rejects a subtitle pushed deliberately below y=1520
+    const badPage = join(dir, 'e7-low.html');
+    writeFileSync(badPage, base
+      .replace(/const SCENES = \[[\s\S]*?\];/, `const SCENES = [];`)
+      .replace('const safeBottom = isPortrait ? Math.round(H * (1520 / 1920)) : Math.round(H * 0.94);', 'const safeBottom = 1800;')
+      .replace('const preferredCenterY = isPortrait ? Math.round(H * (1460 / 1920)) : Math.round(H * 0.86);', 'const preferredCenterY = 1700;')
+    );
+    writeSubs(dir, [{ start: 0.1, end: 0.9, words: [['Turun', 0.1]] }]);
+    const rLow = runCheck(badPage);
+    assert.equal(rLow.status, 2, rLow.stdout);
+    assert.match(rLow.stdout, /bottom safe zone/i);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -206,6 +206,7 @@ def process_items(
     min_bytes: int = MIN_THUMB_BYTES,
     input_fn=input,
     print_fn=print,
+    preview_only: bool = False,
 ) -> tuple[dict, list[str]]:
     """Validate keys for collisions, fetch thumbnails, and write broll_meta.json & broll_data.js."""
     if default_pick is not None and default_pick < 0:
@@ -225,6 +226,50 @@ def process_items(
         validated.append((key, var_name, item_pick, query))
 
     assets.mkdir(parents=True, exist_ok=True)
+    if preview_only:
+        preview_dir = assets / ".broll-preview"
+        if preview_dir.exists():
+            shutil.rmtree(preview_dir)
+        preview_dir.mkdir(parents=True, exist_ok=True)
+        meta_out: dict = {}
+        for key, var_name, item_pick, query in validated:
+            info = extractor(query)
+            entries = (info.get("entries") if isinstance(info, dict) and "entries" in info else [info]) or []
+            entries = [e for e in entries if e]
+            best = select_entry(
+                entries,
+                key=key,
+                pick=item_pick if item_pick is not None else default_pick,
+                interactive=interactive,
+                input_fn=input_fn,
+                print_fn=print_fn,
+            )
+            vid_id = best.get("id")
+            candidates = []
+            if vid_id:
+                candidates.extend([
+                    f"https://i.ytimg.com/vi/{vid_id}/maxresdefault.jpg",
+                    f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
+                ])
+            if best.get("thumbnail"):
+                candidates.append(best.get("thumbnail"))
+            safe_stem = var_name.lower().removeprefix("broll_")
+            out_jpg = preview_dir / f"{safe_stem}.jpg"
+            download_best_thumb(candidates, out_jpg, min_bytes=min_bytes, downloader=downloader)
+            meta_out[key] = {
+                "var": var_name,
+                "id": vid_id,
+                "title": best.get("title"),
+                "channel": best.get("channel") or best.get("uploader"),
+                "url": entry_url(best),
+                "views": best.get("view_count"),
+                "preview": str(out_jpg),
+            }
+            print_fn(f"Preview saved for inspection: {out_jpg}")
+        (preview_dir / "preview_meta.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
+        print_fn("Preview only: broll_data.js and broll_meta.json were NOT updated.")
+        return meta_out, []
+
     # Mark before the first extraction. Ctrl+C and process termination leave a
     # visible marker. If marking fails, stop before changing any asset.
     failed = assets / ".broll-failed"
@@ -294,6 +339,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("items", nargs="+", help='One or more key="ytsearch3:query" or key#idx="query"')
     parser.add_argument("--pick", type=int, default=None, help="Default candidate index to select (default: 0)")
     parser.add_argument("--interactive", action="store_true", help="Prompt interactively to choose from candidates")
+    parser.add_argument("--preview", action="store_true", help="Download candidate JPEGs into assets/.broll-preview/ for inspection without publishing broll_data.js")
     return parser.parse_args(argv)
 
 
@@ -310,6 +356,7 @@ def main(argv: list[str] | None = None) -> int:
                 extractor=lambda q: ydl.extract_info(q, download=False),
                 default_pick=args.pick,
                 interactive=args.interactive,
+                preview_only=args.preview,
             )
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

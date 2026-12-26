@@ -239,32 +239,59 @@ function drawSubtitles(frame) {
   ctx.save();
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
 
-  const fontSize = 54;
-  const maxLineW = 840;
-  const spaceW = 20;
-  ctx.font = `800 ${fontSize}px "${LOOK.display}"`;
+  let fontSize = 54;
+  const maxLineW = Math.round(W * (840 / 1080));
+  const spaceW = Math.round(20 * (W / 1080));
+  const maxScale = 1.05;
+  const outlinePad = 5; // half of lineWidth = 10
+  const isPortrait = H > W;
+  // Proportional mobile UI safe zone (y <= 1520 on 1080x1920)
+  const safeBottom = isPortrait ? Math.round(H * (1520 / 1920)) : Math.round(H * 0.94);
+  const faceBottomY = FACE[3] * H;
+  const preferredCenterY = isPortrait ? Math.round(H * (1460 / 1920)) : Math.round(H * 0.86);
+
+  const layoutAt = fs => {
+    const sw = Math.round(20 * (fs / 54) * (W / 1080));
+    const lh = Math.round(fs * 1.28);
+    ctx.font = `800 ${fs}px "${LOOK.display}"`;
+    const wrapped = [[]];
+    let cw = 0;
+    active.words.forEach(([txt, wt], idx) => {
+      const ww = ctx.measureText(txt).width;
+      if (wrapped[wrapped.length - 1].length > 0 && cw + sw + ww > maxLineW) {
+        wrapped.push([]); cw = 0;
+      }
+      wrapped[wrapped.length - 1].push({ txt, wt, ww, idx });
+      cw += (cw > 0 ? sw : 0) + ww;
+    });
+    const pillHalf = Math.round(29 * (fs / 54));
+    const strokeHalf = Math.max(pillHalf, Math.round(fs * 0.56)) + outlinePad;
+    const padHalf = Math.ceil(strokeHalf * maxScale);
+    const totalH = wrapped.length * lh;
+    const maxCenterY = safeBottom - padHalf - (totalH - lh) / 2;
+    const minCenterY = faceBottomY + padHalf + (totalH - lh) / 2 + 8;
+    const cy = Math.min(preferredCenterY, maxCenterY);
+    return { fs, sw, lh, pillHalf, lines: wrapped, totalH, centerY: cy, fitsAboveFace: cy >= minCenterY };
+  };
+
+  let layout = layoutAt(fontSize);
+  // If shifting upward to clear safeBottom would encroach on FACE, shrink font cleanly to fit.
+  while (!layout.fitsAboveFace && fontSize > 32) {
+    fontSize -= 2;
+    layout = layoutAt(fontSize);
+  }
+  fontSize = layout.fs;
+  const { sw: activeSpaceW, lh: lineH, pillHalf, lines, totalH, centerY } = layout;
 
   let activeIdx = 0;
   for (let i = 0; i < active.words.length; i++) {
     if (audioNow >= active.words[i][1] - 0.02) activeIdx = i;
   }
 
-  const lines = [[]];
-  let curW = 0;
-  active.words.forEach(([txt, wt], idx) => {
-    const ww = ctx.measureText(txt).width;
-    if (lines[lines.length - 1].length > 0 && curW + spaceW + ww > maxLineW) {
-      lines.push([]); curW = 0;
-    }
-    lines[lines.length - 1].push({ txt, wt, ww, idx });
-    curW += (curW > 0 ? spaceW : 0) + ww;
-  });
-
-  const lineH = 70;
-  const lineWidths = lines.map(ln => ln.reduce((acc, w, i) => acc + w.ww + (i ? spaceW : 0), 0));
-  const totalH = lines.length * lineH;
-  const centerY = 1460; // safe zone above bottom UI (y > 1560) and below FACE
+  const lineWidths = lines.map(ln => ln.reduce((acc, w, i) => acc + w.ww + (i ? activeSpaceW : 0), 0));
   const startY = centerY - totalH / 2 + lineH / 2;
+  const pillPadX = Math.round(10 * (fontSize / 54));
+  const pillRadius = Math.round(10 * (fontSize / 54));
 
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
@@ -276,7 +303,7 @@ function drawSubtitles(frame) {
       const isActive = item.idx === activeIdx;
       ctx.save();
       const pop = isActive ? move(audioNow, item.wt - 0.02, 0.10, ease.out) : 0;
-      const sc = isActive ? lerp(1.0, 1.05, pop) : 1.0;
+      const sc = isActive ? lerp(1.0, maxScale, pop) : 1.0;
       ctx.translate(wx + item.ww / 2, wy);
       ctx.scale(sc, sc);
       ctx.font = `800 ${fontSize}px "${LOOK.display}"`;
@@ -284,7 +311,7 @@ function drawSubtitles(frame) {
         if (isActive) {
           ctx.fillStyle = LOOK.gold;
           ctx.beginPath();
-          ctx.roundRect(-item.ww / 2 - 10, -29, item.ww + 20, 58, 10);
+          ctx.roundRect(-item.ww / 2 - pillPadX, -pillHalf, item.ww + pillPadX * 2, pillHalf * 2, pillRadius);
           ctx.fill();
         }
         ctx.fillStyle = LOOK.ink;
@@ -293,13 +320,13 @@ function drawSubtitles(frame) {
         ctx.lineJoin = 'round';
         ctx.miterLimit = 2;
         ctx.strokeStyle = '#0F1115';
-        ctx.lineWidth = 10;
+        ctx.lineWidth = Math.max(4, Math.round(10 * (fontSize / 54)));
         ctx.strokeText(item.txt, -item.ww / 2, 0);
         ctx.fillStyle = isActive ? LOOK.gold : '#FFFFFF';
         ctx.fillText(item.txt, -item.ww / 2, 0);
       }
       ctx.restore();
-      wx += item.ww + spaceW;
+      wx += item.ww + activeSpaceW;
     });
   });
 
@@ -312,9 +339,13 @@ const __fillText = ctx.fillText.bind(ctx);
 ctx.fillText = (text, x, y, maxWidth) => {
   if (window.__texts && ctx.globalAlpha > 0.5 && String(text).trim()) {
     const m = ctx.measureText(text), T = ctx.getTransform();
-    const pts = [[x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent], [x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent]]
+    const x0 = x - m.actualBoundingBoxLeft, x1 = x + m.actualBoundingBoxRight;
+    const y0 = y - m.actualBoundingBoxAscent, y1 = y + m.actualBoundingBoxDescent;
+    // Transform ALL four corners so rotated/scaled text bounds are exact.
+    const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
       .map(([px, py]) => [(T.a * px + T.c * py + T.e) / SCALE, (T.b * px + T.d * py + T.f) / SCALE]);
-    window.__texts.push({ text: String(text), box: [Math.min(pts[0][0], pts[1][0]), Math.min(pts[0][1], pts[1][1]), Math.max(pts[0][0], pts[1][0]), Math.max(pts[0][1], pts[1][1])] });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    window.__texts.push({ text: String(text), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
   }
   return __fillText(text, x, y, maxWidth);
 };

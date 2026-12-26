@@ -275,6 +275,127 @@ class TestSyncSkills(unittest.TestCase):
             (s / ".pytest_cache").mkdir()
             self.assertEqual(ss.cmd_sync(skills, index, True), 1)
 
+    def test_e1_case_insensitive_env_filtering_and_git_ignorecase_false(self):
+        import subprocess
+        # Test each casing variation in its own directory (safe on case-insensitive Windows FS)
+        for bad_name in (".env", ".ENV", ".Env.Local"):
+            with self.subTest(bad_name=bad_name), tempfile.TemporaryDirectory() as td:
+                root = pathlib.Path(td)
+                skills = root / "skills"
+                index = skills / "viral-video-clipper-suite" / "references" / "skills-index.md"
+                lock = root / "skills-lock.json"
+                make_skill(skills, "viral-video-clipper-suite", "viral-video-clipper-suite", "Suite.")
+                self.assertEqual(ss.cmd_sync(skills, index, False), 0)
+
+                src = make_skill(root / "incoming", "env-case", "env-case", "Env case test.")
+                sub = src / "sub"
+                sub.mkdir()
+                (src / bad_name).write_text("SECRET=1\n", encoding="utf-8")
+                (sub / bad_name).write_text("SECRET=2\n", encoding="utf-8")
+                (src / ".env.example").write_text("OK=1\n", encoding="utf-8")
+
+                files, _ = ss.list_skill_contents(src)
+                self.assertNotIn(bad_name, files)
+                self.assertNotIn(f"sub/{bad_name}", files)
+                self.assertIn(".env.example", files)
+                self.assertTrue(ss.is_ignored_name(bad_name))
+                self.assertFalse(ss.is_ignored_name(".ENV.EXAMPLE"))
+
+                h_with_bad = ss.hash_directory(src)
+                self.assertEqual(ss.cmd_add(str(src), skills, index, lock, assume_yes=True), 0)
+                dest = skills / "env-case"
+                self.assertFalse((dest / bad_name).exists())
+                self.assertFalse((dest / "sub" / bad_name).exists())
+                self.assertTrue((dest / ".env.example").exists())
+                # Hash must ignore the secret file identically
+                self.assertEqual(h_with_bad, ss.hash_directory(dest))
+                self.assertEqual(ss.cmd_sync(skills, index, True), 0)
+
+                # Leaving the mixed-case secret directly inside skills/ must fail --check
+                (dest / bad_name).write_text("LEAK=1\n", encoding="utf-8")
+                self.assertEqual(ss.cmd_sync(skills, index, True), 1)
+
+        # Verify Git .gitignore with core.ignorecase=false in separate temp repos per case
+        for secret in (".env", ".ENV", ".Env.Local"):
+            with self.subTest(git_secret=secret), tempfile.TemporaryDirectory() as td:
+                repo = pathlib.Path(td)
+                repo_root = TOOLS_DIR.parent
+                (repo / ".gitignore").write_bytes((repo_root / ".gitignore").read_bytes())
+                subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+                subprocess.run(["git", "-C", str(repo), "config", "core.ignorecase", "false"], check=True)
+                sk = repo / "skills" / "case-git"
+                sk.mkdir(parents=True)
+                (sk / "SKILL.md").write_text("---\nname: case-git\ndescription: Git test.\n---\n", encoding="utf-8")
+                (sk / secret).write_text("S=1\n", encoding="utf-8")
+                if secret.casefold() != ".env.example":
+                    (sk / ".env.example").write_text("E=1\n", encoding="utf-8")
+                dry_lines = [
+                    line.strip()
+                    for line in subprocess.run(
+                        ["git", "-C", str(repo), "add", "--dry-run", "skills"],
+                        capture_output=True, text=True, check=True,
+                    ).stdout.splitlines()
+                ]
+                self.assertIn("add 'skills/case-git/SKILL.md'", dry_lines)
+                self.assertIn("add 'skills/case-git/.env.example'", dry_lines)
+                self.assertNotIn(f"add 'skills/case-git/{secret}'", dry_lines)
+
+    def test_e8_distribution_assets_and_git_index_rebuild(self):
+        import shutil
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = pathlib.Path(td)
+            repo_root = TOOLS_DIR.parent
+            shutil.copy2(repo_root / ".gitignore", repo / ".gitignore")
+            subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+            skills = repo / "skills"
+            index = skills / "viral-video-clipper-suite" / "references" / "skills-index.md"
+            lock = repo / "skills-lock.json"
+            make_skill(skills, "viral-video-clipper-suite", "viral-video-clipper-suite", "Suite.")
+            self.assertEqual(ss.cmd_sync(skills, index, False), 0)
+
+            # 1) Skill linking ./example.wav (ignored by Git) must be rejected by add & --check
+            bad_src = make_skill(repo / "incoming-bad", "wav-root", "wav-root", "Links wav.", "[audio](./example.wav)")
+            (bad_src / "example.wav").write_bytes(b"RIFF0000WAVE")
+            self.assertEqual(ss.cmd_add(str(bad_src), skills, index, lock, assume_yes=True), 1)
+            self.assertFalse((skills / "wav-root").exists())
+
+            # Manually placing it inside skills/ must fail --check
+            placed = make_skill(skills, "wav-root", "wav-root", "Links wav.", "[audio](./example.wav)")
+            (placed / "example.wav").write_bytes(b"RIFF0000WAVE")
+            self.assertEqual(ss.cmd_sync(skills, index, True), 1)
+            shutil.rmtree(placed)
+            self.assertEqual(ss.cmd_sync(skills, index, False), 0)
+
+            # 2) Narrow distribution asset under assets/sfx/ passes add, --check, git add, and index rebuild
+            good_src = make_skill(
+                repo / "incoming-good", "wav-sfx", "wav-sfx", "Distributable SFX.",
+                "[click](./assets/sfx/click.wav)"
+            )
+            sfx = good_src / "assets" / "sfx" / "click.wav"
+            sfx.parent.mkdir(parents=True)
+            sfx.write_bytes(b"RIFF0000WAVE")
+            (good_src / "scripts").mkdir()
+            (good_src / "scripts" / "play.py").write_text("ASSET = 'assets/sfx/click.wav'\n", encoding="utf-8")
+            self.assertEqual(ss.cmd_add(str(good_src), skills, index, lock, assume_yes=True), 0)
+            self.assertEqual(ss.cmd_sync(skills, index, True), 0)
+
+            subprocess.run(["git", "-C", str(repo), "add", "skills/", "skills-lock.json", str(index.relative_to(repo))], check=True)
+            tracked = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines()
+            self.assertIn("skills/wav-sfx/assets/sfx/click.wav", tracked)
+            self.assertIn("skills/wav-sfx/scripts/play.py", tracked)
+
+            # Reconstruct strictly from Git index and confirm --check & script asset both exist
+            rebuilt = repo / "rebuilt"
+            rebuilt.mkdir()
+            for rel in tracked:
+                dst = rebuilt / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(repo / rel, dst)
+            self.assertEqual(ss.cmd_sync(rebuilt / "skills", rebuilt / "skills/viral-video-clipper-suite/references/skills-index.md", True), 0)
+            self.assertTrue((rebuilt / "skills/wav-sfx/assets/sfx/click.wav").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
