@@ -44,5 +44,20 @@ Avoid default AI video clichés:
 ## 4. Human-Style Subtitles
 
 - **Over dark/real footage:** no bulky black modal box. Use bold sans-serif (`Plus Jakarta Sans 800`, `56px`), tight charcoal outline (`lineWidth: 11`, `lineJoin: 'round'`), soft drop shadow, and highlight the active word in warm gold (`#FFD43B`) with a crisp 3-frame ease-out pop (`1.00× → 1.05×`).
-- **Over light archival paper covers:** switch automatically to dark ink (`#17171A`) with a warm yellow highlighter brush swipe (`rgba(253, 224, 71, 0.85)`) behind the active word.
+- **Over light archival paper covers:** switch automatically to dark ink (`#17171A`) with a rounded warm gold pill (`#FFD43B`, radius `10px`) and the same crisp 3-frame ease-out pop (`1.00× → 1.05×`) as dark scenes so subtitle rhythm stays consistent everywhere.
 - **Word spacing:** use generous `spaceW = 22px` so active scaled words never touch adjacent words.
+
+---
+
+## 5. Editorial Annotation & Full-Res Cover QA Rules
+
+Root-cause guardrails so misaligned callouts, floating arrows, and bad thumbnails never ship into future clips:
+
+1. **No hardcoded pixel circles over tilted/zoomed photos:** Every `Rough.js` circle or highlight on a Polaroid must use normalized image coordinates `(u, v)` (`0..1`) transformed through the Polaroid's exact `tilt + Ken Burns zoom` matrix (`drawPolaroid(...)` → `drawCalloutCircle(mapper, ...)`). Measure `(u, v)` on the actual asset instead of guessing canvas pixels.
+2. **No bare `rc.line()` connectors:** Connector lines must use `drawCalloutArrow(fromPt, toPt, ...)` with a tangent-aligned arrowhead anchored cleanly between real element edges. Never leave a slanted stick floating next to unframed text.
+3. **Exact text-width underlines:** Use `drawHeadlineUnderline(text, ...)` computed from `ctx.measureText(text).width` instead of fixed pixel lengths that stop awkwardly mid-word.
+4. **Reject bad source thumbnails before baking:** Visually inspect every fetched image in `assets/` via `read_file` before building `broll_data.js`. Reject thumbnails with overlapping promo badges (`OUT NOW` stamped over logos), clickbait captions, or AI-slop faces.
+5. **Handle foreign NPC/cutscene subtitles cleanly:** Separate speaker speech from background game/NPC dialogue (translate to match clip language, label clearly, or trim unnecessary cutscene lines) so English NPC captions do not pop unexpectedly over Indonesian editorial covers.
+6. **Inspect full-res cover stills, not just contact sheets:** Before final delivery, generate full-size stills for every `cover` scene (`node scripts/render.mjs page.html qa --stills <mid1>s,<mid2>s`) and inspect them with `read_file`. Small `320–360px` contact sheet tiles hide clipped faces, bad arrowheads, and promo-badge collisions.
+7. **Account for mobile player bottom vignettes:** Dark gradients at the very bottom edge (`y > 1600`) can come from video player UI rather than the MP4. Keep all captions and key badges comfortably inside `y <= 1520` and add subtle editorial grounding without relying on the bottom 360px.
+8. **No editing / censorship / "uncut" meta-labels on screen:** Never write behind-the-scenes process labels such as `"KATA KASAR DIPOTONG"`, `"CLEAN CUT"`, `"NO KASAR"`, `"SENSOR"`, `"FILTER AMAN"`, or `"UNCUT"` inside B-roll or motion graphics, and never re-include removed/uncut footage in B-roll thumbnails or animations. Keep every visible label 100% focused on the story content itself.
