@@ -36,23 +36,41 @@ uv --version
 
 ### Local Bundle Installation (from Repository Root)
 
-Extract a bundle archive or use a local checkout that includes [skills/clipper/scripts/install.ps1](./skills/clipper/scripts/install.ps1). Run the installer from the **repository root**, then install Node/Python dependencies inside your **Antigravity project workspace**:
+Clone the repository (or extract a bundle archive) that includes [skills/clipper/scripts/install.ps1](./skills/clipper/scripts/install.ps1). Run the installer from the **repository root**, then install Node/Python dependencies inside your **Antigravity project workspace**:
 
 ```powershell
-# Run from the viral-clipper-skills repository root
+# 1. Clone the bundle repository
+git clone https://github.com/MegaProfGPN/viral-clipper-skills.git
+Set-Location -LiteralPath viral-clipper-skills
+
+# 2. Install the bundle into your Antigravity project workspace
 $project = Read-Host 'Antigravity project folder'
 .\skills\clipper\scripts\install.ps1 -Workspace $project
 
-# Switch to your Antigravity project workspace
+# 3. Switch to your Antigravity project workspace
 Set-Location -LiteralPath $project
 
-# Install Node dependencies (renderer and optional hand-drawn graphics)
+# 4. Install Node dependencies (renderer and optional hand-drawn graphics)
 npm init -y; npm install playwright-core roughjs
 
-# Create Python .venv and install required packages
+# 5. Create Python .venv and install required packages
 uv venv .venv --python 3.13
 uv pip install --python .venv\Scripts\python.exe faster-whisper yt-dlp pysrt numpy pyyaml Pillow
 ```
+
+### Installing the Global `/clipper` Launcher (`~/.gemini/config/skills`)
+
+To enable `/clipper` in any new Antigravity workspace without manually cloning the bundle first, copy only the `clipper` launcher skill into `~/.gemini/config/skills/clipper` from the repository root:
+
+```powershell
+$globalClipper = Join-Path $HOME '.gemini\config\skills\clipper'
+New-Item -ItemType Directory -Force -Path $globalClipper | Out-Null
+Copy-Item -LiteralPath '.\skills\clipper\SKILL.md' -Destination $globalClipper -Force
+New-Item -ItemType Directory -Force -Path (Join-Path $globalClipper 'scripts') | Out-Null
+Copy-Item -LiteralPath '.\skills\clipper\scripts\install.ps1' -Destination (Join-Path $globalClipper 'scripts') -Force
+```
+
+When invoked from that standalone global folder (where `tools/sync_skills.py` is not beside `skills/`), `install.ps1` asks for confirmation, clones branch `main` to a temporary directory, displays the cloned commit SHA, runs the bundle installer into your target project, regenerates the workspace index, and removes the temporary clone.
 
 ### Git Installation (Pinned Commit SHA)
 
@@ -64,20 +82,24 @@ To install directly from GitHub into the current workspace (or `-Workspace $proj
 
 The installer creates a unique temporary directory, stops if Git fails, and cleans up after itself. For unpublished local changes, use a local bundle checkout instead.
 
-### Safe Updates with `-UpdateCore`
+### Safe Updates (`-UpdateCore`) and Repair (`-Repair`)
 
-Local installation preserves already-installed skills and private `.env` files. To update only the launcher (`clipper`), master skill (`viral-video-clipper-suite`), and `.agents/tools/sync_skills.py`, run from the **repository root**:
+Local installation preserves already-installed skills and private `.env` files, and reports any skill with missing files. Every install mode automatically runs `.agents/tools/sync_skills.py` and `--check` at the end (preferring workspace `.venv\Scripts\python.exe`) so user-created skills remain in `skills-index.md`.
 
-```powershell
-.\skills\clipper\scripts\install.ps1 -Workspace $project -UpdateCore
-```
-
-- Before overwriting the core files, the installer saves backups to `.agents/clipper-backups/<guid>/` and leaves all other sub-skills untouched. Review local edits to the two core skills before updating and restore custom changes from backup if needed.
-- Verify the installed workspace index from your **Antigravity workspace** (does not require the repository's `docs/` folder or `skills-lock.json`):
+- **Repair missing skill files without overwriting edits or `.env`:**
   ```powershell
+  .\skills\clipper\scripts\install.ps1 -Workspace $project -Repair
+  ```
+- **Update only the core launcher (`clipper`), master skill (`viral-video-clipper-suite`), and `.agents/tools/sync_skills.py`:**
+  ```powershell
+  .\skills\clipper\scripts\install.ps1 -Workspace $project -UpdateCore
+  ```
+  Before overwriting the core files, the installer saves backups to `.agents/clipper-backups/<guid>/`, leaves all other sub-skills untouched, and re-runs workspace `sync_skills.py` so local user skills stay indexed. Review local edits to the two core skills before updating and restore custom changes from backup if needed.
+- If automatic sync warns (for example, Python is not yet installed), run manually from your **Antigravity workspace** (does not require the repository's `docs/` folder or `skills-lock.json`):
+  ```powershell
+  python .agents/tools/sync_skills.py
   python .agents/tools/sync_skills.py --check
   ```
-  If the workspace index is missing or stale, regenerate it with `python .agents/tools/sync_skills.py`, then re-run `--check`.
 
 ---
 

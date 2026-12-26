@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -510,6 +510,42 @@ test('E7: 1-to-4-line subtitle blocks stay within y <= 1520 on light and dark 10
     const rLow = runCheck(badPage);
     assert.equal(rLow.status, 2, rLow.stdout);
     assert.match(rLow.stdout, /bottom safe zone/i);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('P4: bundled Plus Jakarta Sans 500/700/800 + OFL.txt loads offline from any project folder', () => {
+  const fontsDir = join(SUITE, 'assets', 'fonts');
+  assert.ok(existsSync(join(fontsDir, 'OFL.txt')), 'Missing SUITE/assets/fonts/OFL.txt');
+  for (const file of [
+    'PlusJakartaSans-Medium.woff2',
+    'PlusJakartaSans-Bold.woff2',
+    'PlusJakartaSans-ExtraBold.woff2',
+  ]) {
+    assert.ok(existsSync(join(fontsDir, file)), `Missing bundled font file: ${file}`);
+  }
+
+  const tpl = readFileSync(TEMPLATE_HTML, 'utf8');
+  assert.doesNotMatch(tpl, /fonts\.googleapis\.com/i, 'subtitled.html must not depend on Google Fonts');
+
+  // Copy subtitled.html into an unrelated temporary project folder and run render.mjs --check with network blocked
+  const dir = makeShortEnv('tr-p4-offline-', 1080, 1920, 1);
+  try {
+    writeSubs(dir, [{ start: 0.1, end: 0.9, words: [['Offline', 0.1], ['Font', 0.4]] }]);
+    const page = join(dir, 'page.html');
+    writeFileSync(
+      page,
+      tpl
+        .replace('const FPS = 30, DURATION = 30;', 'const FPS = 30, DURATION = 1;')
+        .replace(/const SCENES = \[[\s\S]*?\];/, 'const SCENES = [];')
+    );
+    const res = spawnSync(process.execPath, [RENDER_MJS, page, '--check'], {
+      encoding: 'utf8',
+      env: { ...process.env, RENDER_BLOCK_NETWORK: '1' },
+    });
+    assert.equal(res.status, 0, `Offline render --check failed:\n${res.stdout}\n${res.stderr}`);
+    assert.doesNotMatch(res.stdout + res.stderr, /font not loaded/i);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
