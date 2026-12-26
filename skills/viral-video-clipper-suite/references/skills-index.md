@@ -23,7 +23,7 @@
 | `chengfeng-videocut-workbench` | 操作 chengfeng-videocut 剪辑工作台的已有工程，通过 Runtime CLI… | [`chengfeng-videocut-workbench/SKILL.md`](../../chengfeng-videocut-workbench/SKILL.md) |
 | `chengfeng-visual` | 给剪好的口播配画面：在录屏上盖 HTML 层（圈重点标注 / 小黑整屏动画 / 推近），层绑字幕屏、由播放器逐帧驱动、直接在预览里看。用户说做分镜、配画面、加动画、圈重点、B-roll、做 storyboard… | [`chengfeng-visual/SKILL.md`](../../chengfeng-visual/SKILL.md) |
 | `cinematic-camera` | Continuous-scene Remotion camera system with mandatory intake, approved-reference review, anti-neon rules, and… | [`cinematic-camera/SKILL.md`](../../cinematic-camera/SKILL.md) |
-| `clipper` | Global one-command launcher (`/clipper`) for the Viral Video Clipper Suite (`MegaProfGPN/viral-clipper-skills`, 84… | [`clipper/SKILL.md`](../../clipper/SKILL.md) |
+| `clipper` | Global one-command launcher (`/clipper`) for the Viral Video Clipper Suite (`MegaProfGPN/viral-clipper-skills`… | [`clipper/SKILL.md`](../../clipper/SKILL.md) |
 | `clipsai` | Open-source Python library (ClipsAI/clipsai) for automatic topic-segmented video clipping (TextTiling + BERT… | [`clipsai/SKILL.md`](../../clipsai/SKILL.md) |
 | `code-slice-hero` | A tiled headline surface flips cell by cell under a sweeping depth field to reveal the rear headline. HyperFrames… | [`code-slice-hero/SKILL.md`](../../code-slice-hero/SKILL.md) |
 | `color-grading` | Deterministic color grading and correction execution skill for video pipelines. Safely applies caller-specified… | [`color-grading/SKILL.md`](../../color-grading/SKILL.md) |
