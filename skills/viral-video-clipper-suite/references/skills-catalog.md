@@ -1,8 +1,8 @@
-# Complete Catalog of Unified Workspace Skills
+# Curated Skill Guide by Production Stage
 
-Every skill installed in `.agents/skills/` (including the 5 integrated GitHub clipper engines in `engines/`) is indexed below by production stage.
+> **Single source of truth:** This guide groups selected skills by production stage for browsing. It is **not** an exhaustive inventory. For the complete, auto-generated list of every installed skill (including `/clipper` and the master suite), always use the **[Complete skill index](./skills-index.md)**.
 
-## 1. Ingest, Auto-Clipper Engines & Talking-Head Cut (16)
+## 1. Ingest, Auto-Clipper Engines & Talking-Head Cut
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
@@ -14,6 +14,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `chengfeng-videocut-workbench` | `Agentchengfeng/chengfeng-videocut-skills` | 操作 chengfeng-videocut 剪辑工作台的已有工程，通过 Runtime CLI 查工程与词句位置、添加或替换画面覆盖层、移除画面、删除明确指定的词句或片段、拆分裁剪移动已有片段、调整画布比例并回读核验。用户说插入片段、删掉这句、移除动画、换个画面、调整顺序或管理时间线时使用；先区分画面覆盖与主轨顺延插入，不负责自动判断口误、创作动画、制作字幕 | [SKILL.md](../../chengfeng-videocut-workbench/SKILL.md) |
 | `chengfeng-visual` | `Agentchengfeng/chengfeng-videocut-skills` | 给剪好的口播配画面：在录屏上盖 HTML 层（圈重点标注 / 小黑整屏动画 / 推近），层绑字幕屏、由播放器逐帧驱动、直接在预览里看。用户说做分镜、配画面、加动画、圈重点、B-roll、做 storyboard 时使用。不要用于删词剪辑、字幕、物理剪切或成片渲染。 | [SKILL.md](../../chengfeng-visual/SKILL.md) |
 | `clipsai` | `ClipsAI/clipsai` | Open-source Python library (ClipsAI/clipsai) for automatic topic-segmented video clipping (TextTiling + BERT embeddings) and AI active-speaker 9:16 vertical reframing (WhisperX + P | [SKILL.md](../../clipsai/SKILL.md) |
+| `cut-video` | `louisedesadeleer/cut-video` | Tightens long talking-head recordings using MFA word boundaries — removes silences, fillers, false starts, and repetitions while preserving laughs and comedic pauses. | [SKILL.md](../../cut-video/SKILL.md) |
 | `moneyprinterturbo-video` | `harry0703/MoneyPrinterTurbo` | Use this skill whenever the user wants to create a finished video from a topic, title, idea, prompt, or script with MoneyPrinterTurbo. This includes short-form, voice-over, educati | [SKILL.md](../../moneyprinterturbo-video/SKILL.md) |
 | `openchatcut` | `0xsline/OpenChatCut` | Connect an MCP-capable coding agent to OpenChatCut and edit local video projects. Use when the user asks to install, connect, or set up OpenChatCut; inspect or edit an OpenChatCut  | [SKILL.md](../../openchatcut/SKILL.md) |
 | `openshorts` | `mutonby/openshorts` | Turn long videos (podcasts, webinars, streams) into vertical 9:16 clips with subtitles, re-cut them, and publish them to TikTok, Instagram, YouTube, Facebook, LinkedIn, Threads and | [SKILL.md](../../openshorts/SKILL.md) |
@@ -23,7 +24,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `youtube-clipper` | `op7418/Youtube-clipper-skill` | YouTube 视频智能剪辑工具。下载视频和字幕，AI 分析生成精细章节（几分钟级别）， 用户选择片段后自动剪辑、翻译字幕为中英双语、烧录字幕到视频，并生成总结文案。 使用场景：当用户需要剪辑 YouTube 视频、生成短视频片段、制作双语字幕版本时。 关键词：视频剪辑、YouTube、字幕翻译、双语字幕、视频下载、clip video | [SKILL.md](../../youtube-clipper/SKILL.md) |
 | `youtube-shorts-generator` | `Anil-matcha/AI-Youtube-Shorts-Generator` | Generate viral 9:16 YouTube Shorts (or TikTok/Reels clips) from a long-form YouTube URL or local video. Triggers on requests like "make shorts from this video", "extract viral clip | [SKILL.md](../../youtube-shorts-generator/SKILL.md) |
 
-## 2. Local FFmpeg, Color Grading & NLE / CapCut (4)
+## 2. Local FFmpeg, Color Grading & NLE / CapCut
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
@@ -32,7 +33,9 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `color-grading-finishing` | `calesthio/generative-media-skills` | Provider-independent color grading and finishing direction for generated video, ads, trailers, product films, social clips, explainers, and mixed-source edits. Use when planning, d | [SKILL.md](../../color-grading-finishing/SKILL.md) |
 | `ffmpeg-skill` | `kajisho5/ffmpeg-skill` | Edit video and audio with local FFmpeg: cut, join, reframe, speed, captions, overlays, silence removal, sync, loudness, HDR to SDR, platform exports and checks. Use whenever the us | [SKILL.md](../../ffmpeg-skill/SKILL.md) |
 
-## 3. Subtitles, Transcription & Captions (3)
+## 3. Subtitles, Transcription, Captions, Hooks & Platform Packaging
+
+> *Also in this stage (see [Complete skill index](./skills-index.md) for full details):* short-form hook and platform copy skills (`viral-hooks` — [SKILL.md](../../viral-hooks/SKILL.md), plus `viral-youtube-shorts`, `viral-instagram-reels`, `viral-captions-and-ctas`) and YouTube packaging/repurposing helpers (`yt-title-optimizer` — [SKILL.md](../../yt-title-optimizer/SKILL.md), `yt-thumbnail-brief` — [SKILL.md](../../yt-thumbnail-brief/SKILL.md), plus `yt-description-writer`, `yt-repurposer`).
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
@@ -40,7 +43,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `remotion-captions` | `remotion-dev/skills` | Transcribing, displaying and animating captions | [SKILL.md](../../remotion-captions/SKILL.md) |
 | `tiktok-captions` | `kostja94/marketing-skills` | Creates TikTok video scripts, SEO captions, 9:16 safe-zone layouts, and organic-to-Spark-Ads hooks when optimizing For You discovery or search intent. For paid campaign budgets and | [SKILL.md](../../tiktok-captions/SKILL.md) |
 
-## 4. B-Roll Sourcing & Talking-Head Overlays (4)
+## 4. B-Roll Sourcing & Talking-Head Overlays
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
@@ -49,7 +52,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `media-use` | `heygen-com/hyperframes` | Get or make any media for a HyperFrames video - music, sound effects, images, icons, logos, voiceover, avatar and generated video, transcripts, cutouts, colour grades and looks - w | [SKILL.md](../../media-use/SKILL.md) |
 | `talking-head-b-roll` | `iart-ai/motion-skills` | Add b-roll motion graphics to a talking-head video. Transcribes the recording with word timings, decides line by line when the speaker is shown, when a graphic is laid over them an | [SKILL.md](../../talking-head-b-roll/SKILL.md) |
 
-## 5. Audio, Backsound, SFX & Mastering (4)
+## 5. Audio, Backsound, SFX & Mastering
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
@@ -58,7 +61,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `openverse-sfx` | `Varnan-Tech/opendirectory` | Add a licensed soundtrack to any video for $0 with beat-matched music, Openverse sound effects, -16 LUFS mastering, and FFmpeg verification. Searches 5.2M free CC0/CC-BY/public-dom | [SKILL.md](../../openverse-sfx/SKILL.md) |
 | `soundtrack` | `iart-ai/javascript-animation-skills` | This skill should be used when the user asks to "add music to the animation", "make the music in code", "synthesize a soundtrack", "compose background music that fits the cuts", "s | [SKILL.md](../../soundtrack/SKILL.md) |
 
-## 6. Anti-AI-Slop Direction, Motion Craft & Hand-Drawn (12)
+## 6. Anti-AI-Slop Direction, Motion Craft & Hand-Drawn
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
@@ -75,7 +78,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `seam-craft` | `heygen-com/hyperframes` | Render-correctness doctrine for scene-to-scene seams in HyperFrames launch videos — the prerequisites that make transitions composite correctly on the master timeline. Load when as | [SKILL.md](../../seam-craft/SKILL.md) |
 | `video-motion-graphics` | `dylantarre/animation-principles` | Use when creating After Effects compositions, Premiere Pro motion, video titles, explainer videos, or broadcast motion graphics. | [SKILL.md](../../video-motion-graphics/SKILL.md) |
 
-## 7. Remotion Video Suite (15)
+## 7. Remotion Video Suite
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
@@ -95,7 +98,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `remotion-upgrade` | `remotion-dev/skills` | Upgrade Remotion, and related packages | [SKILL.md](../../remotion-upgrade/SKILL.md) |
 | `remotion-video` | `iart-ai/motion-skills` | This skill should be used when the user asks to "make a video with Remotion", "create a programmatic/data-driven video in React", "render an MP4/GIF from code", "animate with useCu | [SKILL.md](../../remotion-video/SKILL.md) |
 
-## 8. HyperFrames Suite & Animated Blocks (14)
+## 8. HyperFrames Suite & Animated Blocks
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
@@ -114,7 +117,9 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 | `style-sampling` | `heygen-com/hyperframes` | Make a new episode in a proven video style - Collage Explainer, Finance Explainer, Animated Science Explainer, 3D Brand Explainer, 3D True Crime - on the person's topic. Use for "a | [SKILL.md](../../style-sampling/SKILL.md) |
 | `wireframe-portal-title` | `heygen-com/hyperframes` | A wireframe portal bursts open, the title comes through, then its letters swap into a second phrase. HyperFrames block, 1920×1080, 8s, 9 variables. | [SKILL.md](../../wireframe-portal-title/SKILL.md) |
 
-## 9. Code-Driven Explainers, Charts, Manim & Motion Canvas (10)
+## 9. Code-Driven Explainers, Charts, WebGL/3D, Manim & Motion Canvas
+
+> *WebGL & 3D highlights (see [Complete skill index](./skills-index.md) for all animation skills):* GLSL fragment shaders and transitions (`shader-glsl` — [SKILL.md](../../shader-glsl/SKILL.md)), Three.js / R3F 3D motion (`threejs-animation` — [SKILL.md](../../threejs-animation/SKILL.md)), and canvas/GPU particle emitters (`particle-system` — [SKILL.md](../../particle-system/SKILL.md)).
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
