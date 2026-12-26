@@ -32,7 +32,7 @@ description: >-
    - Re-normalize final mix: `ffmpeg-skill/scripts/loudness.py 04_mixed_raw.mp4 -I -14 --tp -1.0 -o talk_mixed.mp4` (or copy `talk_30fps.mp4` to `talk_mixed.mp4` if no BGM/SFX is added).
    - For warm low-pass BGM / custom EQ curves, see [references/audio-subtitle-specs.md](./references/audio-subtitle-specs.md).
 6. **Composition & Anti-AI-Slop Render:** Build `page.html` from [templates/subtitled.html](./templates/subtitled.html) (loads `sub_data.js` and optional `assets/broll_data.js`; set `tone: 'light' | 'dark'` on `cover` scenes). Validate with `node scripts/render.mjs page.html --check` (checks B-roll, `window.SUBS`, subtitle vs. B-roll text/overlay collisions, `FACE`, and frame bounds; pass `--no-subs` only when subtitles are intentionally disabled) and `--stills 2s --face`, then render `film_master.mp4`.
-7. **Compression & Final Verification:** Compress to ~15–20 MB via [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) (prefers `.venv\Scripts\python.exe` and runs `ffmpeg-skill/scripts/check.py <out.mp4> --platform reels --json-brief`), then inspect final stills with `ffmpeg-skill/scripts/look.py`.
+7. **Compression & Final Verification:** Compress via [scripts/compress_reels.ps1](./scripts/compress_reels.ps1) (size depends on duration and visual complexity; default `-maxrate 3500k` caps video at ~26 MB/min before audio; prefers `.venv\Scripts\python.exe` and runs `ffmpeg-skill/scripts/check.py <out.mp4> --platform reels --json-brief`), then inspect final stills with `ffmpeg-skill/scripts/look.py`.
 
 **Production Rules:**
 

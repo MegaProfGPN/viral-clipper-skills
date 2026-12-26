@@ -45,4 +45,4 @@ Use [scripts/render.mjs](../scripts/render.mjs) (isolated local copy derived fro
 
 - **Resolution & Aspect:** `1080×1920` (`9:16`), `30 fps` CFR, `H.264 High`, `yuv420p`, `bt709`, `+faststart`.
 - **Audio:** AAC stereo `44.1 kHz` / `192 kbps`, `-14.0 ± 1.0 LUFS`, True Peak `<= -1.0 dBTP`.
-- **Mobile Upload Size:** Film grain + CRF 18 produces ~100 MB/min masters. Always run `scripts/compress_reels.ps1` (`-preset slow -crf 24 -maxrate 3500k -bufsize 7000k -c:a copy`) to deliver a crisp **~15–20 MB** file, and verify with `ffmpeg-skill/scripts/check.py --platform reels`.
+- **Mobile Upload Size:** Film grain + CRF 18 produces ~100 MB/min masters. Always run `scripts/compress_reels.ps1` (`-preset slow -crf 24 -maxrate 3500k -bufsize 7000k -c:a copy`; output size depends on duration and visual complexity, up to ~26 MB/min video at the `3500k` cap before audio), and verify with `ffmpeg-skill/scripts/check.py --platform reels`.
