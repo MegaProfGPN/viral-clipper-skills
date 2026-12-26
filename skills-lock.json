@@ -168,6 +168,14 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "cut-video": {
+      "computedHash": "5f859d9c993653ff5911386b914bf219018359651b99f5bfc96695a5ec3b9292",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "louisedesadeleer/cut-video",
+      "sourceType": "github",
+      "commit": "cbfd24dcca91e0dcaa0fbd071b03695587e1cd67"
+    },
     "explainer-video": {
       "commit": "eaa73411fc299ef205c89ada88f0d74f018378d1",
       "computedHash": "ba5796ffa26f6a767553d8f790aa78648ff956d481159cd7f3c838733f673b27",
@@ -368,6 +376,14 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "particle-system": {
+      "computedHash": "a29cba4f7c208f23522a4848a07b759112b31dd459eb608f3a382f08dca5804c",
+      "installMode": "copy",
+      "skillPath": "skills/particle-system/SKILL.md",
+      "source": "iart-ai/webgl-animation-skills",
+      "sourceType": "github",
+      "commit": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32"
+    },
     "reference-to-motion": {
       "commit": "229022ebca76972e119e36ada23a1648d51665ab",
       "computedHash": "e090335adae1b0233d00fe2e341c19b0a02a18579af7b61765164655de45934f",
@@ -528,6 +544,14 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "shader-glsl": {
+      "computedHash": "9605fd71f15edac067f62d17940596aa79ccecd14c60e82146f2369d4cd07032",
+      "installMode": "copy",
+      "skillPath": "skills/shader-glsl/SKILL.md",
+      "source": "iart-ai/webgl-animation-skills",
+      "sourceType": "github",
+      "commit": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32"
+    },
     "shorts": {
       "commit": "a369fad9d84287edbb8fa3ab515f268e770f683b",
       "computedHash": "8fccff096882b8b22a0bdd39eaf308c4863f0861b7a786760e3c7ea0d1f6b3f3",
@@ -576,6 +600,14 @@
       "source": "iart-ai/motion-skills",
       "sourceType": "github"
     },
+    "threejs-animation": {
+      "computedHash": "42d103edcd6dd1771d978e52aa1828c9f51ced6416b05319d7208911f659ab5e",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-animation/SKILL.md",
+      "source": "iart-ai/webgl-animation-skills",
+      "sourceType": "github",
+      "commit": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32"
+    },
     "tiktok-captions": {
       "commit": "1fd979a0d04d8f99c257526f42d4545343c6285f",
       "computedHash": "d9314a47ff14a156cdfe085bfc6ec350b0771e57677a31f429240f6624b93989",
@@ -600,6 +632,38 @@
       "source": "dylantarre/animation-principles",
       "sourceType": "github"
     },
+    "viral-captions-and-ctas": {
+      "computedHash": "b81d9defc02806ab2bce42ecc36c7eb7bed72adf359e301032a234e76f2535cf",
+      "installMode": "copy",
+      "skillPath": "skills/viral-captions-and-ctas/SKILL.md",
+      "source": "vyralcontent/content-skills",
+      "sourceType": "github",
+      "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe"
+    },
+    "viral-hooks": {
+      "computedHash": "b507ce8b7b026e6465adf2a01795a67be0c3fd8a1147dd688b1b4114793a677a",
+      "installMode": "copy",
+      "skillPath": "skills/viral-hooks/SKILL.md",
+      "source": "vyralcontent/content-skills",
+      "sourceType": "github",
+      "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe"
+    },
+    "viral-instagram-reels": {
+      "computedHash": "33f616298f058fd97dfcd1464ac230482c31069079985a20df98a9fd8f04f31a",
+      "installMode": "copy",
+      "skillPath": "skills/viral-instagram-reels/SKILL.md",
+      "source": "vyralcontent/content-skills",
+      "sourceType": "github",
+      "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe"
+    },
+    "viral-youtube-shorts": {
+      "computedHash": "d8b3ed29ff036639245e36c62ae46e318a656c21091eb705a841eee4679f80d9",
+      "installMode": "copy",
+      "skillPath": "skills/viral-youtube-shorts/SKILL.md",
+      "source": "vyralcontent/content-skills",
+      "sourceType": "github",
+      "commit": "349e495d97029a3e6303a7510e3f39c73f36d8fe"
+    },
     "wireframe-portal-title": {
       "commit": "2d7ee509f605c30634f6eafbd4c8fce22134e7ea",
       "computedHash": "1313173abab2e8a081257a39348f96b041613d6ab1a2679a12da4e051ddd43f9",
@@ -615,6 +679,38 @@
       "skillPath": "SKILL.md",
       "source": "op7418/Youtube-clipper-skill",
       "sourceType": "github"
+    },
+    "yt-description-writer": {
+      "computedHash": "e6d3c246beb0e77cc0160d30a8c029a276f3c97c05bafc34ab6deefca30fd2ca",
+      "installMode": "copy",
+      "skillPath": "skills/yt-description-writer/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github",
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e"
+    },
+    "yt-repurposer": {
+      "computedHash": "5a9a676f82160da56cdf1a271157a3cd51e4d476eb1f2e232af3892af01ee213",
+      "installMode": "copy",
+      "skillPath": "skills/yt-repurposer/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github",
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e"
+    },
+    "yt-thumbnail-brief": {
+      "computedHash": "e1c0d1ac5c83fa462e2af10da53d5563b8a4737a19d81622210b45db18814e7f",
+      "installMode": "copy",
+      "skillPath": "skills/yt-thumbnail-brief/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github",
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e"
+    },
+    "yt-title-optimizer": {
+      "computedHash": "4d24d3833353c4c4653cd1bd7a1de63e84628e9fb3bfb768bb9d3a0eec913ad0",
+      "installMode": "copy",
+      "skillPath": "skills/yt-title-optimizer/SKILL.md",
+      "source": "sergebulaev/youtube-skills",
+      "sourceType": "github",
+      "commit": "ace74da11c417d112fe787c68d7982f525cf048e"
     }
   },
   "version": 2
