@@ -76,6 +76,107 @@ function fit(text, weight, family, max, width) {
   return s;
 }
 
+// ─── Reusable Editorial Helpers (prevent misaligned circles / floating arrows) ─
+// Draw an underline matched strictly to the measured text width (never fixed pixels).
+function drawHeadlineUnderline(text, font, x, y, color, progress = 1, seed = 1, rcInstance = null) {
+  ctx.save();
+  ctx.font = font;
+  const tw = ctx.measureText(text).width;
+  const endX = x + tw * clamp(progress);
+  if (rcInstance && endX > x + 4) {
+    rcInstance.line(x, y, endX, y, { roughness: 1.6, stroke: color, strokeWidth: 5, seed });
+  } else if (endX > x + 4) {
+    ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(endX, y); ctx.stroke();
+  }
+  ctx.restore();
+  return tw;
+}
+
+// Draw a curved connector arrow with a tangent-aligned arrowhead between two anchored points.
+function drawCalloutArrow(fromPt, toPt, color, progress = 1, seed = 1, opts = {}, rcInstance = null) {
+  const p = clamp(progress);
+  if (p < 0.05) return;
+  const bend = opts.bend ?? 0.22;
+  const headLen = opts.headLen ?? 20;
+  const sw = opts.strokeWidth ?? 4.5;
+  const dx = toPt[0] - fromPt[0], dy = toPt[1] - fromPt[1];
+  const dist = Math.hypot(dx, dy) || 1;
+  const nx = -dy / dist, ny = dx / dist;
+  const cpx = (fromPt[0] + toPt[0]) / 2 + nx * dist * bend;
+  const cpy = (fromPt[1] + toPt[1]) / 2 + ny * dist * bend;
+
+  const q = t => [
+    (1 - t) * (1 - t) * fromPt[0] + 2 * (1 - t) * t * cpx + t * t * toPt[0],
+    (1 - t) * (1 - t) * fromPt[1] + 2 * (1 - t) * t * cpy + t * t * toPt[1],
+  ];
+  const steps = 16;
+  const pts = [];
+  for (let i = 0; i <= steps; i++) pts.push(q((i / steps) * p));
+  const tip = pts[pts.length - 1];
+  const prev = pts[Math.max(0, pts.length - 2)];
+  const ang = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]);
+
+  ctx.save();
+  if (rcInstance) {
+    rcInstance.linearPath(pts, { roughness: 1.2, stroke: color, strokeWidth: sw, seed });
+  } else {
+    ctx.strokeStyle = color; ctx.lineWidth = sw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+  }
+  if (p > 0.75) {
+    const a1 = [tip[0] - headLen * Math.cos(ang - 0.52), tip[1] - headLen * Math.sin(ang - 0.52)];
+    const a2 = [tip[0] - headLen * Math.cos(ang + 0.52), tip[1] - headLen * Math.sin(ang + 0.52)];
+    if (rcInstance) {
+      rcInstance.line(tip[0], tip[1], a1[0], a1[1], { roughness: 0.9, stroke: color, strokeWidth: sw, seed: seed + 1 });
+      rcInstance.line(tip[0], tip[1], a2[0], a2[1], { roughness: 0.9, stroke: color, strokeWidth: sw, seed: seed + 2 });
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(a1[0], a1[1]); ctx.lineTo(tip[0], tip[1]); ctx.lineTo(a2[0], a2[1]);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// Map normalized image coordinates (u, v in 0..1) into a tilted & Ken-Burns-zoomed Polaroid frame.
+// Returns { toScreen(u, v), rect } so callout circles stay locked to the actual subject.
+function makePolaroidMapper(cx, cy, w, h, tilt = 0, imgW = 16, imgH = 9, zoom = 1.0) {
+  const coverScale = Math.max(w / imgW, h / imgH) * zoom;
+  const dw = imgW * coverScale, dh = imgH * coverScale;
+  const cos = Math.cos(tilt), sin = Math.sin(tilt);
+  const toLocal = (u, v) => [(u - 0.5) * dw, (v - 0.5) * dh];
+  const toScreen = (u, v) => {
+    const [lx, ly] = toLocal(u, v);
+    return [cx + lx * cos - ly * sin, cy + lx * sin + ly * cos];
+  };
+  return { cx, cy, w, h, tilt, dw, dh, toLocal, toScreen, left: cx - w / 2, right: cx + w / 2, top: cy - h / 2, bottom: cy + h / 2 };
+}
+
+// Draw a hand-drawn circle locked directly inside a Polaroid's rotated & zoomed coordinate space.
+function drawCalloutCircle(mapper, u, v, rxFrac, ryFrac, color, progress = 1, seed = 1, rcInstance = null) {
+  const p = clamp(progress);
+  if (p < 0.05) return;
+  const [lx, ly] = mapper.toLocal(u, v);
+  const ew = mapper.dw * rxFrac * 2;
+  const eh = mapper.dh * ryFrac * 2;
+  ctx.save();
+  ctx.translate(mapper.cx, mapper.cy);
+  ctx.rotate(mapper.tilt);
+  // Clip strictly inside the photo window so circles never spill onto borders/captions
+  ctx.beginPath(); ctx.rect(-mapper.w / 2, -mapper.h / 2, mapper.w, mapper.h); ctx.clip();
+  ctx.globalAlpha *= p;
+  if (rcInstance) {
+    rcInstance.ellipse(lx, ly, ew, eh, { roughness: 1.8, bowing: 1.3, stroke: color, strokeWidth: 5, seed });
+  } else {
+    ctx.strokeStyle = color; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(lx, ly, ew / 2, eh / 2, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // ─── Example B-roll Scene (replace with your scenes) ─────────────────────────
 function keyword(word, note, said) {
   return (lt, s) => {
@@ -174,21 +275,21 @@ function drawSubtitles(frame) {
     ln.forEach(item => {
       const isActive = item.idx === activeIdx;
       ctx.save();
+      const pop = isActive ? move(audioNow, item.wt - 0.02, 0.10, ease.out) : 0;
+      const sc = isActive ? lerp(1.0, 1.05, pop) : 1.0;
+      ctx.translate(wx + item.ww / 2, wy);
+      ctx.scale(sc, sc);
+      ctx.font = `800 ${fontSize}px "${LOOK.display}"`;
       if (lastCoverTone === 'light') {
         if (isActive) {
-          const pop = move(audioNow, item.wt - 0.02, 0.10, ease.out);
-          ctx.fillStyle = LOOK.highlighter;
-          ctx.fillRect(wx - 8, wy - 28, (item.ww + 16) * pop, 56);
+          ctx.fillStyle = LOOK.gold;
+          ctx.beginPath();
+          ctx.roundRect(-item.ww / 2 - 10, -29, item.ww + 20, 58, 10);
+          ctx.fill();
         }
         ctx.fillStyle = LOOK.ink;
-        ctx.font = `800 ${fontSize}px "${LOOK.display}"`;
-        ctx.fillText(item.txt, wx, wy);
+        ctx.fillText(item.txt, -item.ww / 2, 0);
       } else {
-        const pop = isActive ? move(audioNow, item.wt - 0.02, 0.10, ease.out) : 0;
-        const sc = isActive ? lerp(1.0, 1.05, pop) : 1.0;
-        ctx.translate(wx + item.ww / 2, wy);
-        ctx.scale(sc, sc);
-        ctx.font = `800 ${fontSize}px "${LOOK.display}"`;
         ctx.lineJoin = 'round';
         ctx.miterLimit = 2;
         ctx.strokeStyle = '#0F1115';
