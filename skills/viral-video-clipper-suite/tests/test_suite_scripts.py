@@ -192,6 +192,22 @@ class TestTranscribeClip(unittest.TestCase):
             self.assertIn(str(saved.parent.resolve()), log.getvalue())
             self.assertTrue((out / ".subs-failed").exists())
 
+    def test_f5_decode_failure_writes_subs_failed_and_preserves_old_files(self):
+        import types
+        with tempfile.TemporaryDirectory() as td:
+            out = pathlib.Path(td)
+            old_sub = out / "sub_data.js"
+            old_content = 'window.SUBS = [{"start":0,"end":0.5,"text":"old","words":[]}];\n'
+            old_sub.write_text(old_content, encoding="utf-8")
+            fake_np = types.SimpleNamespace(frombuffer=lambda b, dtype=None: b, float32="float32")
+            fake_fw = types.SimpleNamespace(WhisperModel=lambda *a, **kw: self.fail("model should not load"))
+            with patch.dict("sys.modules", {"numpy": fake_np, "faster_whisper": fake_fw}):
+                with patch.object(tc, "decode_pcm", side_effect=RuntimeError("no audio stream")):
+                    with self.assertRaisesRegex(RuntimeError, "no audio stream"):
+                        tc.main([str(out / "no_audio.mp4"), str(out)])
+            self.assertTrue((out / ".subs-failed").exists())
+            self.assertEqual(old_sub.read_text(encoding="utf-8"), old_content)
+
 
 class TestFetchBrollThumb(unittest.TestCase):
     @staticmethod

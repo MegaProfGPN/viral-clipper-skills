@@ -239,6 +239,17 @@ def stage_transcript_batch(out_dir: pathlib.Path):
                 shutil.rmtree(recovery, ignore_errors=True)
 
 
+def _mark_subs_failed(out_dir: pathlib.Path) -> pathlib.Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    failed = out_dir / ".subs-failed"
+    failed.write_text(
+        "Transcription batch pending or failed. Retry transcribe_clip.py or verify and restore "
+        "previous files from .subs-recovery-*/previous before removing this marker.\n",
+        encoding="utf-8",
+    )
+    return failed
+
+
 def write_transcript_batch(
     out_dir: pathlib.Path,
     transcript: dict,
@@ -249,13 +260,7 @@ def write_transcript_batch(
     Safely write transcript.json, sub_phrases.json, and sub_data.js as one batch.
     Places a .subs-failed marker before starting and removes it only after success.
     """
-    out_dir.mkdir(parents=True, exist_ok=True)
-    failed = out_dir / ".subs-failed"
-    failed.write_text(
-        "Transcription batch pending or failed. Retry transcribe_clip.py or verify and restore "
-        "previous files from .subs-recovery-*/previous before removing this marker.\n",
-        encoding="utf-8",
-    )
+    failed = _mark_subs_failed(out_dir)
     write_fn = writer or _atomic_write_text
     payloads = (
         ("transcript.json", json.dumps(transcript, ensure_ascii=False, indent=2)),
@@ -276,7 +281,8 @@ def main(argv: list[str] | None = None) -> int:
 
     video_path = pathlib.Path(args.input_video)
     out_dir = pathlib.Path(args.output_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    # Mark before decode so any FFmpeg/model failure flags stale subtitles as unusable.
+    _mark_subs_failed(out_dir)
 
     t0 = time.time()
     pcm = decode_pcm(video_path)
