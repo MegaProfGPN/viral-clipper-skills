@@ -1,154 +1,154 @@
-# Arsitektur, Peta Komponen & Alur Data (`viral-clipper-skills`)
+# Architecture, Component Map & Data Flow (`viral-clipper-skills`)
 
-Dokumen ini menjadi rujukan tunggal arsitektur bundler, peta komponen inti, dependensi, jalur repositori vs instalasi Antigravity, validasi, serta mekanisme backup dan pemulihan.
+This document is the single technical reference for the bundler architecture, core component map, dependencies, repository vs. Antigravity installation paths, validation rules, and backup/recovery mechanisms.
 
-Daftar lengkap seluruh skill (inti maupun opsional) tidak diduplikasi di sini; sumber tunggalnya adalah **[skills/viral-video-clipper-suite/references/skills-index.md](../skills/viral-video-clipper-suite/references/skills-index.md)** yang dihasilkan otomatis oleh `tools/sync_skills.py`. Untuk panduan 5 engine clipper opsional (`shorts`, `clipsai`, `youtube-shorts-generator`, `openshorts`, `moneyprinterturbo-video`), lihat **[clipper-engines.md](../skills/viral-video-clipper-suite/references/clipper-engines.md)**. Untuk atribusi sumber dan lisensi, lihat **[docs/CREDITS.md](./CREDITS.md)**.
-
----
-
-## 1. Peta Komponen Inti dan Dependensi
-
-### 1.1 Komponen Inti Alur `SUITE` (`skills/viral-video-clipper-suite`)
-
-| Tahap | Komponen / Script | Peran |
-| :--- | :--- | :--- |
-| Auto-Registry & Dokumentasi | `tools/sync_skills.py` + `.github/workflows/ci.yml` | Memindai frontmatter skill tingkat atas (`skills/` atau `.agents/skills/`), menghasilkan `SUITE/references/skills-index.md` dan bagian otomatis `docs/CREDITS.md` (di checkout repo), memvalidasi `--check`, serta menambah skill baru secara aman (`add`). |
-| Launcher & Installer | `skills/clipper/SKILL.md` + `skills/clipper/scripts/install.ps1` | Entry point `/clipper` lintas workspace serta installer lokal (`-SourceSkills`) maupun Git (`-Revision <40-char SHA>`) dengan perlindungan sub-skill dan backup `-UpdateCore`. |
-| Orkestrasi | `SUITE/SKILL.md` + `SUITE/references/*` | Alur utama 9:16 Zero-Scan, indeks otomatis (`skills-index.md`), aturan visual (`anti-ai-slop-playbook.md`), audio/subtitle (`audio-subtitle-specs.md`), dan engine opsional (`clipper-engines.md`). |
-| Ingest | `youtube-clipper` (konsep) + `yt-dlp` (CLI) | Mengambil metadata, subtitle awal, dan mengunduh segmen 1080p (`--download-sections`). |
-| Framing, Cut, Crop, Audio QC | `skills/ffmpeg-skill/scripts/` (`look.py`, `cut.py`, `fit.py`, `loudness.py`, `check.py`) | Inspeksi contact sheet, pemotongan presisi, reframe 9:16 (`--aspect 9:16 --fit crop`), normalisasi loudness (`-I -14`), dan validasi platform (`--platform reels`). |
-| Transkrip & Subtitle | `SUITE/scripts/transcribe_clip.py` | Transkripsi lokal per kata via `faster-whisper` + FFmpeg PCM pipe → `transcript.json`, `sub_phrases.json`, dan `sub_data.js` (`window.SUBS`) secara atomik. |
-| B-Roll Asli | `SUITE/scripts/fetch_broll_thumb.py` + `find-broll` | Menampilkan kandidat (judul/channel/URL), mode pratinjau (`--preview`), mengunduh thumbnail nyata (`> 15000` byte, dekode Pillow), dan menulis `assets/broll_meta.json` + `assets/broll_data.js`. |
-| Template & Render | `SUITE/templates/subtitled.html` + `SUITE/scripts/render.mjs` | Template Canvas 2D 9:16 (`sub_data.js`, `broll_data.js`, `cover` `tone: 'light' \| 'dark'`) dan renderer Playwright lokal dengan lapisan subtitle di semua frame serta preflight QC (`--check`, `--stills`, `--sheet`). |
-| Kompresi & Ekspor | `SUITE/scripts/compress_reels.ps1` | Encode H.264 High `yuv420p` `bt709` `+faststart` serta validasi wajib via `ffmpeg-skill/scripts/check.py --platform reels` (kecuali `-SkipCheck`). |
-| Pengujian | `SUITE/tests/` (`test_suite_scripts.py`, `test_sync_skills.py`, `test_render.mjs`, `integration.py`) | Unit test Python (`unittest`), uji E2E renderer Node (`node --test`), dan uji integrasi offline Windows (termasuk installer PS 5.1 & PS 7). |
-
-### 1.2 Dependensi Eksternal (Windows / PowerShell)
-
-| Dependensi | Status | Kegunaan |
-| :--- | :--- | :--- |
-| **FFmpeg + FFprobe** (mis. WinGet `Gyan.FFmpeg`) | Wajib | Semua tahap video/audio, PCM pipe `transcribe_clip.py`, `render.mjs`, dan `compress_reels.ps1`. |
-| **Python 3.10+** (`.venv\Scripts\python.exe`) | Wajib | Menjalankan `transcribe_clip.py`, `fetch_broll_thumb.py`, `tools/sync_skills.py`, `ffmpeg-skill/scripts/*`, dan unit/integration tests. |
-| Paket Python inti (`faster-whisper`, `yt-dlp`, `pysrt`, `numpy`, `Pillow`) | Wajib (pipeline media) | Transkripsi lokal, ingest YouTube, verifikasi/konversi gambar B-roll (`Pillow`). |
-| Paket Python `pyyaml` | Direkomendasikan / Wajib untuk CI | Parser YAML frontmatter penuh di `tools/sync_skills.py` (termasuk deskripsi multiline). Tanpa `pyyaml`, parser fallback stdlib aktif untuk frontmatter sederhana. |
-| **uv** | Opsional (direkomendasikan) | Membuat `.venv` dan memasang dependensi Python dengan cepat. |
-| **Node.js ≥ 18** + `playwright-core` (`^1.66.0`) | Wajib (render HTML) | Menjalankan `SUITE/scripts/render.mjs` dan `npm run test:render`. |
-| **Google Chrome / Chromium** | Wajib (render HTML) | Browser headless yang dipakai Playwright untuk menangkap frame Canvas 2D. |
-| `roughjs` (`^4.6.6`) | Opsional | Tersedia di `package.json` bila ingin menambah grafis bergaya goresan tangan pada halaman HTML kustom (`templates/subtitled.html` tidak memuatnya secara bawaan). |
-| **Git** | Wajib (repo / instalasi Git) | Clone/fetch bundle (`install.ps1 -Revision`), `sync_skills.py add <url>`, dan deteksi file ter-ignore (`git check-ignore`). |
-| **PowerShell 5.1 (`powershell.exe`) / PowerShell 7 (`pwsh`)** | Wajib (Windows) | Menjalankan `install.ps1` dan `compress_reels.ps1`. CI Windows menguji keduanya. |
+The full list of skills (core and optional) is not duplicated here; its single source of truth is **[skills/viral-video-clipper-suite/references/skills-index.md](../skills/viral-video-clipper-suite/references/skills-index.md)**, generated automatically by `tools/sync_skills.py`. For the 5 optional external clipper engines (`shorts`, `clipsai`, `youtube-shorts-generator`, `openshorts`, `moneyprinterturbo-video`), see **[clipper-engines.md](../skills/viral-video-clipper-suite/references/clipper-engines.md)**. For source attributions and licenses, see **[docs/CREDITS.md](./CREDITS.md)**.
 
 ---
 
-## 2. Jalur Repositori vs Instalasi Workspace Antigravity
+## 1. Core Component Map and Dependencies
 
-Prinsip **Zero-Scan** memastikan agent yang terpasang di workspace hanya perlu membaca `skills/clipper/SKILL.md` → `skills/viral-video-clipper-suite/SKILL.md` → `references/skills-index.md`, lalu memuat 1–3 sub-skill relevan. Workspace terpasang **tidak** bergantung pada folder `docs/` milik checkout repositori dan **tidak** mewajibkan `docs/CREDITS.md` maupun `skills-lock.json` repo.
+### 1.1 Core `SUITE` Components (`skills/viral-video-clipper-suite`)
 
-| Peran | Jalur di Checkout Repositori (`viral-clipper-skills`) | Jalur di Workspace Antigravity (setelah `install.ps1`) |
+| Stage | Component / Script | Role |
 | :--- | :--- | :--- |
-| Direktori skill | `skills/<nama>/SKILL.md` | `.agents/skills/<nama>/SKILL.md` |
+| Auto-Registry & Docs | `tools/sync_skills.py` + `.github/workflows/ci.yml` | Scans top-level skill frontmatter (`skills/` or `.agents/skills/`), generates `SUITE/references/skills-index.md` and the auto-generated section of `docs/CREDITS.md` (in repo checkouts), validates `--check`, and safely onboards new skills (`add`). |
+| Launcher & Installer | `skills/clipper/SKILL.md` + `skills/clipper/scripts/install.ps1` | Cross-workspace `/clipper` entry point plus local (`-SourceSkills`) and Git (`-Revision <40-char SHA>`) installer with sub-skill protection and `-UpdateCore` backups. |
+| Orchestration | `SUITE/SKILL.md` + `SUITE/references/*` | Zero-Scan 9:16 workflow, auto-generated index (`skills-index.md`), visual rules (`anti-ai-slop-playbook.md`), audio/subtitle specs (`audio-subtitle-specs.md`), and optional engines (`clipper-engines.md`). |
+| Ingest | `youtube-clipper` (concepts) + `yt-dlp` (CLI) | Fetches metadata, initial captions, and 1080p clip segments (`--download-sections`). |
+| Framing, Cut, Crop & Audio QC | `skills/ffmpeg-skill/scripts/` (`look.py`, `cut.py`, `fit.py`, `loudness.py`, `check.py`) | Contact-sheet inspection, precise cutting, 9:16 reframing (`--aspect 9:16 --fit crop`), loudness normalization (`-I -14`), and platform validation (`--platform reels`). |
+| Transcript & Subtitles | `SUITE/scripts/transcribe_clip.py` | Local word-level transcription via `faster-whisper` + FFmpeg PCM pipe -> atomic `transcript.json`, `sub_phrases.json`, and `sub_data.js` (`window.SUBS`). |
+| Authentic B-Roll | `SUITE/scripts/fetch_broll_thumb.py` + `find-broll` | Lists candidates (title/channel/URL), preview mode (`--preview`), downloads real thumbnails (`> 15000` bytes, Pillow-decoded), and writes `assets/broll_meta.json` + `assets/broll_data.js`. |
+| Template & Render | `SUITE/templates/subtitled.html` + `SUITE/scripts/render.mjs` | 9:16 Canvas 2D template (`sub_data.js`, `broll_data.js`, `cover` `tone: 'light' \| 'dark'`) and local Playwright renderer with subtitles drawn on every frame plus preflight QC (`--check`, `--stills`, `--sheet`). |
+| Compression & Export | `SUITE/scripts/compress_reels.ps1` | H.264 High `yuv420p` `bt709` `+faststart` encoding plus required validation via `ffmpeg-skill/scripts/check.py --platform reels` (unless `-SkipCheck`). |
+| Testing | `SUITE/tests/` (`test_suite_scripts.py`, `test_sync_skills.py`, `test_render.mjs`, `integration.py`) | Python unit tests (`unittest`), Node E2E renderer tests (`node --test`), and offline Windows integration tests (including PS 5.1 & PS 7 installer checks). |
+
+### 1.2 External Dependencies (Windows / PowerShell)
+
+| Dependency | Requirement | Purpose |
+| :--- | :--- | :--- |
+| **FFmpeg + FFprobe** (e.g., WinGet `Gyan.FFmpeg`) | Required | All video/audio stages, PCM pipe in `transcribe_clip.py`, `render.mjs`, and `compress_reels.ps1`. |
+| **Python 3.10+** (`.venv\Scripts\python.exe`) | Required | Runs `transcribe_clip.py`, `fetch_broll_thumb.py`, `tools/sync_skills.py`, `ffmpeg-skill/scripts/*`, and unit/integration tests. |
+| Core Python packages (`faster-whisper`, `yt-dlp`, `pysrt`, `numpy`, `Pillow`) | Required (media pipeline) | Local transcription, YouTube ingest, and B-roll image verification/conversion (`Pillow`). |
+| Python package `pyyaml` | Recommended / Required in CI | Full YAML frontmatter parsing in `tools/sync_skills.py` (including multiline descriptions). Without `pyyaml`, a stdlib fallback handles simple frontmatter. |
+| **uv** | Optional (recommended) | Fast `.venv` creation and Python package installation. |
+| **Node.js >= 18** + `playwright-core` (`^1.66.0`) | Required (HTML rendering) | Runs `SUITE/scripts/render.mjs` and `npm run test:render`. |
+| **Google Chrome / Chromium** | Required (HTML rendering) | Headless browser used by Playwright to capture Canvas 2D frames. |
+| `roughjs` (`^4.6.6`) | Optional | Available in `package.json` for custom hand-drawn Canvas graphics (`templates/subtitled.html` does not load it by default). |
+| **Git** | Required (repo / Git install) | Bundle fetch (`install.ps1 -Revision`), `sync_skills.py add <url>`, and ignored-asset checks (`git check-ignore`). |
+| **PowerShell 5.1 (`powershell.exe`) / PowerShell 7 (`pwsh`)** | Required (Windows) | Runs `install.ps1` and `compress_reels.ps1`. Windows CI verifies both shells. |
+
+---
+
+## 2. Repository vs. Installed Antigravity Workspace Paths
+
+The **Zero-Scan** rule ensures an installed workspace agent only reads `skills/clipper/SKILL.md` -> `skills/viral-video-clipper-suite/SKILL.md` -> `references/skills-index.md`, then loads 1–3 relevant sub-skills. Installed workspaces do **not** depend on the repository's `docs/` folder and do **not** require `docs/CREDITS.md` or the repository `skills-lock.json`.
+
+| Role | Repository Checkout (`viral-clipper-skills`) | Installed Antigravity Workspace (after `install.ps1`) |
+| :--- | :--- | :--- |
+| Skill directories | `skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` |
 | Master skill | `skills/viral-video-clipper-suite/SKILL.md` | `.agents/skills/viral-video-clipper-suite/SKILL.md` |
-| Indeks otomatis | `skills/viral-video-clipper-suite/references/skills-index.md` | `.agents/skills/viral-video-clipper-suite/references/skills-index.md` |
-| Alat sinkronisasi | `tools/sync_skills.py` | `.agents/tools/sync_skills.py` |
-| Lockfile default | `<repo-root>/skills-lock.json` | `<workspace-root>/skills-lock.json` (hanya dibuat saat `add`) |
-| Dokumen `docs/CREDITS.md` | Diperbarui & dicek otomatis oleh `tools/sync_skills.py` | Tidak dipakai dan tidak diwajibkan |
-| Cadangan `-UpdateCore` | Tidak ada (sumber bundle) | `.agents/clipper-backups/<guid>/` |
+| Auto-generated index | `skills/viral-video-clipper-suite/references/skills-index.md` | `.agents/skills/viral-video-clipper-suite/references/skills-index.md` |
+| Sync tool | `tools/sync_skills.py` | `.agents/tools/sync_skills.py` |
+| Default lockfile | `<repo-root>/skills-lock.json` | `<workspace-root>/skills-lock.json` (created only on `add`) |
+| `docs/CREDITS.md` | Updated and validated automatically by `tools/sync_skills.py` | Not used and not required |
+| `-UpdateCore` backups | N/A (bundle source) | `.agents/clipper-backups/<guid>/` |
 
 ---
 
-## 3. Alur Pipeline Data End-to-End
+## 3. End-to-End Data Pipeline
 
 ```text
-YouTube / Lokal
-  │  (yt-dlp --download-sections)
-  ▼
+YouTube / Local
+  |  (yt-dlp --download-sections)
+  v
 raw_clip.mp4
-  │  (ffmpeg-skill: look.py -> cut.py -> fit.py --aspect 9:16 --fit crop -> loudness.py -I -14 -> 30fps)
-  ▼
-talk_30fps.mp4 ────────────────────────┬──────────────────────────┐
-  │                                    │                          │
-  │ (SUITE/scripts/transcribe_clip.py) │ (fetch_broll_thumb.py)   │ (ffmpeg sidechaincompress
-  ▼                                    ▼                          │  + bgm.wav + sfx.wav)
-transcript.json                  assets/<key>.jpg                 ▼
+  |  (ffmpeg-skill: look.py -> cut.py -> fit.py --aspect 9:16 --fit crop -> loudness.py -I -14 -> 30fps)
+  v
+talk_30fps.mp4 ------------------------+--------------------------+
+  |                                    |                          |
+  | (SUITE/scripts/transcribe_clip.py) | (fetch_broll_thumb.py)   | (ffmpeg sidechaincompress
+  v                                    v                          |  + bgm.wav + sfx.wav)
+transcript.json                  assets/<key>.jpg                 v
 sub_phrases.json                 assets/broll_meta.json [MANUAL] talk_mixed.mp4
-sub_data.js (window.SUBS)        assets/broll_data.js             │
-  │                                    │                          │
-  └──────────────────┬─────────────────┴──────────────────────────┘
-                     ▼
-        page.html (dari SUITE/templates/subtitled.html)
-                     │  (SUITE/scripts/render.mjs --check -> --stills -> render)
-                     ▼
+sub_data.js (window.SUBS)        assets/broll_data.js             |
+  |                                    |                          |
+  +------------------+-----------------+--------------------------+
+                     v
+        page.html (from SUITE/templates/subtitled.html)
+                     |  (SUITE/scripts/render.mjs --check -> --stills -> render)
+                     v
              film_master.mp4
-                     │  (SUITE/scripts/compress_reels.ps1)
-                     ▼
-             film_reels.mp4 ──► ffmpeg-skill/scripts/check.py --platform reels
+                     |  (SUITE/scripts/compress_reels.ps1)
+                     v
+             film_reels.mp4 --> ffmpeg-skill/scripts/check.py --platform reels
 ```
 
 ---
 
-## 4. Detail Teknis Script, Validasi, Backup & Pemulihan
+## 4. Script Details, Validation, Backups & Recovery
 
-### 4.1 `tools/sync_skills.py` (Indeks, Validasi, Kredit & Onboarding)
-- **Penemuan skill**: Hanya memindai direktori tingkat atas `<skills-dir>/<nama>/SKILL.md` (tidak menghitung `SKILL.md` bersarang), mendukung UTF-8 BOM, memakai `PyYAML` jika terpasang dengan fallback stdlib untuk frontmatter sederhana.
-- **Perintah utama**:
-  - `python tools/sync_skills.py [--skills-dir PATH] [--index-path PATH] [--lock-file PATH] [--credits-path PATH]`: Menulis ulang `skills-index.md` (dan bagian otomatis `docs/CREDITS.md` bila dijalankan dari checkout repo yang memiliki `docs/CREDITS.md` tanpa `--skills-dir` kustom). Saat `skills-index.md` belum ada (bootstrap), hanya tautan ke indeks hasil generator yang ditunda sementara tautan relatif lain tetap divalidasi.
-  - `python tools/sync_skills.py --check [...]`: Gagal (tanpa menulis file) jika ada ketidakcocokan nama folder vs frontmatter `name`, duplikasi nama, `description` kosong / `> 1024` karakter, tautan relatif rusak di `SKILL.md`, artefak debug/rahasia (`.env` case-insensitive kecuali `.env.example`/`.sample`/`.template`, `.log`, `.tmp`, `.bak`, `.pytest_cache`, dll.), aset distribusi yang akan tersembunyi oleh `.gitignore`, indeks usang/hilang, atau `docs/CREDITS.md` usang/hilang/penanda rusak (di checkout repo).
-  - `python tools/sync_skills.py credits [--check] [--credits-path PATH]`: Memperbarui atau memeriksa khusus bagian otomatis (`<!-- AUTO-GENERATED:CREDITS:START -->` … `<!-- AUTO-GENERATED:CREDITS:END -->`) di `docs/CREDITS.md` dari direktori aktual `skills/`, `skills-lock.json`, dan bukti lisensi lokal tanpa menimpa catatan manual di luar penanda.
-  - `python tools/sync_skills.py add <folder-atau-url> [--yes]`: Menampilkan daftar file dan script, meminta konfirmasi, menyaring artefak debug/cache/rahasia, menolak menimpa skill yang sudah ada, memvalidasi tautan relatif dan `.gitignore`, menyalin ke `skills/<nama>/`, memperbarui `skills-lock.json` (sumber lokal dicatat sebagai `local:<nama>` tanpa path absolut), menyinkronkan `skills-index.md`, serta memperbarui `docs/CREDITS.md` (di checkout repo).
-- **Pemulihan (`add` rollback)**: Seluruh penulisan (`skills/<nama>/`, `skills-lock.json`, `skills-index.md`, dan `docs/CREDITS.md` bila aktif) dijalankan secara transaksional; jika validasi atau penulisan gagal di tahap mana pun, direktori kandidat, lockfile, indeks, dan kredit dipulihkan ke kondisi sebelumnya.
+### 4.1 `tools/sync_skills.py` (Index, Validation, Credits & Onboarding)
+- **Skill discovery**: Scans only top-level `<skills-dir>/<name>/SKILL.md` directories (nested `SKILL.md` files are ignored), supports UTF-8 BOM, and uses `PyYAML` when available with a stdlib fallback for simple frontmatter.
+- **Commands**:
+  - `python tools/sync_skills.py [--skills-dir PATH] [--index-path PATH] [--lock-file PATH] [--credits-path PATH]`: Regenerates `skills-index.md` (and the auto-generated block of `docs/CREDITS.md` when run from a repository checkout containing `docs/CREDITS.md` without a custom `--skills-dir`). During initial index bootstrap, only the link to the generated index itself is deferred while all other relative links are still validated.
+  - `python tools/sync_skills.py --check [...]`: Fails without modifying files if there is a folder-vs-frontmatter `name` mismatch, duplicate name, empty or `> 1024`-char description, broken relative link in `SKILL.md`, debug/secret artifact (case-insensitive `.env*` except `.env.example`/`.sample`/`.template`, `.log`, `.tmp`, `.bak`, `.pytest_cache`, etc.), distribution asset hidden by `.gitignore`, missing/stale index, or missing/stale/malformed `docs/CREDITS.md` (in repo checkouts).
+  - `python tools/sync_skills.py credits [--check] [--credits-path PATH]`: Regenerates or checks only the marker-bounded auto-generated block (`<!-- AUTO-GENERATED:CREDITS:START -->` ... `<!-- AUTO-GENERATED:CREDITS:END -->`) in `docs/CREDITS.md` from actual `skills/`, `skills-lock.json`, and local license evidence without overwriting manual notes outside the markers.
+  - `python tools/sync_skills.py add <folder-or-url> [--yes]`: Lists files and scripts, prompts for confirmation, strips debug/cache/secret artifacts, refuses overwrites, validates relative links and `.gitignore`, copies into `skills/<name>/`, updates `skills-lock.json` (recording local sources as `local:<name>` with no absolute paths), updates `skills-index.md`, and updates `docs/CREDITS.md` (in repo checkouts).
+- **Recovery (`add` rollback)**: All writes (`skills/<name>/`, `skills-lock.json`, `skills-index.md`, and `docs/CREDITS.md` when active) run transactionally; any validation or write failure restores the candidate folder, lockfile, index, and credits file to their previous state.
 
-### 4.2 `skills/clipper/scripts/install.ps1` (Instalasi, Backup & Pemulihan)
-- **Parameter**: `-Workspace` (default direktori kerja saat ini), `-SourceSkills` (mode `Local`, default `..\..` relatif terhadap script), `-Revision <40-char SHA>` (mode `Git`), dan `-UpdateCore`.
-- **Keamanan & pembersihan**: Mode Git membuat folder sementara unik di direktori temp sistem dan membersihkannya di blok `finally` (aman untuk path 8.3 di PS 5.1 dan tidak pernah menghapus path pengguna). `Copy-CleanSkillTree` menyaring `.env*` pribadi, log, cache, dan direktori vendor (tetap menyalin `.env.example`/`.sample`/`.template`).
-- **Perlindungan & backup `-UpdateCore`**: Instalasi default tidak menimpa skill yang sudah terpasang. Dengan `-UpdateCore`, hanya dua skill inti (`clipper`, `viral-video-clipper-suite`) dan `.agents/tools/sync_skills.py` (jika hash berubah) yang diperbarui, setelah salinan lama dicadangkan ke `.agents/clipper-backups/<guid>/`. Konfigurasi pribadi seperti `.env` di tujuan tetap dipertahankan. Untuk memulihkan kustomisasi lokal, salin kembali file yang dibutuhkan dari folder backup tersebut lalu verifikasi dengan `python .agents/tools/sync_skills.py --check`.
+### 4.2 `skills/clipper/scripts/install.ps1` (Install, Backups & Recovery)
+- **Parameters**: `-Workspace` (defaults to current working directory), `-SourceSkills` (`Local` set, defaults to `..\..` relative to the script), `-Revision <40-char SHA>` (`Git` set), and `-UpdateCore`.
+- **Safety & cleanup**: Git mode creates a unique temporary directory under system temp and removes it in a `finally` block (safe for 8.3 paths on PS 5.1; never deletes user-supplied paths). `Copy-CleanSkillTree` strips personal `.env*`, logs, caches, and vendor folders while preserving `.env.example`/`.sample`/`.template`.
+- **Protection & `-UpdateCore` backup**: Default installs never overwrite existing skills. With `-UpdateCore`, only the two core skills (`clipper`, `viral-video-clipper-suite`) and `.agents/tools/sync_skills.py` (when its hash differs) are updated after backing up previous copies to `.agents/clipper-backups/<guid>/`. Personal configs such as destination `.env` files are preserved. Restore custom edits from the backup folder and verify with `python .agents/tools/sync_skills.py --check`.
 
 ### 4.3 `SUITE/scripts/transcribe_clip.py`
-- **Opsi**: `input_video output_dir [language] [model_size] [initial_prompt] [--max-gap 0.7] [--tail-pad 0.2]`.
-- **Mekanisme**: Menjalankan `faster-whisper` melalui FFmpeg PCM pipe (memakai `-select_streams V:0` agar melewati `attached_pic` dan menghindari bug PyAV di Windows), menyelaraskan awal PCM dengan frame pertama video, menjaga angka negatif terpisah, membandingkan jeda dalam milidetik, menggabungkan token lanjutan (`-`, `.`, `,`, `%`, `nya`), serta menyambung jeda antarfrasa bila `<= --max-gap` (selain itu berhenti di `word_end + --tail-pad`).
-- **Batch atomik & pemulihan**: Menulis `transcript.json`, `sub_phrases.json`, dan `sub_data.js` sebagai satu batch atomik dengan penanda `.subs-failed` sebelum dimulai dan dihapus hanya setelah sukses. Jika gagal atau terinterupsi, cadangan sebelumnya dipulihkan atau disimpan di `.subs-recovery-*/previous`; render bersubtitle otomatis diblokir selama `.subs-failed` masih ada (`--no-subs` tetap berjalan).
+- **Options**: `input_video output_dir [language] [model_size] [initial_prompt] [--max-gap 0.7] [--tail-pad 0.2]`.
+- **Behavior**: Runs `faster-whisper` over an FFmpeg PCM pipe (using `-select_streams V:0` to skip `attached_pic` and avoid Windows PyAV bugs), aligns PCM start to video frame zero, keeps negative numbers separated, compares gaps in milliseconds, merges continuation tokens (`-`, `.`, `,`, `%`, `nya`), and bridges inter-phrase gaps `<= --max-gap` (otherwise ends at `word_end + --tail-pad`).
+- **Atomic batch & recovery**: Writes `transcript.json`, `sub_phrases.json`, and `sub_data.js` as one atomic batch guarded by `.subs-failed` (created before starting, removed only on success). On failure or interruption, previous files are restored or preserved in `.subs-recovery-*/previous`; subtitled renders are blocked while `.subs-failed` exists (`--no-subs` remains allowed).
 
 ### 4.4 `SUITE/scripts/fetch_broll_thumb.py`
-- **Opsi**: `assets_dir items... [--pick N] [--interactive] [--preview]`.
-- **Mekanisme**: Menampilkan kandidat (judul, channel, URL), mendukung pemilihan `key#idx`, menyanitasi key ke identifier JS aman (`BROLL_<KEY>`), dan menolak bentrok nama. Pillow memverifikasi dan mendekode JPEG/PNG/WebP (mengompositkan alpha RGBA/palette ke latar putih sebelum konversi JPEG dan memeriksa ulang batas `> 15000` byte pasca-konversi). Diagnostik ditulis ke `stderr` termasuk pada Python 3.10.
-- **Pratinjau & pemulihan**: `--preview` menyimpan kandidat ke `assets/.broll-preview/` tanpa mengubah manifest live (`broll_data.js` / `broll_meta.json`). Refresh live membuat `assets/.broll-failed` sebelum unduhan pertama dan menghapusnya hanya setelah publikasi berhasil; pembatalan (termasuk Ctrl+C) mempertahankan penanda tersebut. Bila pemulihan gagal karena file terkunci, cadangan valid tetap tersedia di `assets/.broll-recovery-*/previous`.
+- **Options**: `assets_dir items... [--pick N] [--interactive] [--preview]`.
+- **Behavior**: Displays candidates (title, channel, URL), supports `key#idx` selection, sanitizes keys to safe JS identifiers (`BROLL_<KEY>`), and rejects collisions. Pillow verifies and decodes JPEG/PNG/WebP (compositing RGBA/palette alpha onto white before JPEG conversion and re-checking `> 15000` bytes post-conversion). Diagnostics go to `stderr` including on Python 3.10.
+- **Preview & recovery**: `--preview` writes candidates to `assets/.broll-preview/` without modifying live manifests (`broll_data.js` / `broll_meta.json`). Live refreshes create `assets/.broll-failed` before the first download and clear it only after success; interruptions (including Ctrl+C) leave the marker in place. If rollback fails on locked files, valid backups remain in `assets/.broll-recovery-*/previous`.
 
 ### 4.5 `SUITE/templates/subtitled.html` & `SUITE/scripts/render.mjs`
-- **Template**: Canvas 2D 9:16 yang memuat `sub_data.js` dan `assets/broll_data.js` secara opsional, mendukung `tone: 'light' | 'dark'` pada scene `cover`, penyesuaian `safeBottom` proporsional (auto-lift/shrink), dan tidak memuat `Rough.js` secara bawaan.
-- **Mode `render.mjs`**:
+- **Template**: 9:16 Canvas 2D template optionally loading `sub_data.js` and `assets/broll_data.js`, supporting `tone: 'light' | 'dark'` on `cover` scenes, proportional `safeBottom` auto-lift/shrink, and no default `Rough.js` import.
+- **`render.mjs` modes**:
   - `node render.mjs page.html --check [--no-subs]`
   - `node render.mjs page.html <prefix> --stills 5s,12s [--face] [--no-subs]`
   - `node render.mjs page.html <prefix> --sheet N [--from s --to s]`
   - `node render.mjs page.html <film.mp4|b-roll.webm|b-roll.mov> [--no-subs | --require-subtitles]`
-- **Validasi QC**: Merender subtitle (`window.drawSubtitles`) di semua frame pada clock `frame / FPS`, menolak `.subs-failed` (kecuali `--no-subs`) dan `assets/.broll-failed`, memeriksa kecocokan `DURATION` (toleransi 1 frame), validitas waktu setiap frasa dan kata pada `window.SUBS` (tiap frasa wajib terlihat minimal 1 frame), puncak opasitas cover pendek, tabrakan subtitle vs teks B-roll / kartu overlay (`cover` diizinkan), area `FACE`, batas frame (termasuk teks terrotasi), serta memeriksa `nb_frames` MP4 keluaran. `--no-subs` hanya menonaktifkan lapisan subtitle; QC B-roll dan `FACE` tetap berjalan.
+- **QC validation**: Draws subtitles (`window.drawSubtitles`) on every frame at `frame / FPS`, rejects `.subs-failed` (unless `--no-subs`) and `assets/.broll-failed`, validates `DURATION` (1-frame tolerance), validates per-phrase and per-word `window.SUBS` timestamps (every phrase must appear in at least one frame), checks short-cover peak opacity, checks subtitle collisions against B-roll text/overlay cards (`cover` permitted), checks `FACE` box clearance, checks frame bounds (including rotated text), and verifies output MP4 `nb_frames`. `--no-subs` disables only the subtitle layer; B-roll and `FACE` checks still run.
 
 ### 4.6 `SUITE/scripts/compress_reels.ps1`
-- **Parameter**: `-InputPath`, `-OutputPath`, `-Crf` (default `24`), `-MaxRate` (default `3500k`), `-CheckScript`, `-SkipCheck`, `-UntaggedColor` (`bt709` | `smpte170m` | `bt470bg`).
-- **Mekanisme**: Memilih stream video `V:0`, menolak input Dolby Vision (`dv_profile`/`DOVI`), HDR, serta matriks BT.2020 parsial sebelum asumsi warna, menambahkan pad untuk dimensi ganjil sebelum filter `colorspace`, mengonversi piksel SDR ke `bt709` (`yuv420p`, H.264 High, `+faststart`), dan memprioritaskan `$env:CLIPPER_PYTHON` lalu `.venv\Scripts\python.exe` saat menjalankan `ffmpeg-skill/scripts/check.py --platform reels`. Validator wajib tersedia sebelum encoding kecuali `-SkipCheck` diberikan.
+- **Parameters**: `-InputPath`, `-OutputPath`, `-Crf` (default `24`), `-MaxRate` (default `3500k`), `-CheckScript`, `-SkipCheck`, `-UntaggedColor` (`bt709` | `smpte170m` | `bt470bg`).
+- **Behavior**: Selects video stream `V:0`, rejects Dolby Vision (`dv_profile`/`DOVI`), HDR, and incomplete BT.2020 matrices before applying color assumptions, pads odd dimensions before `colorspace`, converts SDR pixels to `bt709` (`yuv420p`, H.264 High, `+faststart`), and prefers `$env:CLIPPER_PYTHON` then `.venv\Scripts\python.exe` to run `ffmpeg-skill/scripts/check.py --platform reels`. The validator must exist before encoding unless `-SkipCheck` is supplied.
 
-### 4.7 CI & Suite Pengujian
-- **`.github/workflows/ci.yml`**: Pada setiap push/PR ke `main` dan `fix/**`, menjalankan `python tools/sync_skills.py --check` dan Python `unittest` di Ubuntu (Python 3.10 & 3.13), serta pemeriksaan syntax PowerShell 5.1 (`install.ps1`, `compress_reels.ps1`), `npm run test:render`, verifikasi ketersediaan `powershell.exe` + `pwsh`, dan `npm run test:integration` di Windows.
-- **Riwayat perbaikan historis**: Catatan batch perbaikan dan audit sebelumnya tersimpan di riwayat Git (`git log`).
+### 4.7 CI & Test Suite
+- **`.github/workflows/ci.yml`**: On every push/PR to `main` and `fix/**`, runs `python tools/sync_skills.py --check` and Python `unittest` on Ubuntu (Python 3.10 & 3.13), plus PowerShell 5.1 syntax checks (`install.ps1`, `compress_reels.ps1`), `npm run test:render`, `powershell.exe` + `pwsh` verification, and `npm run test:integration` on Windows.
+- **Historical fix log**: Prior audit and bug-fix batches are tracked directly in Git history (`git log`).
 
 ---
 
-## 5. Inventaris File Perantara
+## 5. Intermediate Files Inventory
 
-| File Perantara | Pembuat | Pembaca di Repo | Format | Status |
+| Intermediate File | Producer | Consumer in Repo | Format | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `raw_clip.mp4` | `yt-dlp` / sumber lokal | `ffmpeg-skill` (`look.py`, `cut.py`, `fit.py`) | MP4 (H.264/VP9 + AAC) | Terhubung |
-| `look` contact sheet (`.png`) | `ffmpeg-skill/scripts/look.py` | Manusia / AI agent (inspeksi visual) | PNG | Manual |
-| `talk_30fps.mp4` | `ffmpeg-skill` (`fit.py --fit crop`, `loudness.py -I -14`) + 30fps | `transcribe_clip.py`, FFmpeg audio mix | MP4 (1080×1920, 30fps) | Terhubung |
-| `transcript.json` | `SUITE/scripts/transcribe_clip.py` | `SUITE/scripts/render.mjs --check` | JSON (`duration`, `fps`, `engine`, `words[]`) | Terhubung |
-| `sub_phrases.json` | `SUITE/scripts/transcribe_clip.py` | Referensi inspeksi / edit manual frasa | JSON array `{start, end, words[]}` | Opsional (manual) |
-| `sub_data.js` | `SUITE/scripts/transcribe_clip.py` | `SUITE/templates/subtitled.html` (`window.SUBS`) | JS (`window.SUBS = [...]`) | **Terhubung** |
-| `.subs-failed`, `.subs-recovery-*/previous` | `SUITE/scripts/transcribe_clip.py` | `SUITE/scripts/render.mjs` (penjaga & pemulihan) | Marker / cadangan batch | Internal (sementara) |
-| `assets/<key>.jpg` | `SUITE/scripts/fetch_broll_thumb.py` | `fetch_broll_thumb.py` (encode base64 atomik) | JPEG (`> 15000` byte) | Internal |
-| `assets/.broll-preview/` | `SUITE/scripts/fetch_broll_thumb.py --preview` | Inspeksi visual sebelum publikasi live | JPEG kandidat | Opsional (pratinjau) |
-| `assets/.broll-failed`, `assets/.broll-recovery-*/previous` | `SUITE/scripts/fetch_broll_thumb.py` | `SUITE/scripts/render.mjs` (penjaga & pemulihan) | Marker / cadangan batch | Internal (sementara) |
-| `assets/broll_meta.json` | `SUITE/scripts/fetch_broll_thumb.py` | Referensi kredit/judul/URL/views (manual) | JSON dict per `key` | Manual (kredit) |
-| `assets/broll_data.js` | `SUITE/scripts/fetch_broll_thumb.py` | `SUITE/templates/subtitled.html` (`<script src>`) | JS (`window.BROLL_<KEY> = "data:..."`) | **Terhubung** |
-| `bgm.wav`, `sfx.wav` | `soundtrack` / `openverse-sfx` / lokal | FFmpeg `sidechaincompress` mix | WAV stereo | Opsional |
-| `talk_mixed.mp4` | FFmpeg mix (`audio-subtitle-specs.md`) | `page.html` (`window.VIDEO`) & `SUITE/scripts/render.mjs` | MP4 (1080×1920, AAC) | Terhubung |
-| `page.html` | Dibuat dari `SUITE/templates/subtitled.html` | `SUITE/scripts/render.mjs` (Playwright `file://`) | HTML + Canvas 2D | **Terhubung** |
-| `film_master.mp4` | `SUITE/scripts/render.mjs` | `SUITE/scripts/compress_reels.ps1` | MP4 (CRF 18 + audio copy) | Terhubung |
-| `film_reels.mp4` | `SUITE/scripts/compress_reels.ps1` | `ffmpeg-skill/scripts/check.py` (`.venv`) & `look.py` | MP4 (H.264 High, `bt709`, `+faststart`) | Output akhir |
+| `raw_clip.mp4` | `yt-dlp` / local source | `ffmpeg-skill` (`look.py`, `cut.py`, `fit.py`) | MP4 (H.264/VP9 + AAC) | Connected |
+| `look` contact sheet (`.png`) | `ffmpeg-skill/scripts/look.py` | Human / AI agent (visual inspection) | PNG | Manual |
+| `talk_30fps.mp4` | `ffmpeg-skill` (`fit.py --fit crop`, `loudness.py -I -14`) + 30fps | `transcribe_clip.py`, FFmpeg audio mix | MP4 (1080x1920, 30fps) | Connected |
+| `transcript.json` | `SUITE/scripts/transcribe_clip.py` | `SUITE/scripts/render.mjs --check` | JSON (`duration`, `fps`, `engine`, `words[]`) | Connected |
+| `sub_phrases.json` | `SUITE/scripts/transcribe_clip.py` | Manual phrase inspection / editing | JSON array `{start, end, words[]}` | Optional (manual) |
+| `sub_data.js` | `SUITE/scripts/transcribe_clip.py` | `SUITE/templates/subtitled.html` (`window.SUBS`) | JS (`window.SUBS = [...]`) | **Connected** |
+| `.subs-failed`, `.subs-recovery-*/previous` | `SUITE/scripts/transcribe_clip.py` | `SUITE/scripts/render.mjs` (guard & recovery) | Marker / batch backup | Internal (temp) |
+| `assets/<key>.jpg` | `SUITE/scripts/fetch_broll_thumb.py` | `fetch_broll_thumb.py` (atomic base64 encode) | JPEG (`> 15000` bytes) | Internal |
+| `assets/.broll-preview/` | `SUITE/scripts/fetch_broll_thumb.py --preview` | Visual review before live publish | Candidate JPEGs | Optional (preview) |
+| `assets/.broll-failed`, `assets/.broll-recovery-*/previous` | `SUITE/scripts/fetch_broll_thumb.py` | `SUITE/scripts/render.mjs` (guard & recovery) | Marker / batch backup | Internal (temp) |
+| `assets/broll_meta.json` | `SUITE/scripts/fetch_broll_thumb.py` | Credit/title/URL/views reference (manual) | JSON dict per `key` | Manual (credits) |
+| `assets/broll_data.js` | `SUITE/scripts/fetch_broll_thumb.py` | `SUITE/templates/subtitled.html` (`<script src>`) | JS (`window.BROLL_<KEY> = "data:..."`) | **Connected** |
+| `bgm.wav`, `sfx.wav` | `soundtrack` / `openverse-sfx` / local | FFmpeg `sidechaincompress` mix | Stereo WAV | Optional |
+| `talk_mixed.mp4` | FFmpeg mix (`audio-subtitle-specs.md`) | `page.html` (`window.VIDEO`) & `SUITE/scripts/render.mjs` | MP4 (1080x1920, AAC) | Connected |
+| `page.html` | Built from `SUITE/templates/subtitled.html` | `SUITE/scripts/render.mjs` (Playwright `file://`) | HTML + Canvas 2D | **Connected** |
+| `film_master.mp4` | `SUITE/scripts/render.mjs` | `SUITE/scripts/compress_reels.ps1` | MP4 (CRF 18 + audio copy) | Connected |
+| `film_reels.mp4` | `SUITE/scripts/compress_reels.ps1` | `ffmpeg-skill/scripts/check.py` (`.venv`) & `look.py` | MP4 (H.264 High, `bt709`, `+faststart`) | Final output |

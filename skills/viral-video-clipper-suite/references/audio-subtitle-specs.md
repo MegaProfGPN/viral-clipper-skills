@@ -17,13 +17,13 @@ Consolidated technical rules from `faster-whisper`, `soundtrack`, `add-sfx`, `op
 
 ---
 
-## 2. Lapisan Subtitle di `SUITE/scripts/render.mjs`
+## 2. Subtitle Layer in `SUITE/scripts/render.mjs`
 
-Gunakan [scripts/render.mjs](../scripts/render.mjs) (salinan terisolasi dari `talking-head-b-roll/scripts/render.mjs`, tanpa mengubah skill upstream) bersama [templates/subtitled.html](../templates/subtitled.html):
+Use [scripts/render.mjs](../scripts/render.mjs) (isolated local copy derived from `talking-head-b-roll/scripts/render.mjs`, leaving upstream skills untouched) together with [templates/subtitled.html](../templates/subtitled.html):
 
-1. `transcribe_clip.py` menulis `sub_data.js` (`window.SUBS = [...]`) yang dimuat langsung di `file://` oleh `templates/subtitled.html`.
-2. Fungsi `window.drawSubtitles(frame)` memakai clock tepat `frame / FPS` (tanpa `VISUAL_LEAD_FRAMES`) dan dipanggil oleh `SUITE/scripts/render.mjs` pada **semua frame** (termasuk rentang *speaker-only*).
-3. `window.SCENES` tetap berisi daftar scene B-roll asli — `render.mjs --check` memvalidasi B-roll dan lapisan subtitle secara terpisah (cover opaque, overlay & subtitle tidak menutupi `FACE`, dan teks tidak keluar frame).
+1. `transcribe_clip.py` writes `sub_data.js` (`window.SUBS = [...]`), loaded directly over `file://` by `templates/subtitled.html`.
+2. `window.drawSubtitles(frame)` runs on the exact `frame / FPS` clock (without `VISUAL_LEAD_FRAMES`) and is invoked by `SUITE/scripts/render.mjs` on **every frame** (including speaker-only stretches).
+3. `window.SCENES` holds the original B-roll scenes — `render.mjs --check` validates B-roll and the subtitle layer separately (opaque covers, overlays and subtitles clear of `FACE`, and text kept inside frame bounds).
 
 ---
 

@@ -1,10 +1,10 @@
-# Complete Catalog of All 82 Unified Workspace Skills
+# Complete Catalog of Unified Workspace Skills
 
 Every skill installed in `.agents/skills/` (including the 5 integrated GitHub clipper engines in `engines/`) is indexed below by production stage.
 
 ## 1. Ingest, Auto-Clipper Engines & Talking-Head Cut (16)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `chengfeng-check-updates` | `Agentchengfeng/chengfeng-videocut-skills` | 剪辑环境的唯一管理者：就绪检查（skills 是否最新 → Runtime 是否配套）、Skills 更新激活、Runtime 安装与体检。用户说检查更新、安装剪辑环境、装播放器、检查剪辑环境、剪辑环境就绪了吗、配置转录凭证时使用；业务 Skill（剪口播/字幕/画面/导出）第 0 步也引用本 Skill 的就绪检查。不用于剪辑、字幕、画面、导出本身或项目数 | [SKILL.md](../../chengfeng-check-updates/SKILL.md) |
 | `chengfeng-cut` | `Agentchengfeng/chengfeng-videocut-skills` | 剪辑中文口播原素材：逐词转录、词典修字出修字表、五轮扫描找口误与重复、汇总表与重复句子表、打开 Studio 让用户复核、复盘沉淀用户偏好与词典。只产出一份已复核的删词账本，不切媒体、不做字幕、不做分镜动画。用户说剪口播、处理口误、生成口播基础素材、继续剪口播，或确认卡回传 action=return_cut_review 时使用。不要用于执行物理剪切、导出 | [SKILL.md](../../chengfeng-cut/SKILL.md) |
@@ -25,7 +25,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 
 ## 2. Local FFmpeg, Color Grading & NLE / CapCut (4)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `capcut-edit` | `renezander030/capcut-cli` | Edit CapCut / JianYing video projects — read and write subtitles, timing, speed, volume, templates, animations (fade/ken-burns), and cut long-form to shorts. Use when the user ment | [SKILL.md](../../capcut-edit/SKILL.md) |
 | `color-grading` | `kajisho5/color-grading-skill` | Deterministic colour grading / colour correction execution Skill for the AI Video Production Ecosystem. Use it when a caller (normally video-production-agent) has already decided w | [SKILL.md](../../color-grading/SKILL.md) |
@@ -34,7 +34,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 
 ## 3. Subtitles, Transcription & Captions (3)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `faster-whisper` | `ThePlasmak/faster-whisper` | Local speech-to-text using faster-whisper. 4-6x faster than OpenAI Whisper with identical accuracy; GPU acceleration enables ~20x realtime transcription. SRT/VTT/TTML/CSV subtitles | [SKILL.md](../../faster-whisper/SKILL.md) |
 | `remotion-captions` | `remotion-dev/skills` | Transcribing, displaying and animating captions | [SKILL.md](../../remotion-captions/SKILL.md) |
@@ -42,7 +42,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 
 ## 4. B-Roll Sourcing & Talking-Head Overlays (4)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `find-broll` | `louisedesadeleer/b-roll-finder` | Source b-roll for a video edit — classify each moment, scope the search, return vetted candidates, place on the word. Use when the user says "find b-roll", "/find-broll", "source c | [SKILL.md](../../find-broll/SKILL.md) |
 | `lower-thirds` | `iart-ai/motion-skills` | Make animated lower thirds and other broadcast overlays (name straps, corner bugs, subscribe reminders, scripture or song titles) as transparent video files, drawn frame by frame i | [SKILL.md](../../lower-thirds/SKILL.md) |
@@ -51,7 +51,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 
 ## 5. Audio, Backsound, SFX & Mastering (4)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `add-sfx` | `remotion-dev/remotion` | Add a new sound effect to @remotion/sfx | [SKILL.md](../../add-sfx/SKILL.md) |
 | `audio-mixing-mastering` | `calesthio/generative-media-skills` | Provider-independent audio mixing and mastering direction for AI agents finishing generated videos, ads, trailers, explainers, podcasts, recuts, avatar clips, music videos, documen | [SKILL.md](../../audio-mixing-mastering/SKILL.md) |
@@ -60,7 +60,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 
 ## 6. Anti-AI-Slop Direction, Motion Craft & Hand-Drawn (12)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `animation-basics` | `VideoZero/skills` | Animation theory covering the 12 principles of animation and timing guidance. Use when designing motion, choosing easing approaches, or improving animation quality. | [SKILL.md](../../animation-basics/SKILL.md) |
 | `animation-principles` | `iart-ai/motion-skills` | This skill should be used when the user asks to "make this animation feel natural", "fix motion that feels stiff/floaty/cheap", "my animation looks robotic", "choose an easing curv | [SKILL.md](../../animation-principles/SKILL.md) |
@@ -77,7 +77,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 
 ## 7. Remotion Video Suite (15)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `remotion-best-practices` | `remotion-dev/skills` | Router for all Remotion skills | [SKILL.md](../../remotion-best-practices/SKILL.md) |
 | `remotion-create` | `remotion-dev/skills` | Create a new Remotion video | [SKILL.md](../../remotion-create/SKILL.md) |
@@ -97,7 +97,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 
 ## 8. HyperFrames Suite & Animated Blocks (14)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `canopy-part-title` | `heygen-com/hyperframes` | Leaves sweep through the frame and part to reveal the headline. HyperFrames block, 1920×1080, 12s, 11 variables. | [SKILL.md](../../canopy-part-title/SKILL.md) |
 | `code-slice-hero` | `heygen-com/hyperframes` | A tiled headline surface flips cell by cell under a sweeping depth field to reveal the rear headline. HyperFrames block, 1920×1080, 8s, 18 variables. | [SKILL.md](../../code-slice-hero/SKILL.md) |
@@ -116,7 +116,7 @@ Every skill installed in `.agents/skills/` (including the 5 integrated GitHub cl
 
 ## 9. Code-Driven Explainers, Charts, Manim & Motion Canvas (10)
 
-| Skill | Repo Sumber | Ringkasan | Path |
+| Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `animated-infographic` | `iart-ai/motion-skills` | This skill should be used when the user asks to "make an animated infographic", "create an infographic video", "build an infographic animation", "animate an explainer infographic", | [SKILL.md](../../animated-infographic/SKILL.md) |
 | `chart-animation` | `iart-ai/motion-skills` | This skill should be used when the user asks to "make a bar chart race", "turn a CSV into a video", "make a motion graphic from these numbers/percentages/statistics" (any short vid | [SKILL.md](../../chart-animation/SKILL.md) |
