@@ -480,7 +480,8 @@ def classify_lock_entry(skill_name: str, entry: dict | None) -> dict[str, str]:
     if source_type == "github" and GITHUB_SLUG_RE.fullmatch(raw_source):
         source_display = f"[`{raw_source}`](https://github.com/{raw_source})"
     elif raw_source:
-        source_display = f"`{raw_source.replace('|', '\\|')}`"
+        safe_source = raw_source.replace("|", "\\|")
+        source_display = f"`{safe_source}`"
     else:
         source_display = "—"
 
