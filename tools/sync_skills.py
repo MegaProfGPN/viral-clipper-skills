@@ -5,11 +5,12 @@ Automatic skill discovery, validation, indexing, and safe onboarding tool.
 Supports both repository layouts (`skills/`) and installed layouts (`.agents/skills/`).
 
 Commands:
-  python tools/sync_skills.py [--skills-dir PATH]          Regenerate SUITE/references/skills-index.md
-  python tools/sync_skills.py --check [--skills-dir PATH]  Validate names, duplicates, descriptions, relative links, and index freshness
+  python tools/sync_skills.py [--skills-dir PATH]          Regenerate SUITE/references/skills-index.md (and docs/CREDITS.md in repo checkout)
+  python tools/sync_skills.py --check [--skills-dir PATH]  Validate names, duplicates, descriptions, relative links, index, and CREDITS freshness
+  python tools/sync_skills.py credits [--check]            Regenerate or validate docs/CREDITS.md from skills/ and skills-lock.json
   python tools/sync_skills.py add <folder-or-url> [--skills-dir PATH] [--lock-file PATH] [--yes]
                                                            Inspect contents/scripts, ask confirmation, copy without overwriting,
-                                                           update skills-lock.json, and regenerate skills-index.md
+                                                           update skills-lock.json, skills-index.md (and docs/CREDITS.md in repo checkout)
 """
 from __future__ import annotations
 
@@ -28,6 +29,10 @@ from urllib.parse import urlparse
 SUITE_NAME = "viral-video-clipper-suite"
 MAX_DESC_LEN = 1024
 SCRIPT_EXTS = {".py", ".js", ".mjs", ".cjs", ".ps1", ".sh", ".bat", ".cmd", ".ts"}
+CREDITS_START_MARKER = "<!-- AUTO-GENERATED:CREDITS:START -->"
+CREDITS_END_MARKER = "<!-- AUTO-GENERATED:CREDITS:END -->"
+LOCAL_PATH_RE = re.compile(r"^(?:[A-Za-z]:[\\/]|/|\\\\|~/|\.\.?[\\/])")
+GITHUB_SLUG_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 
 # Unambiguous debug, cache, temp, and secret artifacts stripped automatically on skill add/hash/list.
 # Media assets and env templates (.env.example/.sample/.template) are preserved.
@@ -155,6 +160,20 @@ def detect_index_path(skills_dir: pathlib.Path, explicit: str | None = None) -> 
     if explicit:
         return pathlib.Path(explicit).resolve()
     return skills_dir / SUITE_NAME / "references" / "skills-index.md"
+
+
+def detect_credits_path(
+    repo_root: pathlib.Path,
+    explicit: str | None = None,
+    *,
+    custom_skills_dir: bool = False,
+) -> pathlib.Path | None:
+    if explicit:
+        return pathlib.Path(explicit).resolve()
+    if custom_skills_dir or repo_root.name == ".agents":
+        return None
+    candidate = repo_root / "docs" / "CREDITS.md"
+    return candidate.resolve() if candidate.exists() else None
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -333,6 +352,315 @@ def render_index(records: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def extract_frontmatter_license(text: str) -> str:
+    """Extract optional single-line `license` field from SKILL.md frontmatter."""
+    m = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.DOTALL)
+    if not m:
+        return ""
+    raw = m.group(1)
+    try:
+        import yaml  # type: ignore
+
+        data = yaml.safe_load(raw)
+        if isinstance(data, dict) and data.get("license") is not None:
+            val = str(data.get("license")).strip()
+            return re.sub(r"\s+", " ", val).replace("|", "\\|")
+        return ""
+    except Exception:
+        pass
+
+    for line in raw.splitlines():
+        lm = re.match(r"^license:\s*(.*)$", line)
+        if lm:
+            val = lm.group(1).strip()
+            if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+                val = val[1:-1]
+            return re.sub(r"\s+", " ", val.strip()).replace("|", "\\|")
+    return ""
+
+
+def classify_license_text(text: str) -> str | None:
+    """Conservatively classify well-known license headers from local file text."""
+    head = text[:4000]
+    lower = head.lower()
+    if "apache license" in lower and "version 2.0" in lower:
+        return "Apache-2.0"
+    if "attribution-noncommercial-sharealike 4.0" in lower or "cc by-nc-sa 4.0" in lower:
+        return "CC BY-NC-SA 4.0"
+    if "attribution-sharealike 4.0" in lower or "cc by-sa 4.0" in lower:
+        return "CC BY-SA 4.0"
+    if "creative commons" in lower and ("attribution 4.0" in lower or "cc by 4.0" in lower):
+        return "CC BY 4.0"
+    if "cc0 1.0" in lower or "creative commons zero" in lower:
+        return "CC0-1.0"
+    if "mit license" in lower or (
+        "permission is hereby granted, free of charge" in lower
+        and 'the software is provided "as is"' in lower
+    ):
+        return "MIT"
+    if "isc license" in lower:
+        return "ISC"
+    if "redistribution and use in source and binary forms" in lower:
+        if "neither the name of" in lower or "3-clause" in lower:
+            return "BSD-3-Clause"
+        return "BSD-2-Clause"
+    if "gnu general public license" in lower:
+        if "version 3" in lower:
+            return "GPL-3.0"
+        if "version 2" in lower:
+            return "GPL-2.0"
+    return None
+
+
+def detect_skill_license(skill_dir: pathlib.Path, skill_text: str) -> str:
+    """Detect local license evidence inside a single skill directory without guessing."""
+    license_files: list[pathlib.Path] = []
+    notice_files: list[pathlib.Path] = []
+    if skill_dir.is_dir():
+        for item in sorted(skill_dir.iterdir(), key=lambda p: p.name.casefold()):
+            if not item.is_file():
+                continue
+            if re.match(r"^(?:licen[cs]e|copying)(?:\.[^.]+)?$", item.name, re.IGNORECASE):
+                license_files.append(item)
+            elif re.match(r"^notice(?:\.[^.]+)?$", item.name, re.IGNORECASE):
+                notice_files.append(item)
+
+    if license_files:
+        primary = license_files[0]
+        raw_text = primary.read_text(encoding="utf-8-sig", errors="replace")
+        label = classify_license_text(raw_text)
+        proof_files = [f"`{p.name}`" for p in [*license_files, *notice_files]]
+        proof = ", ".join(proof_files)
+        if label:
+            return f"{label} ({proof})"
+        return f"lihat {proof}"
+
+    fm_license = extract_frontmatter_license(skill_text)
+    if fm_license:
+        return f"{fm_license} (frontmatter `SKILL.md`)"
+    return "belum dicek"
+
+
+def load_lock_skills(lock_path: pathlib.Path | None) -> dict[str, dict]:
+    if lock_path is None or not lock_path.exists():
+        return {}
+    try:
+        data = json.loads(lock_path.read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Failed to read lockfile {lock_path}: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("skills", {}), dict):
+        raise ValueError(f"Invalid lockfile structure in {lock_path}")
+    return {str(k): v for k, v in data.get("skills", {}).items() if isinstance(v, dict)}
+
+
+def classify_lock_entry(skill_name: str, entry: dict | None) -> dict[str, str]:
+    """Classify a skill against skills-lock.json without exposing local filesystem paths."""
+    if entry is None:
+        return {"category": "untracked", "source_key": "", "source_display": "", "commit": "—"}
+
+    source_type = str(entry.get("sourceType", "")).strip().casefold()
+    raw_source = str(entry.get("source", "")).strip()
+    is_local = (
+        source_type == "local"
+        or raw_source.casefold().startswith("local:")
+        or bool(LOCAL_PATH_RE.match(raw_source))
+    )
+    if is_local:
+        if raw_source.casefold().startswith("local:") and "/" not in raw_source and "\\" not in raw_source:
+            safe_marker = raw_source.replace("|", "\\|")
+        else:
+            safe_marker = f"local:{skill_name}"
+        return {
+            "category": "local",
+            "source_key": safe_marker.casefold(),
+            "source_display": f"`{safe_marker}`",
+            "commit": "—",
+        }
+
+    if source_type == "github" and GITHUB_SLUG_RE.fullmatch(raw_source):
+        source_display = f"[`{raw_source}`](https://github.com/{raw_source})"
+    elif raw_source:
+        source_display = f"`{raw_source.replace('|', '\\|')}`"
+    else:
+        source_display = "—"
+
+    raw_commit = str(entry.get("commit", "")).strip()
+    commit_display = f"`{raw_commit[:7]}`" if raw_commit else "—"
+    return {
+        "category": "external",
+        "source_key": raw_source.casefold(),
+        "source_display": source_display,
+        "commit": commit_display,
+    }
+
+
+def summarize_source_licenses(licenses: list[str]) -> str:
+    unique = sorted(set(licenses), key=lambda x: (x == "belum dicek", x.casefold()))
+    return "; ".join(unique) if unique else "belum dicek"
+
+
+def render_credits_section(
+    records: list[dict],
+    skills_dir: pathlib.Path,
+    lock_path: pathlib.Path | None,
+) -> str:
+    """Render deterministic auto-generated inventory and attribution sections for docs/CREDITS.md."""
+    lock_skills = load_lock_skills(lock_path)
+    external_items: list[dict[str, str]] = []
+    local_items: list[dict[str, str]] = []
+    untracked_items: list[dict[str, str]] = []
+    active_names: set[str] = set()
+
+    for rec in sorted(records, key=lambda r: r["name"].casefold()):
+        name = rec["name"]
+        active_names.add(name)
+        skill_dir = skills_dir / rec["folder"]
+        skill_md = skill_dir / "SKILL.md"
+        skill_text = skill_md.read_text(encoding="utf-8-sig", errors="replace") if skill_md.exists() else ""
+        lic = detect_skill_license(skill_dir, skill_text)
+        info = classify_lock_entry(name, lock_skills.get(name))
+        item = {"name": name, "license": lic, **info}
+        if info["category"] == "external":
+            external_items.append(item)
+        elif info["category"] == "local":
+            local_items.append(item)
+        else:
+            untracked_items.append(item)
+
+    orphan_lock_names = sorted(
+        (name for name in lock_skills if name not in active_names),
+        key=lambda n: n.casefold(),
+    )
+
+    by_source: dict[str, dict] = {}
+    for item in external_items:
+        bucket = by_source.setdefault(
+            item["source_key"],
+            {"display": item["source_display"], "skills": [], "licenses": []},
+        )
+        bucket["skills"].append(item["name"])
+        bucket["licenses"].append(item["license"])
+
+    sorted_sources = sorted(by_source.items(), key=lambda kv: kv[0])
+
+    lines = [
+        "## Ringkasan Inventaris",
+        "",
+        f"- **Total skill tingkat atas (`skills/<nama>/SKILL.md`):** {len(records)}",
+        f"- **Skill dari sumber eksternal (`skills-lock.json`):** {len(external_items)} (dari {len(sorted_sources)} sumber unik)",
+        f"- **Skill bertanda lokal (`skills-lock.json`):** {len(local_items)}",
+        f"- **Skill tanpa entri di `skills-lock.json`:** {len(untracked_items)}",
+        "",
+        f"## Ringkasan Sumber Eksternal (`skills-lock.json` — {len(external_items)} Skill)",
+        "",
+    ]
+
+    if sorted_sources:
+        lines.extend([
+            "| Sumber | Jumlah | Lisensi | Skill |",
+            "| :--- | :---: | :--- | :--- |",
+        ])
+        for _, group in sorted_sources:
+            skill_list = ", ".join(f"`{n}`" for n in sorted(group["skills"], key=lambda s: s.casefold()))
+            lic_summary = summarize_source_licenses(group["licenses"])
+            lines.append(f"| {group['display']} | {len(group['skills'])} | {lic_summary} | {skill_list} |")
+    else:
+        lines.append("_Tidak ada skill dari sumber eksternal di `skills-lock.json` saat ini._")
+
+    lines.extend([
+        "",
+        f"## Entri Bertanda Lokal di `skills-lock.json` ({len(local_items)} Skill)",
+        "",
+    ])
+    if local_items:
+        lines.extend([
+            "| Skill | Penanda Sumber | Lisensi |",
+            "| :--- | :--- | :--- |",
+        ])
+        for item in local_items:
+            lines.append(f"| `{item['name']}` | {item['source_display']} | {item['license']} |")
+    else:
+        lines.append("_Tidak ada entri bertanda lokal di `skills-lock.json` saat ini._")
+
+    lines.extend([
+        "",
+        f"## Skill Tanpa Entri di `skills-lock.json` ({len(untracked_items)} Skill)",
+        "",
+        "Skill berikut berada di folder tingkat atas `skills/` tanpa entri di `skills-lock.json`. Ketiadaan entri tidak menyimpulkan asal upstream maupun lisensi skill tersebut.",
+        "",
+    ])
+    if untracked_items:
+        lines.extend([
+            "| Skill | Lisensi |",
+            "| :--- | :--- |",
+        ])
+        for item in untracked_items:
+            lines.append(f"| `{item['name']}` | {item['license']} |")
+    else:
+        lines.append("_Seluruh skill di `skills/` tercatat di `skills-lock.json`._")
+
+    lines.extend([
+        "",
+        f"## Daftar Lengkap Skill Eksternal (`skills-lock.json` — {len(external_items)} Skill)",
+        "",
+    ])
+    if external_items:
+        lines.extend([
+            "| Skill | Sumber | Commit | Lisensi |",
+            "| :--- | :--- | :--- | :--- |",
+        ])
+        for item in external_items:
+            lines.append(
+                f"| `{item['name']}` | {item['source_display']} | {item['commit']} | {item['license']} |"
+            )
+    else:
+        lines.append("_Tidak ada entri eksternal untuk ditampilkan._")
+
+    if orphan_lock_names:
+        lines.extend([
+            "",
+            f"## Entri `skills-lock.json` Tanpa Direktori di `skills/` ({len(orphan_lock_names)} Entri)",
+            "",
+            "| Nama di Lockfile | Penanda Sumber |",
+            "| :--- | :--- |",
+        ])
+        for orphan in orphan_lock_names:
+            info = classify_lock_entry(orphan, lock_skills.get(orphan))
+            lines.append(f"| `{orphan}` | {info['source_display']} |")
+
+    return "\n".join(lines)
+
+
+def merge_credits_document(existing_text: str | None, generated_section: str) -> str:
+    """Replace only the marker-bounded auto-generated block inside CREDITS.md."""
+    body = generated_section.replace("\r\n", "\n").strip("\n")
+    if existing_text is None:
+        return (
+            "# Kredit & Lisensi\n\n"
+            "Lisensi repositori pembungkus ini adalah **MIT** (lihat [LICENSE](../LICENSE)). "
+            "Lisensi pembungkus **tidak** otomatis berlaku untuk seluruh skill pihak ketiga di `skills/`.\n\n"
+            f"{CREDITS_START_MARKER}\n"
+            f"{body}\n"
+            f"{CREDITS_END_MARKER}\n"
+        )
+
+    normalized = existing_text.replace("\r\n", "\n")
+    start_matches = list(re.finditer(rf"^{re.escape(CREDITS_START_MARKER)}[ \t]*$", normalized, re.MULTILINE))
+    end_matches = list(re.finditer(rf"^{re.escape(CREDITS_END_MARKER)}[ \t]*$", normalized, re.MULTILINE))
+    if len(start_matches) != 1 or len(end_matches) != 1:
+        raise ValueError(
+            f"CREDITS file must contain exactly one standalone '{CREDITS_START_MARKER}' and one '{CREDITS_END_MARKER}' line"
+        )
+    start_m = start_matches[0]
+    end_m = end_matches[0]
+    if start_m.end() > end_m.start():
+        raise ValueError("CREDITS auto-generated markers are out of order")
+
+    prefix = normalized[: start_m.end()]
+    suffix = normalized[end_m.start() :]
+    return f"{prefix}\n{body}\n{suffix}"
+
+
 def hash_directory(folder: pathlib.Path) -> str:
     h = hashlib.sha256()
     for p in sorted(folder.rglob("*")):
@@ -407,10 +735,82 @@ def atomic_write(path: pathlib.Path, data: bytes) -> None:
         pending.replace(path)
 
 
-def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: bool) -> int:
+def cmd_credits(
+    skills_dir: pathlib.Path,
+    lock_path: pathlib.Path | None,
+    credits_path: pathlib.Path,
+    check_only: bool,
+) -> int:
+    records, errors = scan_skills(skills_dir)
+    if errors:
+        label = "CREDITS CHECK FAILED" if check_only else "CREDITS SYNC FAILED"
+        print(f"{label} ({len(errors)} issue(s)):", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    try:
+        section = render_credits_section(records, skills_dir, lock_path)
+    except ValueError as exc:
+        print(f"CREDITS ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    if check_only:
+        if not credits_path.exists():
+            print(
+                f"CREDITS CHECK FAILED: file missing: {credits_path} (run: python tools/sync_skills.py credits)",
+                file=sys.stderr,
+            )
+            return 1
+        current = credits_path.read_text(encoding="utf-8")
+        try:
+            expected = merge_credits_document(current, section)
+        except ValueError as exc:
+            print(f"CREDITS CHECK FAILED: {credits_path}: {exc}", file=sys.stderr)
+            return 1
+        if current.replace("\r\n", "\n") != expected.replace("\r\n", "\n"):
+            print(
+                f"CREDITS CHECK FAILED: file is stale: {credits_path} (run: python tools/sync_skills.py credits)",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"CREDITS CHECK OK: {len(records)} skills up to date ({credits_path})")
+        return 0
+
+    existing = credits_path.read_text(encoding="utf-8") if credits_path.exists() else None
+    try:
+        expected = merge_credits_document(existing, section)
+    except ValueError as exc:
+        print(f"CREDITS SYNC FAILED: {credits_path}: {exc}", file=sys.stderr)
+        return 1
+    atomic_write(credits_path, expected.encode("utf-8"))
+    print(f"Wrote {credits_path} ({len(records)} skills)")
+    return 0
+
+
+def cmd_sync(
+    skills_dir: pathlib.Path,
+    index_path: pathlib.Path,
+    check_only: bool,
+    *,
+    lock_path: pathlib.Path | None = None,
+    credits_path: pathlib.Path | None = None,
+) -> int:
     rebuilding = not check_only and not index_path.exists()
     records, errors = scan_skills(skills_dir, pending_index=index_path.resolve() if rebuilding else None)
     expected = render_index(records)
+    expected_credits: str | None = None
+
+    if credits_path is not None:
+        try:
+            section = render_credits_section(records, skills_dir, lock_path)
+            if credits_path.exists():
+                current_credits = credits_path.read_text(encoding="utf-8")
+                expected_credits = merge_credits_document(current_credits, section)
+            elif not check_only:
+                expected_credits = merge_credits_document(None, section)
+        except ValueError as exc:
+            errors.append(f"CREDITS error ({credits_path}): {exc}")
 
     if check_only:
         errors.extend(find_debug_artifacts(skills_dir))
@@ -426,12 +826,20 @@ def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: boo
             current = index_path.read_text(encoding="utf-8")
             if current.replace("\r\n", "\n") != expected.replace("\r\n", "\n"):
                 errors.append(f"Index file is stale: {index_path} (run: python tools/sync_skills.py)")
+        if credits_path is not None:
+            if not credits_path.exists():
+                errors.append(f"CREDITS file missing: {credits_path} (run: python tools/sync_skills.py)")
+            elif expected_credits is not None:
+                current_credits = credits_path.read_text(encoding="utf-8")
+                if current_credits.replace("\r\n", "\n") != expected_credits.replace("\r\n", "\n"):
+                    errors.append(f"CREDITS file is stale: {credits_path} (run: python tools/sync_skills.py)")
         if errors:
             print(f"SYNC CHECK FAILED ({len(errors)} issue(s)):", file=sys.stderr)
             for err in errors:
                 print(f"  - {err}", file=sys.stderr)
             return 1
-        print(f"SYNC CHECK OK: {len(records)} skills validated, index up to date ({index_path})")
+        extra = f", credits up to date ({credits_path})" if credits_path is not None else ""
+        print(f"SYNC CHECK OK: {len(records)} skills validated, index up to date ({index_path}){extra}")
         return 0
 
     if errors:
@@ -441,9 +849,12 @@ def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: boo
         return 1
 
     atomic_write(index_path, expected.encode("utf-8"))
+    if credits_path is not None and expected_credits is not None:
+        atomic_write(credits_path, expected_credits.encode("utf-8"))
     if rebuilding:
-        return cmd_sync(skills_dir, index_path, check_only=True)
-    print(f"Wrote {index_path} ({len(records)} skills)")
+        return cmd_sync(skills_dir, index_path, check_only=True, lock_path=lock_path, credits_path=credits_path)
+    extra = f" and {credits_path}" if credits_path is not None else ""
+    print(f"Wrote {index_path}{extra} ({len(records)} skills)")
     return 0
 
 
@@ -455,6 +866,7 @@ def cmd_add(
     assume_yes: bool = False,
     input_fn=input,
     print_fn=print,
+    credits_path: pathlib.Path | None = None,
 ) -> int:
     tmp_dir: pathlib.Path | None = None
     try:
@@ -579,12 +991,17 @@ def cmd_add(
                 lock_entry["commit"] = commit_sha
             old_lock = lock_path.read_bytes() if lock_path.exists() else None
             old_index = index_path.read_bytes() if index_path.exists() else None
+            old_credits = credits_path.read_bytes() if (credits_path and credits_path.exists()) else None
+            if credits_path is not None and old_credits is not None:
+                # Validate CREDITS markers before mutating any state on disk.
+                merge_credits_document(old_credits.decode("utf-8"), "")
             if dest_dir.exists():
                 print_fn(f"ERROR: Skill '{skill_name}' already exists.")
                 return 1
             stage.rename(dest_dir)
             lock_attempted = False
             index_attempted = False
+            credits_attempted = False
             try:
                 records, errors = scan_skills(skills_dir)
                 if errors:
@@ -593,6 +1010,14 @@ def cmd_add(
                 update_skills_lock(lock_path, skill_name, lock_entry)
                 index_attempted = True
                 atomic_write(index_path, render_index(records).encode("utf-8"))
+                if credits_path is not None:
+                    credits_attempted = True
+                    existing_credits = old_credits.decode("utf-8") if old_credits is not None else None
+                    updated_credits = merge_credits_document(
+                        existing_credits,
+                        render_credits_section(records, skills_dir, lock_path),
+                    )
+                    atomic_write(credits_path, updated_credits.encode("utf-8"))
             except Exception as orig_exc:
                 rollback_errors = []
                 try:
@@ -616,10 +1041,19 @@ def cmd_add(
                             atomic_write(index_path, old_index)
                     except OSError as exc:
                         rollback_errors.append(f"index rollback failed: {exc}")
+                if credits_attempted and credits_path is not None:
+                    try:
+                        if old_credits is None:
+                            credits_path.unlink(missing_ok=True)
+                        else:
+                            atomic_write(credits_path, old_credits)
+                    except OSError as exc:
+                        rollback_errors.append(f"credits rollback failed: {exc}")
                 if rollback_errors:
                     print_fn("ERROR: Rollback issues: " + "; ".join(rollback_errors))
                 raise orig_exc
-        print_fn(f"Added skill '{skill_name}' -> {dest_dir} (lock updated: {lock_path})")
+        credits_note = f", credits updated: {credits_path}" if credits_path is not None else ""
+        print_fn(f"Added skill '{skill_name}' -> {dest_dir} (lock updated: {lock_path}{credits_note})")
         return 0
     except (OSError, ValueError, shutil.Error) as exc:
         print_fn(f"ERROR: {exc}")
@@ -631,12 +1065,18 @@ def cmd_add(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Auto-index, validate, and safely add agent skills.")
-    parser.add_argument("command", nargs="?", default="sync", help="Optional subcommand: 'sync' (default) or 'add'")
+    parser.add_argument(
+        "command",
+        nargs="?",
+        default="sync",
+        help="Optional subcommand: 'sync' (default), 'credits', or 'add'",
+    )
     parser.add_argument("source", nargs="?", default=None, help="Folder path or Git URL (for 'add')")
-    parser.add_argument("--check", action="store_true", help="Fail if any skill metadata/link or index is invalid/stale")
+    parser.add_argument("--check", action="store_true", help="Fail if any skill metadata/link, index, or CREDITS is invalid/stale")
     parser.add_argument("--skills-dir", default=None, help="Path to skills/ or .agents/skills/")
     parser.add_argument("--index-path", default=None, help="Override path to skills-index.md")
     parser.add_argument("--lock-file", default=None, help="Override path to skills-lock.json")
+    parser.add_argument("--credits-path", default=None, help="Override path to docs/CREDITS.md")
     parser.add_argument("--yes", action="store_true", help="Skip interactive confirmation prompt for 'add'")
     return parser.parse_args(argv)
 
@@ -648,6 +1088,11 @@ def main(argv: list[str] | None = None) -> int:
     index_path = detect_index_path(skills_dir, args.index_path)
     lock_base = repo_root.parent if repo_root.name == ".agents" else repo_root
     lock_path = pathlib.Path(args.lock_file).resolve() if args.lock_file else (lock_base / "skills-lock.json")
+    credits_path = detect_credits_path(
+        repo_root,
+        args.credits_path,
+        custom_skills_dir=bool(args.skills_dir),
+    )
 
     if args.command == "add":
         if not args.source:
@@ -659,11 +1104,30 @@ def main(argv: list[str] | None = None) -> int:
             index_path=index_path,
             lock_path=lock_path,
             assume_yes=args.yes,
+            credits_path=credits_path,
+        )
+    if args.command == "credits":
+        target_credits = (
+            pathlib.Path(args.credits_path).resolve()
+            if args.credits_path
+            else (repo_root / "docs" / "CREDITS.md").resolve()
+        )
+        return cmd_credits(
+            skills_dir=skills_dir,
+            lock_path=lock_path,
+            credits_path=target_credits,
+            check_only=args.check,
         )
     if args.command != "sync":
-        print(f"ERROR: Unknown command '{args.command}'. Use 'sync' or 'add'.", file=sys.stderr)
+        print(f"ERROR: Unknown command '{args.command}'. Use 'sync', 'credits', or 'add'.", file=sys.stderr)
         return 1
-    return cmd_sync(skills_dir=skills_dir, index_path=index_path, check_only=args.check)
+    return cmd_sync(
+        skills_dir=skills_dir,
+        index_path=index_path,
+        check_only=args.check,
+        lock_path=lock_path,
+        credits_path=credits_path,
+    )
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 ---
 name: clipper
 description: >-
-  Global one-command launcher (`/clipper`) for the Viral Video Clipper Suite (`MegaProfGPN/viral-clipper-skills`, 84 skills in `skills/`). Use whenever the user types `/clipper` or asks to load/use this video clipper bundle in a new workspace to edit, clip, subtitle, add B-roll/motion graphics, or export 9:16 TikTok, Instagram Reels, or YouTube Shorts.
+  Global one-command launcher (`/clipper`) for the Viral Video Clipper Suite (`MegaProfGPN/viral-clipper-skills`, indexed automatically in `skills-index.md`). Use whenever the user types `/clipper` or asks to load/use this video clipper bundle in a new workspace to edit, clip, subtitle, add B-roll/motion graphics, or export 9:16 TikTok, Instagram Reels, or YouTube Shorts.
 ---
 
 # `/clipper` — Global Viral Video Clipper Launcher
