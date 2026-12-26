@@ -45,7 +45,7 @@ class TestSyncSkills(unittest.TestCase):
             # Sync generates index
             self.assertEqual(ss.cmd_sync(skills_dir, index_path, check_only=False), 0)
             content = index_path.read_text(encoding="utf-8")
-            self.assertIn("**Jumlah skill:** 2", content)
+            self.assertIn("**Total skills:** 2", content)
             self.assertIn("`alpha`", content)
             self.assertEqual(ss.cmd_sync(skills_dir, index_path, check_only=True), 0)
 
@@ -505,16 +505,16 @@ class TestSyncSkills(unittest.TestCase):
             self.assertEqual(len(records), 7)
 
             section = ss.render_credits_section(records, skills, lock)
-            self.assertIn("**Total skill tingkat atas (`skills/<nama>/SKILL.md`):** 7", section)
-            self.assertIn("**Skill dari sumber eksternal (`skills-lock.json`):** 4 (dari 4 sumber unik)", section)
-            self.assertIn("**Skill bertanda lokal (`skills-lock.json`):** 1", section)
-            self.assertIn("**Skill tanpa entri di `skills-lock.json`:** 2", section)
+            self.assertIn("**Total top-level skills (`skills/<name>/SKILL.md`):** 7", section)
+            self.assertIn("**Skills from external sources (`skills-lock.json`):** 4 (from 4 unique sources)", section)
+            self.assertIn("**Skills marked local (`skills-lock.json`):** 1", section)
+            self.assertIn("**Skills without a `skills-lock.json` entry:** 2", section)
             self.assertIn("MIT (`LICENSE`)", section)
-            self.assertIn("MIT (frontmatter `SKILL.md`)", section)
-            self.assertIn("lihat `LICENSE`", section)
-            self.assertIn("| `ext-unknown` | [`org/repo-unk`](https://github.com/org/repo-unk) | `ddddddd` | belum dicek |", section)
-            self.assertIn("| `loc-skill` | `local:loc-skill` | belum dicek |", section)
-            self.assertIn("| `untracked-skill` | belum dicek |", section)
+            self.assertIn("MIT (`SKILL.md` frontmatter)", section)
+            self.assertIn("see `LICENSE`", section)
+            self.assertIn("| `ext-unknown` | [`org/repo-unk`](https://github.com/org/repo-unk) | `ddddddd` | not yet checked |", section)
+            self.assertIn("| `loc-skill` | `local:loc-skill` | not yet checked |", section)
+            self.assertIn("| `untracked-skill` | not yet checked |", section)
             self.assertNotIn("C:\\Users\\private", section)
             self.assertNotIn("sub-skill", section)
 
@@ -562,7 +562,7 @@ class TestSyncSkills(unittest.TestCase):
             )
             self.assertTrue((skills / "new-local" / "SKILL.md").exists())
             cred_text = credits.read_text(encoding="utf-8")
-            self.assertIn("| `new-local` | `local:new-local` | belum dicek |", cred_text)
+            self.assertIn("| `new-local` | `local:new-local` | not yet checked |", cred_text)
             self.assertIn("Keep note.", cred_text)
             self.assertEqual(ss.cmd_sync(skills, index, True, lock_path=lock, credits_path=credits), 0)
 
