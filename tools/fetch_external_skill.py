@@ -126,6 +126,12 @@ def fetch_external_skill(
         if not (src_dir / "SKILL.md").is_file():
             print_fn(f"ERROR: SKILL.md not found at '{skill_path}' in {source} @ {commit}")
             return 1
+        symlinks = ss.find_symlinks(src_dir)
+        if symlinks:
+            print_fn(f"ERROR: Refusing to download external skill '{skill_name}' containing symlink(s)/junction(s):")
+            for sym in symlinks:
+                print_fn(f"  - {sym}")
+            return 1
 
         skills_dir.mkdir(parents=True, exist_ok=True)
         shutil.copytree(src_dir, dest_dir, ignore=ss.make_copy_ignore())

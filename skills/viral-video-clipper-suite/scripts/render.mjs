@@ -427,8 +427,13 @@ if (mode === 'check' || strict || mode === 'video') {
       }
     });
     // Check subtitle pixels vs overlay card pixels (covers are explicitly allowed!)
-    const worstSubOv = subFrames.reduce((m, x, f) => x.ovOverlapRatio > m.v ? { v: x.ovOverlapRatio, px: x.ovOverlapPx, f } : m, { v: 0, px: 0, f: 0 });
-    if (worstSubOv.v > .02 && worstSubOv.px >= 4) {
+    const worstSubOv = subFrames.reduce(
+      (m, x, f) => (x.ovOverlapPx >= 4 && x.ovOverlapRatio > .02 && x.ovOverlapRatio > m.v)
+        ? { v: x.ovOverlapRatio, px: x.ovOverlapPx, f }
+        : m,
+      { v: 0, px: 0, f: 0 },
+    );
+    if (worstSubOv.v > .02) {
       problems.push(`subtitle collides with overlay card (${(worstSubOv.v * 100).toFixed(0)}% overlap) at ${t(worstSubOv.f)}. Keep overlay cards clear of subtitle zone.`);
     }
     // Check subtitle vertical safe zone (y <= 1520 on 1080x1920, proportional at other portrait resolutions)

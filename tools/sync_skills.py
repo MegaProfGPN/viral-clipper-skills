@@ -17,9 +17,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -913,19 +915,67 @@ def parse_github_url(url: str) -> tuple[str, str | None, str | None]:
     return url, None, None
 
 
+def is_link_or_reparse(path: pathlib.Path) -> bool:
+    """Return True if path is a symlink, junction, or Windows reparse point."""
+    try:
+        if os.path.islink(path) or path.is_symlink():
+            return True
+        if hasattr(path, "is_junction") and path.is_junction():
+            return True
+        if os.name == "nt":
+            st = os.lstat(path)
+            if getattr(st, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+                return True
+    except OSError:
+        return False
+    return False
+
+
+def find_symlinks(root_dir: pathlib.Path) -> list[str]:
+    """Find symlink/junction files or directories without following links."""
+    found: list[str] = []
+    if is_link_or_reparse(root_dir):
+        found.append(".")
+        return found
+    for dirpath, dirnames, filenames in os.walk(root_dir, followlinks=False):
+        base = pathlib.Path(dirpath)
+        keep_dirs: list[str] = []
+        for d in sorted(dirnames):
+            dp = base / d
+            if is_link_or_reparse(dp):
+                found.append(dp.relative_to(root_dir).as_posix() + "/")
+            else:
+                keep_dirs.append(d)
+        dirnames[:] = keep_dirs
+        for fn in sorted(filenames):
+            fp = base / fn
+            if is_link_or_reparse(fp):
+                found.append(fp.relative_to(root_dir).as_posix())
+    return sorted(found)
+
+
 def list_skill_contents(skill_dir: pathlib.Path) -> tuple[list[str], list[str]]:
     files: list[str] = []
     scripts: list[str] = []
-    for p in sorted(skill_dir.rglob("*")):
-        if not p.is_file():
-            continue
-        rel_path = p.relative_to(skill_dir)
-        if is_ignored_rel(rel_path):
-            continue
-        rel = rel_path.as_posix()
-        files.append(rel)
-        if p.suffix.lower() in SCRIPT_EXTS:
-            scripts.append(rel)
+    if is_link_or_reparse(skill_dir):
+        return files, scripts
+    for dirpath, dirnames, filenames in os.walk(skill_dir, followlinks=False):
+        base = pathlib.Path(dirpath)
+        dirnames[:] = [
+            d for d in sorted(dirnames)
+            if not is_ignored_name(d) and not is_link_or_reparse(base / d)
+        ]
+        for fn in sorted(filenames):
+            p = base / fn
+            if is_link_or_reparse(p):
+                continue
+            rel_path = p.relative_to(skill_dir)
+            if is_ignored_rel(rel_path):
+                continue
+            rel = rel_path.as_posix()
+            files.append(rel)
+            if p.suffix.lower() in SCRIPT_EXTS:
+                scripts.append(rel)
     return files, scripts
 
 
@@ -1071,9 +1121,21 @@ def cmd_sync(
         return 0
 
     if errors:
+        # When an index already exists (e.g. copied from the bundle into a partial
+        # -Pack workspace), refresh it from folders that actually exist with readable
+        # frontmatter so stale ghost entries never remain, while still exiting 1.
+        # Keep bootstrap (rebuilding=True) untouched and never rewrite CREDITS on error.
+        if not rebuilding and index_path.exists():
+            atomic_write(index_path, expected.encode("utf-8"))
         print(f"SYNC FAILED ({len(errors)} issues):", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
+        if not rebuilding and index_path.exists():
+            print(
+                f"NOTE: Refreshed {index_path} from {len(records)} readable skill folder(s); "
+                "fix the issue(s) above so --check passes.",
+                file=sys.stderr,
+            )
         return 1
 
     credits_missing_before = credits_path is not None and not credits_path.exists()
@@ -1135,12 +1197,22 @@ def cmd_add(
             lock_source = gh_match.group(1) if gh_match else source
             source_type = "github"
         else:
-            src_dir = pathlib.Path(source).resolve()
+            raw_src = pathlib.Path(source)
+            if is_link_or_reparse(raw_src):
+                print_fn(f"ERROR: Source path cannot be a symlink or junction: {raw_src}")
+                return 1
+            src_dir = raw_src.resolve()
             lock_source = None
 
         skill_md = src_dir / "SKILL.md"
         if not src_dir.is_dir() or not skill_md.exists():
             print_fn(f"ERROR: Source must be a directory containing SKILL.md: {src_dir}")
+            return 1
+        symlinks = find_symlinks(src_dir)
+        if symlinks:
+            print_fn(f"ERROR: Refusing to add skill containing symlink(s)/junction(s) in {src_dir}:")
+            for sym in symlinks:
+                print_fn(f"  - {sym}")
             return 1
 
         text = skill_md.read_text(encoding="utf-8-sig", errors="replace")

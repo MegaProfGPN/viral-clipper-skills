@@ -192,6 +192,22 @@ class TestTranscribeClip(unittest.TestCase):
             self.assertIn(str(saved.parent.resolve()), log.getvalue())
             self.assertTrue((out / ".subs-failed").exists())
 
+    def test_f5_decode_failure_writes_subs_failed_and_preserves_old_files(self):
+        import types
+        with tempfile.TemporaryDirectory() as td:
+            out = pathlib.Path(td)
+            old_sub = out / "sub_data.js"
+            old_content = 'window.SUBS = [{"start":0,"end":0.5,"text":"old","words":[]}];\n'
+            old_sub.write_text(old_content, encoding="utf-8")
+            fake_np = types.SimpleNamespace(frombuffer=lambda b, dtype=None: b, float32="float32")
+            fake_fw = types.SimpleNamespace(WhisperModel=lambda *a, **kw: self.fail("model should not load"))
+            with patch.dict("sys.modules", {"numpy": fake_np, "faster_whisper": fake_fw}):
+                with patch.object(tc, "decode_pcm", side_effect=RuntimeError("no audio stream")):
+                    with self.assertRaisesRegex(RuntimeError, "no audio stream"):
+                        tc.main([str(out / "no_audio.mp4"), str(out)])
+            self.assertTrue((out / ".subs-failed").exists())
+            self.assertEqual(old_sub.read_text(encoding="utf-8"), old_content)
+
 
 class TestFetchBrollThumb(unittest.TestCase):
     @staticmethod
@@ -310,6 +326,52 @@ class TestFetchBrollThumb(unittest.TestCase):
                     assets=pathlib.Path(td),
                     item_specs=["my-key=ytsearch1:a", "my_key=ytsearch1:b"],
                     extractor=lambda q: {"id": "abc", "title": "T", "channel": "C"},
+                )
+            self.assertIn("collision", str(ctx.exception).lower())
+
+    def test_f6_merges_existing_broll_meta_and_rejects_cross_run_collision(self):
+        with tempfile.TemporaryDirectory() as td:
+            assets = pathlib.Path(td)
+            def dl(url, dest):
+                self.image(dest, 1 if "vid1" in url else (2 if "vid2" in url else 3))
+
+            fb.process_items(
+                assets, ["satu=q1"],
+                extractor=lambda q: {"id": "vid1", "title": "One", "channel": "C"},
+                downloader=dl, print_fn=lambda *_: None,
+            )
+            fb.process_items(
+                assets, ["dua=q2"],
+                extractor=lambda q: {"id": "vid2", "title": "Two", "channel": "C"},
+                downloader=dl, print_fn=lambda *_: None,
+            )
+            meta = json.loads((assets / "broll_meta.json").read_text(encoding="utf-8"))
+            js = (assets / "broll_data.js").read_text(encoding="utf-8")
+            self.assertEqual(set(meta.keys()), {"satu", "dua"})
+            self.assertIn("window.BROLL_SATU =", js)
+            self.assertIn("window.BROLL_DUA =", js)
+
+            # Overwriting same key replaces that entry without dropping the other
+            fb.process_items(
+                assets, ["satu=q3"],
+                extractor=lambda q: {"id": "vid3", "title": "One Updated", "channel": "C"},
+                downloader=dl, print_fn=lambda *_: None,
+            )
+            meta2 = json.loads((assets / "broll_meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta2["satu"]["id"], "vid3")
+            self.assertEqual(meta2["dua"]["id"], "vid2")
+
+            # Cross-run JS variable collision (e.g. foo-bar vs foo_bar) is rejected before download
+            fb.process_items(
+                assets, ["foo-bar=q1"],
+                extractor=lambda q: {"id": "vid1", "title": "FB", "channel": "C"},
+                downloader=dl, print_fn=lambda *_: None,
+            )
+            with self.assertRaises(ValueError) as ctx:
+                fb.process_items(
+                    assets, ["foo_bar=q2"],
+                    extractor=lambda q: self.fail("should reject collision before extraction"),
+                    downloader=dl, print_fn=lambda *_: None,
                 )
             self.assertIn("collision", str(ctx.exception).lower())
 

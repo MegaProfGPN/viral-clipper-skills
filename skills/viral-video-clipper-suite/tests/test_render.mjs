@@ -550,3 +550,17 @@ test('P4: bundled Plus Jakarta Sans 500/700/800 + OFL.txt loads offline from any
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('F7: subtitle overlay collision reducer filters px >= 4 and ratio > 0.02 before picking max ratio', () => {
+  const src = readFileSync(RENDER_MJS, 'utf8');
+  const m = src.match(/const worstSubOv = (subFrames\.reduce\([\s\S]*?\));/);
+  assert.ok(m, 'worstSubOv reducer not found in render.mjs');
+  const evalWorst = new Function('subFrames', `return ${m[1]};`);
+  const frames = [
+    { ovOverlapRatio: 1.0, ovOverlapPx: 3 },
+    { ovOverlapRatio: 0.6, ovOverlapPx: 900 },
+  ];
+  const worst = evalWorst(frames);
+  assert.deepEqual(worst, { v: 0.6, px: 900, f: 1 });
+  assert.deepEqual(evalWorst([{ ovOverlapRatio: 1.0, ovOverlapPx: 3 }]), { v: 0, px: 0, f: 0 });
+});

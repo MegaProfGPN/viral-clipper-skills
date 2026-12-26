@@ -196,6 +196,18 @@ def stage_batch(assets: pathlib.Path):
                 shutil.rmtree(recovery, ignore_errors=True)
 
 
+def load_existing_meta(assets: pathlib.Path) -> dict:
+    """Load existing broll_meta.json if it is a readable JSON object."""
+    meta_path = assets / "broll_meta.json"
+    if not meta_path.is_file():
+        return {}
+    try:
+        data = json.loads(meta_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError, ValueError):
+        return {}
+
+
 def process_items(
     assets: pathlib.Path,
     item_specs: list[str],
@@ -214,6 +226,16 @@ def process_items(
     parsed = [parse_item_spec(arg) for arg in item_specs]
 
     # Validate & reject JS identifier collisions before downloading anything
+    existing_meta = load_existing_meta(assets) if not preview_only else {}
+    existing_vars: dict[str, str] = {}
+    for ex_key, ex_entry in existing_meta.items():
+        if not isinstance(ex_entry, dict):
+            continue
+        ex_var = ex_entry.get("var")
+        if not isinstance(ex_var, str) or not ex_var:
+            continue
+        existing_vars[ex_var] = ex_key
+
     seen_vars: dict[str, str] = {}
     validated: list[tuple[str, str, int | None, str]] = []
     for key, item_pick, query in parsed:
@@ -221,6 +243,10 @@ def process_items(
         if var_name in seen_vars:
             raise ValueError(
                 f"B-roll key collision: {key!r} and {seen_vars[var_name]!r} both map to {var_name}"
+            )
+        if var_name in existing_vars and existing_vars[var_name] != key:
+            raise ValueError(
+                f"B-roll key collision: {key!r} collides with existing key {existing_vars[var_name]!r} ({var_name})"
             )
         seen_vars[var_name] = key
         validated.append((key, var_name, item_pick, query))
@@ -285,8 +311,29 @@ def process_items(
 
 def build_batch(stage, assets, validated, extractor, default_pick, interactive,
                 downloader, min_bytes, input_fn, print_fn):
+    existing_meta = load_existing_meta(assets)
+    new_keys = {key for key, _, _, _ in validated}
+
     meta_out: dict = {}
     js_lines: list[str] = []
+
+    # Preserve existing entries (and their thumbnails) not overwritten in this run.
+    for ex_key, ex_entry in existing_meta.items():
+        if ex_key in new_keys or not isinstance(ex_entry, dict):
+            continue
+        ex_var = ex_entry.get("var")
+        ex_thumb_raw = ex_entry.get("thumb")
+        if not isinstance(ex_var, str) or not ex_var or not isinstance(ex_thumb_raw, str) or not ex_thumb_raw:
+            continue
+        ex_thumb_path = pathlib.Path(ex_thumb_raw)
+        if not ex_thumb_path.is_file():
+            fallback_path = assets / ex_thumb_path.name
+            if not fallback_path.is_file():
+                continue
+            ex_thumb_path = fallback_path
+        b64 = base64.b64encode(ex_thumb_path.read_bytes()).decode("ascii")
+        js_lines.append(f'window.{ex_var} = "data:image/jpeg;base64,{b64}";')
+        meta_out[ex_key] = ex_entry
 
     for key, var_name, item_pick, query in validated:
         info = extractor(query)
