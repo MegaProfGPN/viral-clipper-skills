@@ -6,7 +6,7 @@ description: >-
 
 # `/clipper` — Global Viral Video Clipper Launcher
 
-When triggered in **any workspace or new conversation**, follow these exact steps (Zero-Scan, hemat token):
+When triggered in **any workspace or new conversation**, follow these exact steps (Zero-Scan, token-efficient):
 
 ## Step 1 — Ensure Bundle Skills Are Present in Current Workspace
 Check for the master SKILL.md, scripts/render.mjs, ffmpeg-skill/scripts/check.py and the installed registry tool at .agents/tools/sync_skills.py. If they exist, continue to Step 2.

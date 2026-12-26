@@ -1,11 +1,11 @@
-# Indeks Skill Otomatis (`skills-index.md`)
+# Auto-Generated Skill Index (`skills-index.md`)
 
-> File ini dibuat otomatis oleh `tools/sync_skills.py`. Jangan sunting manual.
-> Jika skill yang dibutuhkan belum tercantum, jalankan `python tools/sync_skills.py`.
+> This file is generated automatically by `tools/sync_skills.py`. Do not edit manually.
+> If a needed skill is not listed, run `python tools/sync_skills.py`.
 
-**Jumlah skill:** 96
+**Total skills:** 96
 
-| Nama | Deskripsi singkat | Path |
+| Name | Short description | Path |
 | :--- | :--- | :--- |
 | `add-sfx` | Add a new sound effect to @remotion/sfx | [`add-sfx/SKILL.md`](../../add-sfx/SKILL.md) |
 | `animated-infographic` | This skill should be used when the user asks to "make an animated infographic", "create an infographic video", "build… | [`animated-infographic/SKILL.md`](../../animated-infographic/SKILL.md) |
@@ -94,7 +94,7 @@
 | `viral-captions-and-ctas` | Write captions, on-screen text, hashtags, and CTAs for short-form video that earn saves and sends without tripping… | [`viral-captions-and-ctas/SKILL.md`](../../viral-captions-and-ctas/SKILL.md) |
 | `viral-hooks` | Write and critique viral hooks for short-form video: the opening 1 to 3 seconds that decide whether anything else gets… | [`viral-hooks/SKILL.md`](../../viral-hooks/SKILL.md) |
 | `viral-instagram-reels` | Plan, write, and diagnose Instagram Reels that earn cold-audience reach. Use whenever someone wants a reels script or… | [`viral-instagram-reels/SKILL.md`](../../viral-instagram-reels/SKILL.md) |
-| `viral-video-clipper-suite` | Master skill 1 rangkap (Zero-Scan & hemat token) yang mengarahkan ke indeks otomatis `references/skills-index.md`… | [`viral-video-clipper-suite/SKILL.md`](../../viral-video-clipper-suite/SKILL.md) |
+| `viral-video-clipper-suite` | Single-entry Zero-Scan master skill routing through the auto-generated `references/skills-index.md` (maintained by… | [`viral-video-clipper-suite/SKILL.md`](../../viral-video-clipper-suite/SKILL.md) |
 | `viral-youtube-shorts` | Write and diagnose YouTube Shorts that hold attention on the Shorts Feed and route viewers into your long-form. Use… | [`viral-youtube-shorts/SKILL.md`](../../viral-youtube-shorts/SKILL.md) |
 | `wireframe-portal-title` | A wireframe portal bursts open, the title comes through, then its letters swap into a second phrase. HyperFrames… | [`wireframe-portal-title/SKILL.md`](../../wireframe-portal-title/SKILL.md) |
 | `youtube-clipper` | YouTube 视频智能剪辑工具。下载视频和字幕，AI 分析生成精细章节（几分钟级别）， 用户选择片段后自动剪辑、翻译字幕为中英双语、烧录字幕到视频，并生成总结文案。 使用场景：当用户需要剪辑 YouTube… | [`youtube-clipper/SKILL.md`](../../youtube-clipper/SKILL.md) |
