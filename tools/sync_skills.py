@@ -30,20 +30,21 @@ MAX_DESC_LEN = 1024
 SCRIPT_EXTS = {".py", ".js", ".mjs", ".cjs", ".ps1", ".sh", ".bat", ".cmd", ".ts"}
 
 # Unambiguous debug, cache, temp, and secret artifacts stripped automatically on skill add/hash/list.
-# Media assets (.mp4/.wav/.mp3) and env templates (.env.example/.sample/.template) are preserved.
+# Media assets and env templates (.env.example/.sample/.template) are preserved.
 IGNORE_DIRS = {".git", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 IGNORE_EXTS = {".pyc", ".pyo", ".pyd", ".log", ".tmp", ".bak", ".swp", ".swo"}
-IGNORE_FILES = {".DS_Store", "Thumbs.db"}
-IGNORE_PREFIXES = (".sync-", ".candidate-", ".broll-")
+IGNORE_FILES = {".ds_store", "thumbs.db"}
+IGNORE_PREFIXES = (".sync-", ".candidate-", ".broll-", ".subs-")
 ENV_TEMPLATE_NAMES = {".env.example", ".env.sample", ".env.template"}
 
 
 def is_ignored_name(name: str) -> bool:
-    if name in IGNORE_DIRS or name in IGNORE_FILES or name.startswith(IGNORE_PREFIXES):
+    lower = name.casefold()
+    if lower in IGNORE_DIRS or lower in IGNORE_FILES or lower.startswith(IGNORE_PREFIXES):
         return True
-    if (name == ".env" or name.startswith(".env.")) and name not in ENV_TEMPLATE_NAMES:
+    if (lower == ".env" or lower.startswith(".env.")) and lower not in ENV_TEMPLATE_NAMES:
         return True
-    return pathlib.PurePath(name).suffix.lower() in IGNORE_EXTS
+    return pathlib.PurePath(lower).suffix in IGNORE_EXTS
 
 
 def is_ignored_rel(rel_path: pathlib.Path) -> bool:
@@ -63,14 +64,82 @@ def find_debug_artifacts(skills_dir: pathlib.Path) -> list[str]:
         return found
     for p in sorted(skills_dir.rglob("*")):
         rel = p.relative_to(skills_dir)
+        lower_parts = tuple(part.casefold() for part in rel.parts)
         # Skip Python bytecode caches created during normal local test execution
-        if any(part in ("__pycache__", ".git") for part in rel.parts) or p.suffix.lower() in (".pyc", ".pyo", ".pyd"):
+        if any(part in ("__pycache__", ".git") for part in lower_parts) or p.suffix.casefold() in (".pyc", ".pyo", ".pyd"):
             continue
-        if p.is_dir() and p.name in IGNORE_DIRS:
+        if p.is_dir() and p.name.casefold() in IGNORE_DIRS:
             found.append(f"Debug/vendor directory in skills/: {rel.as_posix()}/")
-        elif p.is_file() and not any(part in IGNORE_DIRS for part in rel.parts[:-1]) and is_ignored_name(p.name):
+        elif p.is_file() and not any(part in IGNORE_DIRS for part in lower_parts[:-1]) and is_ignored_name(p.name):
             found.append(f"Debug/secret artifact in skills/: {rel.as_posix()}")
     return found
+
+
+def find_gitignored_skill_assets(
+    repo_root: pathlib.Path,
+    skills_dir: pathlib.Path,
+    candidate_name: str | None = None,
+    candidate_stage: pathlib.Path | None = None,
+) -> list[str]:
+    """Return skill files that Git would silently omit via .gitignore."""
+    if not (repo_root / ".git").exists():
+        return []
+    try:
+        rel_skills = skills_dir.resolve().relative_to(repo_root.resolve())
+    except ValueError:
+        return []
+    if not shutil.which("git"):
+        return []
+
+    check_paths: list[str] = []
+    if candidate_name is not None and candidate_stage is not None:
+        for p in sorted(candidate_stage.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(candidate_stage)
+            if is_ignored_rel(rel):
+                continue
+            check_paths.append((rel_skills / candidate_name / rel).as_posix())
+    else:
+        for entry in sorted(skills_dir.iterdir(), key=lambda x: x.name.lower()):
+            if not entry.is_dir() or entry.name.startswith("."):
+                continue
+            skill_md = entry / "SKILL.md"
+            if not skill_md.exists():
+                continue
+            text = skill_md.read_text(encoding="utf-8-sig", errors="replace")
+            cleaned = strip_code_spans(text)
+            for lm in re.finditer(r"\[[^\]]+\]\((?!https?://|#|mailto:)([^)]+)\)", cleaned):
+                raw_target = lm.group(1).strip()
+                if raw_target.startswith("<") and raw_target.endswith(">"):
+                    raw_target = raw_target[1:-1].strip()
+                target = raw_target.split()[0] if raw_target else ""
+                target = target.split("#", 1)[0].split("?", 1)[0]
+                if not target:
+                    continue
+                resolved = (skill_md.parent / target).resolve()
+                if resolved.is_file():
+                    try:
+                        rel = resolved.relative_to(repo_root.resolve())
+                    except ValueError:
+                        continue
+                    if not is_ignored_rel(rel):
+                        check_paths.append(rel.as_posix())
+
+    if not check_paths:
+        return []
+    # Deduplicate while keeping order
+    check_paths = list(dict.fromkeys(check_paths))
+    res = subprocess.run(
+        ["git", "-C", str(repo_root), "check-ignore", "-z", "--stdin"],
+        input=("\0".join(check_paths) + "\0").encode("utf-8"),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if res.returncode not in (0, 1):
+        return []
+    ignored = [p for p in res.stdout.decode("utf-8", errors="replace").split("\0") if p]
+    return ignored
 
 
 def detect_skills_dir(repo_root: pathlib.Path, explicit: str | None = None) -> pathlib.Path:
@@ -345,6 +414,12 @@ def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: boo
 
     if check_only:
         errors.extend(find_debug_artifacts(skills_dir))
+        repo_root = skills_dir.resolve().parent
+        for ig in find_gitignored_skill_assets(repo_root, skills_dir):
+            errors.append(
+                f"Git-ignored distribution asset linked in SKILL.md: {ig} "
+                "(move under assets/sfx/ or add a narrow .gitignore exception)"
+            )
         if not index_path.exists():
             errors.append(f"Index file missing: {index_path} (run: python tools/sync_skills.py)")
         else:
@@ -482,6 +557,12 @@ def cmd_add(
                 errors.append(f"Duplicate skill name: {skill_name}")
             for link in find_broken_relative_links(stage / "SKILL.md", text):
                 errors.append(f"Broken relative link in {skill_name}/SKILL.md -> {link}")
+            repo_root = skills_dir.resolve().parent
+            for ig in find_gitignored_skill_assets(repo_root, skills_dir, skill_name, stage):
+                errors.append(
+                    f"Asset would be ignored by Git: {ig} "
+                    "(remove local export, place small SFX in assets/sfx/, or add a narrow .gitignore exception)"
+                )
             if errors:
                 for error in errors:
                     print_fn(f"ERROR: {error}")

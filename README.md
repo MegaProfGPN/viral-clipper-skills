@@ -95,7 +95,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Export or validation failed' }
 ```
 
 - Direct MP4, MOV and WebM exports always check B-roll coverage and text bounds. --no-subs skips only the subtitle layer. Every requested subtitle phrase must have a valid time range and appear in at least one frame. A final tail of up to one frame is tolerated.
-- A refresh creates assets/.broll-failed before the first download and clears it only after success. A cancellation also leaves the marker. Run only one refresh at a time per assets directory.
+- A refresh creates assets/.broll-failed before the first download and clears it only after success. A cancellation also leaves the marker. Run only one refresh at a time per assets directory. To inspect thumbnails visually before publishing `broll_data.js`, run `fetch_broll_thumb.py` with `--preview` (saves candidate JPEGs to `assets/.broll-preview/` without touching live manifests), review them, then re-run without `--preview`.
+- Transcription writes `transcript.json`, `sub_phrases.json`, and `sub_data.js` as one atomic batch guarded by `.subs-failed` and `.subs-recovery-*/previous`. Subtitled renders are blocked while `.subs-failed` exists (`--no-subs` still works).
 - If rollback fails, the error lists the files requiring recovery. Close applications holding the files open. Recover from the reported assets/.broll-recovery-*/previous directory and verify both manifests and JPEGs together. Retry the complete batch, or clear the marker manually only after verifying the restored batch.
 - Compression converts SDR pixels to BT.709. When color tags are missing, the script warns and uses the single recognized standard or BT.709; pass `-UntaggedColor smpte170m` or `bt470bg` to override. A BT.2020 matrix with missing transfer or primaries is rejected before any fallback. Confirm the source profile and normalize to SDR first. HDR footage needs tone mapping.
 - If the validator script is missing, pass `-CheckScript` with the correct path. `-SkipCheck` produces an unchecked output with an explicit warning.
@@ -113,6 +114,8 @@ git push origin main
 ```
 
 Confirm both `add` and `--check` succeed before committing. Re-run the installer to copy newly added skills, then regenerate the workspace index. Invalid candidates are rejected without modifying the index or lockfile.
+
+Local media exports (`*.mp4`, `*.wav`, `*.mp3`, etc.) remain gitignored across the repo. Small distributable SFX assets belong under `skills/<skill-name>/assets/sfx/` (`.wav`/`.mp3` are narrowly un-ignored there). `sync_skills.py add` and `--check` reject any skill file that `.gitignore` would silently omit from `git add skills/`. Verify packaged contents from the Git index with `git ls-files skills/<skill-name>/`.
 
 ---
 

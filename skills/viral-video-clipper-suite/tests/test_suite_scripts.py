@@ -117,6 +117,81 @@ class TestTranscribeClip(unittest.TestCase):
         parsed = json.loads(js[len("window.SUBS = "):].rstrip(";\n "))
         self.assertEqual(parsed, phrases)
 
+    def test_e3_batch_rollback_on_each_write_failure_and_ctrl_c(self):
+        old_tx = {"duration": 1.0, "fps": 30, "words": [{"text": "Lama", "start": 0.1, "end": 0.5}]}
+        old_ph = [{"start": 0.1, "end": 0.5, "words": [["Lama", 0.1]]}]
+        new_tx = {"duration": 1.0, "fps": 30, "words": [{"text": "Baru", "start": 0.1, "end": 0.5}]}
+        new_ph = [{"start": 0.1, "end": 0.5, "words": [["Baru", 0.1]]}]
+
+        def snapshot(d):
+            return {n: (d / n).read_bytes() for n in ("transcript.json", "sub_phrases.json", "sub_data.js")}
+
+        # Write failure on each of the 3 staged files leaves old batch intact and sets .subs-failed
+        for target_name in ("transcript.json", "sub_phrases.json", "sub_data.js"):
+            with self.subTest(fail_on=target_name), tempfile.TemporaryDirectory() as td:
+                out = pathlib.Path(td)
+                tc.write_transcript_batch(out, old_tx, old_ph)
+                before = snapshot(out)
+
+                def failing_writer(path, text, bad=target_name):
+                    if path.name == bad:
+                        raise PermissionError(f"locked {bad}")
+                    path.write_text(text, encoding="utf-8")
+
+                with self.assertRaises(PermissionError):
+                    tc.write_transcript_batch(out, new_tx, new_ph, writer=failing_writer)
+                self.assertEqual(snapshot(out), before)
+                self.assertTrue((out / ".subs-failed").is_file())
+
+                # Retry succeeds and clears .subs-failed atomically
+                tc.write_transcript_batch(out, new_tx, new_ph)
+                self.assertFalse((out / ".subs-failed").exists())
+                self.assertIn("Baru", (out / "transcript.json").read_text(encoding="utf-8"))
+                self.assertIn("Baru", (out / "sub_data.js").read_text(encoding="utf-8"))
+
+        # Ctrl+C (KeyboardInterrupt) mid-replace rolls back all files and leaves .subs-failed
+        with tempfile.TemporaryDirectory() as td:
+            out = pathlib.Path(td)
+            tc.write_transcript_batch(out, old_tx, old_ph)
+            before = snapshot(out)
+            real_replace = tc.os.replace
+
+            def interrupt_js(src, dest):
+                if pathlib.Path(dest) == out / "sub_data.js":
+                    raise KeyboardInterrupt()
+                real_replace(src, dest)
+
+            with patch.object(tc.os, "replace", side_effect=interrupt_js):
+                with self.assertRaises(KeyboardInterrupt):
+                    tc.write_transcript_batch(out, new_tx, new_ph)
+            self.assertEqual(snapshot(out), before)
+            self.assertTrue((out / ".subs-failed").exists())
+
+        # Failed rollback keeps .subs-recovery-*/previous and prints recovery location to stderr
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as td:
+            out = pathlib.Path(td)
+            tc.write_transcript_batch(out, old_tx, old_ph)
+            real_replace = tc.os.replace
+
+            def locked_rollback(src, dest):
+                dest_p = pathlib.Path(dest)
+                src_p = pathlib.Path(src)
+                if dest_p == out / "sub_data.js":
+                    raise PermissionError("publish failed")
+                if src_p.parent.name == "previous" and dest_p == out / "transcript.json":
+                    raise PermissionError("restore locked")
+                real_replace(src, dest)
+
+            log = io.StringIO()
+            with patch.object(tc.os, "replace", side_effect=locked_rollback), contextlib.redirect_stderr(log):
+                with self.assertRaisesRegex(PermissionError, "publish failed"):
+                    tc.write_transcript_batch(out, new_tx, new_ph)
+            saved, = out.glob(".subs-recovery-*/previous/transcript.json")
+            self.assertIn("Lama", saved.read_text(encoding="utf-8"))
+            self.assertIn(str(saved.parent.resolve()), log.getvalue())
+            self.assertTrue((out / ".subs-failed").exists())
+
 
 class TestFetchBrollThumb(unittest.TestCase):
     @staticmethod
@@ -379,6 +454,27 @@ class TestFetchBrollThumb(unittest.TestCase):
                 self.image(temp, seed=9)
             fb.download_best_thumb(["bad-http", "good"], dest, downloader=download)
             self.assertTrue(dest.exists())
+
+    def test_note2_preview_mode_does_not_publish_broll_data_js(self):
+        with tempfile.TemporaryDirectory() as td:
+            assets = pathlib.Path(td)
+            (assets / "broll_data.js").write_text('window.BROLL_OLD = "keep";\n', encoding="utf-8")
+            (assets / "broll_meta.json").write_text('{"old": {}}\n', encoding="utf-8")
+            meta, js_lines = fb.process_items(
+                assets=assets,
+                item_specs=["new-clip=ytsearch1:demo"],
+                extractor=lambda q: {"id": "vid1", "title": "Preview Title", "channel": "Chan"},
+                downloader=lambda url, dest: self.image(dest, seed=11),
+                preview_only=True,
+                print_fn=lambda *args: None,
+            )
+            self.assertEqual(js_lines, [])
+            self.assertIn("new-clip", meta)
+            self.assertTrue((assets / ".broll-preview" / "new_clip.jpg").is_file())
+            self.assertTrue((assets / ".broll-preview" / "preview_meta.json").is_file())
+            # Live manifests must stay untouched and no .broll-failed marker created
+            self.assertEqual((assets / "broll_data.js").read_text(encoding="utf-8"), 'window.BROLL_OLD = "keep";\n')
+            self.assertFalse((assets / ".broll-failed").exists())
 
 
 if __name__ == "__main__":
