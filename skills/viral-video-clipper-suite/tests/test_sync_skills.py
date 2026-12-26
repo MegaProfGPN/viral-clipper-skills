@@ -219,6 +219,60 @@ class TestSyncSkills(unittest.TestCase):
             lock_base = repo_root.parent if repo_root.name == ".agents" else repo_root
             self.assertEqual(lock_base, workspace.resolve())
 
+    def test_add_strips_debug_artifacts_and_preserves_env_example(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            skills = root / "skills"
+            index = skills / "viral-video-clipper-suite" / "references" / "skills-index.md"
+            lock = root / "skills-lock.json"
+            make_skill(skills, "viral-video-clipper-suite", "viral-video-clipper-suite", "Suite.")
+            self.assertEqual(ss.cmd_sync(skills, index, False), 0)
+
+            src = make_skill(root / "incoming", "clean-skill", "clean-skill", "Clean onboarding test.")
+            (src / ".env.example").write_text("API_KEY=changeme\n", encoding="utf-8")
+            (src / ".env").write_text("API_KEY=secret\n", encoding="utf-8")
+            (src / ".env.local").write_text("TOKEN=secret\n", encoding="utf-8")
+            (src / "debug.log").write_text("trace\n", encoding="utf-8")
+            (src / "scratch.tmp").write_text("tmp\n", encoding="utf-8")
+            (src / "old.bak").write_text("bak\n", encoding="utf-8")
+            (src / ".DS_Store").write_bytes(b"\x00")
+            (src / "Thumbs.db").write_bytes(b"\x00")
+            for bad_dir in ("__pycache__", ".pytest_cache", "node_modules", ".venv"):
+                (src / bad_dir).mkdir()
+                (src / bad_dir / "junk.txt").write_text("junk", encoding="utf-8")
+
+            self.assertEqual(ss.cmd_add(str(src), skills, index, lock, assume_yes=True), 0)
+            dest = skills / "clean-skill"
+            self.assertTrue((dest / "SKILL.md").exists())
+            self.assertTrue((dest / ".env.example").exists())
+            for bad in (".env", ".env.local", "debug.log", "scratch.tmp", "old.bak", ".DS_Store", "Thumbs.db",
+                        "__pycache__", ".pytest_cache", "node_modules", ".venv"):
+                self.assertFalse((dest / bad).exists(), f"{bad} should not be copied")
+            self.assertEqual(ss.cmd_sync(skills, index, True), 0)
+
+    def test_check_flags_debug_artifacts_in_skills_dir(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            skills = root / "skills"
+            index = skills / "viral-video-clipper-suite" / "references" / "skills-index.md"
+            s = make_skill(skills, "viral-video-clipper-suite", "viral-video-clipper-suite", "Suite.")
+            (s / ".env.example").write_text("OK=1\n", encoding="utf-8")
+            (s / "__pycache__").mkdir()
+            (s / "__pycache__" / "mod.cpython-313.pyc").write_bytes(b"pyc")
+            self.assertEqual(ss.cmd_sync(skills, index, False), 0)
+            self.assertEqual(ss.cmd_sync(skills, index, True), 0)
+
+            (s / "debug.log").write_text("leftover\n", encoding="utf-8")
+            self.assertEqual(ss.cmd_sync(skills, index, True), 1)
+            (s / "debug.log").unlink()
+
+            (s / ".env").write_text("SECRET=1\n", encoding="utf-8")
+            self.assertEqual(ss.cmd_sync(skills, index, True), 1)
+            (s / ".env").unlink()
+
+            (s / ".pytest_cache").mkdir()
+            self.assertEqual(ss.cmd_sync(skills, index, True), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
