@@ -1121,9 +1121,21 @@ def cmd_sync(
         return 0
 
     if errors:
+        # When an index already exists (e.g. copied from the bundle into a partial
+        # -Pack workspace), refresh it from folders that actually exist with readable
+        # frontmatter so stale ghost entries never remain, while still exiting 1.
+        # Keep bootstrap (rebuilding=True) untouched and never rewrite CREDITS on error.
+        if not rebuilding and index_path.exists():
+            atomic_write(index_path, expected.encode("utf-8"))
         print(f"SYNC FAILED ({len(errors)} issues):", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
+        if not rebuilding and index_path.exists():
+            print(
+                f"NOTE: Refreshed {index_path} from {len(records)} readable skill folder(s); "
+                "fix the issue(s) above so --check passes.",
+                file=sys.stderr,
+            )
         return 1
 
     credits_missing_before = credits_path is not None and not credits_path.exists()

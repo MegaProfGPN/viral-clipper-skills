@@ -1139,6 +1139,35 @@ class TestSyncSkills(unittest.TestCase):
             self.assertFalse(lock.exists())
             self.assertEqual(index.read_bytes(), index_before)
 
+    def test_f2_sync_refreshes_stale_index_even_with_broken_skill_and_preserves_credits(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            skills = root / "skills"
+            make_skill(skills, ss.SUITE_NAME, ss.SUITE_NAME, "Master suite.")
+            make_skill(skills, "my-skill", "my-skill", "Valid frontmatter with broken link.", "[bad](./missing.md)")
+            index = ss.detect_index_path(skills)
+            index.parent.mkdir(parents=True, exist_ok=True)
+            index.write_text("**Total skills:** 999\n| `ghost` | old | [`ghost/SKILL.md`](../../ghost/SKILL.md) |\n", encoding="utf-8")
+            credits = root / "docs" / "CREDITS.md"
+            credits.parent.mkdir(parents=True)
+            original_credits = "# Original Credits\n"
+            credits.write_text(original_credits, encoding="utf-8")
+
+            # Sync refreshes existing index from readable folders, leaves CREDITS untouched, and still exits 1
+            rc = ss.cmd_sync(skills, index, check_only=False, credits_path=credits)
+            self.assertEqual(rc, 1)
+            idx_text = index.read_text(encoding="utf-8")
+            self.assertIn("**Total skills:** 2", idx_text)
+            self.assertIn("`my-skill`", idx_text)
+            self.assertNotIn("ghost", idx_text)
+            self.assertEqual(credits.read_text(encoding="utf-8"), original_credits)
+
+            # --check still fails without mutating a stale index
+            stale_text = idx_text + "\nstale\n"
+            index.write_text(stale_text, encoding="utf-8")
+            self.assertEqual(ss.cmd_sync(skills, index, check_only=True, credits_path=credits), 1)
+            self.assertEqual(index.read_text(encoding="utf-8"), stale_text)
+
 
 if __name__ == "__main__":
     unittest.main()
