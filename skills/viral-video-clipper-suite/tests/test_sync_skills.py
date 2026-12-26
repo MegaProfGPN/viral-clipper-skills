@@ -248,6 +248,8 @@ class TestSyncSkills(unittest.TestCase):
             for bad in (".env", ".env.local", "debug.log", "scratch.tmp", "old.bak", ".DS_Store", "Thumbs.db",
                         "__pycache__", ".pytest_cache", "node_modules", ".venv"):
                 self.assertFalse((dest / bad).exists(), f"{bad} should not be copied")
+            lock_data = json.loads(lock.read_text(encoding="utf-8"))
+            self.assertEqual(lock_data["skills"]["clean-skill"]["source"], "local:clean-skill")
             self.assertEqual(ss.cmd_sync(skills, index, True), 0)
 
     def test_check_flags_debug_artifacts_in_skills_dir(self):
