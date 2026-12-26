@@ -124,6 +124,7 @@ function Invoke-WorkspaceSync([string]$WorkspaceRoot, [string]$ToolPath) {
         Write-Warning "Automatic workspace index sync failed: $($_.Exception.Message)`n$manualHint"
     } finally {
         $ErrorActionPreference = $prevEAP
+        $global:LASTEXITCODE = 0
         Pop-Location
     }
 }
@@ -269,8 +270,12 @@ if ($PSCmdlet.ParameterSetName -eq 'Local') {
             if ($UpdateCore) { $forwardArgs['UpdateCore'] = $true }
             if ($Repair) { $forwardArgs['Repair'] = $true }
             if ($Pack -ne 'all') { $forwardArgs['Pack'] = $Pack }
+            $global:LASTEXITCODE = 0
             & $cloneInstaller @forwardArgs
-            if ($LASTEXITCODE -ne 0) { throw "Bundle installer exited with code $LASTEXITCODE" }
+            if (-not $?) {
+                $childCode = if ($LASTEXITCODE -ne 0) { $LASTEXITCODE } else { 1 }
+                throw "Bundle installer exited with code $childCode"
+            }
         } finally {
             Remove-ExclusiveTempDir -DirPath $checkout.FullName -ExpectedFullPath $expectedPath
         }
