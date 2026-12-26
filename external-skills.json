@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "note": "Optional third-party skills excluded from the core bundle due to copyleft, non-commercial, or missing upstream licenses. Never installed automatically by install.ps1. Use tools/fetch_external_skill.py to review terms and download directly from upstream.",
+  "skills": {
+    "manimgl-best-practices": {
+      "commit": "cef045011722d285692e3381d12d4d637da56e18",
+      "license": "CC BY-NC-SA 4.0",
+      "reason": "Non-Commercial and ShareAlike license restriction (adapts 3Blue1Brown / Grant Sanderson material).",
+      "skillPath": "skills/manimgl-best-practices/SKILL.md",
+      "source": "adithya-s-k/manim_skill",
+      "sourceType": "github",
+      "terms": "Non-commercial use only; derivatives must be licensed under CC BY-NC-SA 4.0 with attribution."
+    },
+    "openchatcut": {
+      "commit": "bd3c5f12d8d0fe60f138fd38145ee84792f8fa5b",
+      "license": "AGPL-3.0",
+      "reason": "Strong network copyleft license (AGPL-3.0; adapted from ChatCut-Inc/agent-plugin per NOTICE.md).",
+      "skillPath": "skills/openchatcut/SKILL.md",
+      "source": "0xsline/OpenChatCut",
+      "sourceType": "github",
+      "terms": "Copyleft obligations apply to redistribution and network use; full source and notices must be preserved under AGPL-3.0."
+    },
+    "remotion-best-practices": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-best-practices/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-captions": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-captions/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-create": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-create/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-docs": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-docs/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-elements": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-elements/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-interactivity": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-interactivity/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-license": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-license/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-maps": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-maps/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-markup": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-markup/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-multimedia": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-multimedia/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-render": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-render/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-saas": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-saas/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-studio": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-studio/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "remotion-upgrade": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository remotion-dev/skills had no LICENSE file at the pinned commit.",
+      "skillPath": "skills/remotion-upgrade/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from Remotion before redistributing or using beyond GitHub TOS."
+    },
+    "super-video-maker": {
+      "commit": "3fec4aa66a1d4f8b249746eabc372547f67bba5c",
+      "license": "No upstream license (All Rights Reserved)",
+      "reason": "Upstream repository Bomx/OpenVideo had no LICENSE file at the pinned commit.",
+      "skillPath": "SKILL.md",
+      "source": "Bomx/OpenVideo",
+      "sourceType": "github",
+      "terms": "All rights reserved by default; obtain explicit permission from the upstream author before redistributing or using beyond GitHub TOS."
+    }
+  }
+}

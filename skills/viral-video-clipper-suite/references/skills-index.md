@@ -3,7 +3,7 @@
 > This file is generated automatically by `tools/sync_skills.py`. Do not edit manually.
 > If a needed skill is not listed, run `python tools/sync_skills.py`.
 
-**Total skills:** 96
+**Total skills:** 79
 
 | Name | Short description | Path |
 | :--- | :--- | :--- |
@@ -46,7 +46,6 @@
 | `lower-thirds` | Make animated lower thirds and other broadcast overlays (name straps, corner bugs, subscribe reminders, scripture or… | [`lower-thirds/SKILL.md`](../../lower-thirds/SKILL.md) |
 | `manim-composer` | Trigger when: (1) User wants to create an educational/explainer video, (2) User has a vague concept they want… | [`manim-composer/SKILL.md`](../../manim-composer/SKILL.md) |
 | `manimce-best-practices` | Trigger when: (1) User mentions "manim" or "Manim Community" or "ManimCE", (2) Code contains `from manim import *`… | [`manimce-best-practices/SKILL.md`](../../manimce-best-practices/SKILL.md) |
-| `manimgl-best-practices` | Trigger when: (1) User mentions "manimgl" or "ManimGL" or "3b1b manim", (2) Code contains `from manimlib import *`… | [`manimgl-best-practices/SKILL.md`](../../manimgl-best-practices/SKILL.md) |
 | `media-use` | Get or make any media for a HyperFrames video - music, sound effects, images, icons, logos, voiceover, avatar and… | [`media-use/SKILL.md`](../../media-use/SKILL.md) |
 | `moneyprinterturbo-video` | Use this skill whenever the user wants to create a finished video from a topic, title, idea, prompt, or script with… | [`moneyprinterturbo-video/SKILL.md`](../../moneyprinterturbo-video/SKILL.md) |
 | `motion-art-direction` | This skill should be used when the user asks to "direct a motion graphics video", "do creative/art direction for a… | [`motion-art-direction/SKILL.md`](../../motion-art-direction/SKILL.md) |
@@ -55,27 +54,12 @@
 | `motion-doctrine` | GATEWAY — load FIRST before composing any HyperFrames animation or video. The high-level motion law that makes a… | [`motion-doctrine/SKILL.md`](../../motion-doctrine/SKILL.md) |
 | `motion-effects` | Build any of 16 premium motion effects from scratch in your own brand, as one 8-second looping HTML file with… | [`motion-effects/SKILL.md`](../../motion-effects/SKILL.md) |
 | `no-slop-motion` | Make a launch film, brand film, product announcement or promo video for a company that looks directed, not… | [`no-slop-motion/SKILL.md`](../../no-slop-motion/SKILL.md) |
-| `openchatcut` | Connect an MCP-capable coding agent to OpenChatCut and edit local video projects. Use when the user asks to install… | [`openchatcut/SKILL.md`](../../openchatcut/SKILL.md) |
 | `openshorts` | Turn long videos (podcasts, webinars, streams) into vertical 9:16 clips with subtitles, re-cut them, and publish them… | [`openshorts/SKILL.md`](../../openshorts/SKILL.md) |
 | `openverse-sfx` | Add a licensed soundtrack to any video for $0 with beat-matched music, Openverse sound effects, -16 LUFS mastering… | [`openverse-sfx/SKILL.md`](../../openverse-sfx/SKILL.md) |
 | `orbit-card` | A single feature card orbits a dot sphere on approved Blender camera motion. HyperFrames block, 1920×1080, 10s, 4… | [`orbit-card/SKILL.md`](../../orbit-card/SKILL.md) |
 | `particle-system` | This skill should be used when the user asks to "build a particle system", "make confetti/snow/smoke/sparks", "create… | [`particle-system/SKILL.md`](../../particle-system/SKILL.md) |
 | `reference-to-motion` | Turn references you admire into a scene-by-scene Claude Motion prompt for your own topic and brand. Takes a video for… | [`reference-to-motion/SKILL.md`](../../reference-to-motion/SKILL.md) |
-| `remotion-best-practices` | Router for all Remotion skills | [`remotion-best-practices/SKILL.md`](../../remotion-best-practices/SKILL.md) |
-| `remotion-captions` | Transcribing, displaying and animating captions | [`remotion-captions/SKILL.md`](../../remotion-captions/SKILL.md) |
-| `remotion-create` | Create a new Remotion video | [`remotion-create/SKILL.md`](../../remotion-create/SKILL.md) |
-| `remotion-docs` | Search Remotion documentation | [`remotion-docs/SKILL.md`](../../remotion-docs/SKILL.md) |
-| `remotion-elements` | Installs Elements, reusable video components such as titles, backgrounds, charts and caption styles, into a Remotion… | [`remotion-elements/SKILL.md`](../../remotion-elements/SKILL.md) |
-| `remotion-interactivity` | Structures Remotion markup so layers, timing and styles are editable in Remotion Studio. Use when writing a new… | [`remotion-interactivity/SKILL.md`](../../remotion-interactivity/SKILL.md) |
-| `remotion-license` | Answer Remotion licensing questions, open checkout for a configured license, and manage project members and invitations. | [`remotion-license/SKILL.md`](../../remotion-license/SKILL.md) |
-| `remotion-maps` | Remotion Map animation knowledge | [`remotion-maps/SKILL.md`](../../remotion-maps/SKILL.md) |
-| `remotion-markup` | Content, animation and effects best practices | [`remotion-markup/SKILL.md`](../../remotion-markup/SKILL.md) |
-| `remotion-multimedia` | Interacting with Mediabunny | [`remotion-multimedia/SKILL.md`](../../remotion-multimedia/SKILL.md) |
-| `remotion-render` | Export a Remotion video, still image, or editable OpenTimelineIO timeline | [`remotion-render/SKILL.md`](../../remotion-render/SKILL.md) |
-| `remotion-saas` | Build an app with Remotion | [`remotion-saas/SKILL.md`](../../remotion-saas/SKILL.md) |
-| `remotion-studio` | Preview a Remotion video | [`remotion-studio/SKILL.md`](../../remotion-studio/SKILL.md) |
 | `remotion-to-hyperframes` | Bring existing video code or footage into HyperFrames and verify it frame by frame against the original - Remotion… | [`remotion-to-hyperframes/SKILL.md`](../../remotion-to-hyperframes/SKILL.md) |
-| `remotion-upgrade` | Upgrade Remotion, and related packages | [`remotion-upgrade/SKILL.md`](../../remotion-upgrade/SKILL.md) |
 | `remotion-video` | This skill should be used when the user asks to "make a video with Remotion", "create a programmatic/data-driven video… | [`remotion-video/SKILL.md`](../../remotion-video/SKILL.md) |
 | `repo-launch-video` | Make a short launch or release video for a software project from its own repository. Reads the README, package… | [`repo-launch-video/SKILL.md`](../../repo-launch-video/SKILL.md) |
 | `reverse-any-video` | Rebuild any video file as an editable HyperFrames project - motion graphics, talking heads, live action or… | [`reverse-any-video/SKILL.md`](../../reverse-any-video/SKILL.md) |
@@ -85,7 +69,6 @@
 | `slideshow` | Build a HyperFrames slideshow to present live - slides, fragment reveals, branching hotspots and presenter mode with… | [`slideshow/SKILL.md`](../../slideshow/SKILL.md) |
 | `soundtrack` | This skill should be used when the user asks to "add music to the animation", "make the music in code", "synthesize a… | [`soundtrack/SKILL.md`](../../soundtrack/SKILL.md) |
 | `style-sampling` | Make a new episode in a proven video style - Collage Explainer, Finance Explainer, Animated Science Explainer, 3D… | [`style-sampling/SKILL.md`](../../style-sampling/SKILL.md) |
-| `super-video-maker` | End-to-end AI video production skill for agentic frameworks. Use when the user asks to make, edit, repurpose, caption… | [`super-video-maker/SKILL.md`](../../super-video-maker/SKILL.md) |
 | `talking-head-b-roll` | Add b-roll motion graphics to a talking-head video. Transcribes the recording with word timings, decides line by line… | [`talking-head-b-roll/SKILL.md`](../../talking-head-b-roll/SKILL.md) |
 | `threejs-animation` | This skill should be used when the user asks to "build a 3D hero section or WebGL background", "animate a Three.js… | [`threejs-animation/SKILL.md`](../../threejs-animation/SKILL.md) |
 | `tiktok-captions` | Creates TikTok video scripts, SEO captions, 9:16 safe-zone layouts, and organic-to-Spark-Ads hooks when optimizing For… | [`tiktok-captions/SKILL.md`](../../tiktok-captions/SKILL.md) |

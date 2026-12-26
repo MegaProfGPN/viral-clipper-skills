@@ -296,20 +296,20 @@
       "source": "adithya-s-k/manim_skill",
       "sourceType": "github"
     },
-    "manimgl-best-practices": {
-      "commit": "cef045011722d285692e3381d12d4d637da56e18",
-      "computedHash": "8523911931b818f8d4d927e527b54ec1049292a0bf899e0544805264a2e64360",
-      "installMode": "copy",
-      "skillPath": "skills/manimgl-best-practices/SKILL.md",
-      "source": "adithya-s-k/manim_skill",
-      "sourceType": "github"
-    },
     "media-use": {
       "commit": "2d7ee509f605c30634f6eafbd4c8fce22134e7ea",
       "computedHash": "6381fbc619748791807da6e4e5409d1bf7821fb60c0d26888c8563747988b764",
       "installMode": "copy",
       "skillPath": "skills/media-use/SKILL.md",
       "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "moneyprinterturbo-video": {
+      "commit": "ab566a2129f54bf7322336db095a933ef5833daa",
+      "computedHash": "934e49d45f037bc4016f2f7239411fa0fe559d434832ff36cfd3261f1a1085c3",
+      "installMode": "copy",
+      "skillPath": "docs/skill/SKILL.md",
+      "source": "harry0703/MoneyPrinterTurbo",
       "sourceType": "github"
     },
     "motion-art-direction": {
@@ -352,12 +352,20 @@
       "source": "charlie947/motion-graphics-skills",
       "sourceType": "github"
     },
-    "openchatcut": {
-      "commit": "bd3c5f12d8d0fe60f138fd38145ee84792f8fa5b",
-      "computedHash": "bcbcf2d20e9f3f53d3cbb189bbb3ceb00a71d3817a058c0f7f206aaac59483a0",
+    "no-slop-motion": {
+      "commit": "dc4896d2012760f81af5a24b064a883ba271211f",
+      "computedHash": "f1663b90b7b2b46ee75a42efeff6f2a4019ea3b1d1db0542423a6fa499209dea",
       "installMode": "copy",
-      "skillPath": "skills/openchatcut/SKILL.md",
-      "source": "0xsline/OpenChatCut",
+      "skillPath": "skills/no-slop-motion/SKILL.md",
+      "source": "ferndesk/no-slop-motion",
+      "sourceType": "github"
+    },
+    "openshorts": {
+      "commit": "a599e9a34ae8973fe7d9210eff001d063e6bebad",
+      "computedHash": "c49a1ea61b86622b8902b644cc85632359fab94c0794004422fbc224562e5191",
+      "installMode": "copy",
+      "skillPath": "skills/openshorts/SKILL.md",
+      "source": "mutonby/openshorts",
       "sourceType": "github"
     },
     "openverse-sfx": {
@@ -392,124 +400,12 @@
       "source": "charlie947/motion-graphics-skills",
       "sourceType": "github"
     },
-    "remotion-best-practices": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "f4dfae9c1b7d3ae4af86983b706fbbeb539e9b771927d86daf0541d55186135e",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-best-practices/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-captions": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "a688cbf375a867987906cf3c93383bd1a40e500573a8dc7fc8a219527418260e",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-captions/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-create": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "5745b817779398925339164e8ad8094087efbaa1f04045c9ac02940fe52e9d16",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-create/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-docs": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "b0bce2d12e00baeab4696619b0f5b48205e4f138518cae2147cb8a384150dede",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-docs/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-elements": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "eef54a221734993ba73dd409e11e3d75fd331fc734bcb42b31d76c49d62c3578",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-elements/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-interactivity": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "b8a2ae109c87db04a4d1f4715c4b233f4cdceb7ed542dd32841a9fa904abde61",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-interactivity/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-license": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "f0f0c783fadc60e240cd5dc8ef9c02c1a448e6b84d49831b709d1cb991e14f6f",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-license/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-maps": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "08483bbaa46c7f025993f9b518e80c43fcbfd0f4f907422c6b64123e14cf9828",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-maps/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-markup": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "7a2c2fae9a8ede7c5d0bc8bc7ebd52190e7ccfb4e1e3c3e2a053abddb05e788e",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-markup/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-multimedia": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "6f404ff1f5c8fb4bfc760cfa4a2961c472da696d7e8181c17251c024acf27445",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-multimedia/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-render": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "5b2b927c920d6f9574d16ffce53a1d0df85b8882ac8486974ceb4e055cae5620",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-render/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-saas": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "e3336c120d2321cdd83399eaad689547f416ae8b4a7327c16933e2854b2be660",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-saas/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
-    "remotion-studio": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "c68f2b9423f58a691bcf1d9f5bdb7d1c8d5a44ee1d85777321d0dfb00877d1c1",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-studio/SKILL.md",
-      "source": "remotion-dev/skills",
-      "sourceType": "github"
-    },
     "remotion-to-hyperframes": {
       "commit": "2d7ee509f605c30634f6eafbd4c8fce22134e7ea",
       "computedHash": "ea21b96d1a9a033f89585f2c4d01506f35aab91768e49c9c6b704a6eee972777",
       "installMode": "copy",
       "skillPath": "skills/remotion-to-hyperframes/SKILL.md",
       "source": "heygen-com/hyperframes",
-      "sourceType": "github"
-    },
-    "remotion-upgrade": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "dc38202809c809b3482ee3e236e887e9d1b75224f8c3d4753387421191a27cfd",
-      "installMode": "copy",
-      "skillPath": "skills/remotion-upgrade/SKILL.md",
-      "source": "remotion-dev/skills",
       "sourceType": "github"
     },
     "remotion-video": {
@@ -582,14 +478,6 @@
       "installMode": "copy",
       "skillPath": "skills/style-sampling/SKILL.md",
       "source": "heygen-com/hyperframes",
-      "sourceType": "github"
-    },
-    "super-video-maker": {
-      "commit": "3fec4aa66a1d4f8b249746eabc372547f67bba5c",
-      "computedHash": "45b7221b6e61f3549c94aaa617911d4d9ca36bdfd2ce550066c6861e3a33e55f",
-      "installMode": "copy",
-      "skillPath": "SKILL.md",
-      "source": "Bomx/OpenVideo",
       "sourceType": "github"
     },
     "talking-head-b-roll": {
@@ -678,6 +566,14 @@
       "installMode": "copy",
       "skillPath": "SKILL.md",
       "source": "op7418/Youtube-clipper-skill",
+      "sourceType": "github"
+    },
+    "youtube-shorts-generator": {
+      "commit": "c37c47be524451ce0cb961dcf6d607f15ccf89ff",
+      "computedHash": "9db0d17cc019fcdd90df66afc62902de8dc6dfee5db60fe448579fe28c5763af",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/youtube-shorts-generator/SKILL.md",
+      "source": "Anil-matcha/AI-Youtube-Shorts-Generator",
       "sourceType": "github"
     },
     "yt-description-writer": {

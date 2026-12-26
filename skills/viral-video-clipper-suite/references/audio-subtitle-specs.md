@@ -1,6 +1,6 @@
 # Word-Synced Subtitles, Audio Mixing & Delivery Specifications
 
-Consolidated technical rules from `faster-whisper`, `soundtrack`, `add-sfx`, `openverse-sfx`, `audio-mixing-mastering`, `tiktok-captions`, `remotion-captions`, and `ffmpeg-skill`.
+Consolidated technical rules from `faster-whisper`, `soundtrack`, `add-sfx`, `openverse-sfx`, `audio-mixing-mastering`, `tiktok-captions`, and `ffmpeg-skill`.
 
 ---
 

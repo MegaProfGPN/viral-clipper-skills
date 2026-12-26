@@ -826,7 +826,7 @@ class TestSyncSkills(unittest.TestCase):
 
         cleaned = ss.strip_code_spans(text)
         links = re.findall(r"\[[^\]]+\]\((?!https?://|#|mailto:)([^)]+)\)", cleaned)
-        self.assertGreaterEqual(len(links), 85)
+        self.assertGreaterEqual(len(links), 65)
         for raw_target in links:
             target = raw_target.strip().split()[0].split("#", 1)[0].split("?", 1)[0]
             resolved = (catalog.parent / target).resolve()
@@ -883,7 +883,7 @@ class TestSyncSkills(unittest.TestCase):
             text = md.read_text(encoding="utf-8-sig", errors="replace")
             y_res, s_res = parse_both(text)
             self.assertEqual(y_res, s_res, f"Parser mismatch on {entry.name}")
-        self.assertGreaterEqual(checked, 96)
+        self.assertGreaterEqual(checked, 75)
 
         # Generate full index + credits in separate temp targets via normal Python vs python -S
         with tempfile.TemporaryDirectory() as td:
@@ -926,65 +926,141 @@ class TestSyncSkills(unittest.TestCase):
                 cred_std.read_text(encoding="utf-8").replace("\r\n", "\n"),
             )
 
-    def test_p3_permissive_lockfile_repos_have_local_license_and_credits_updated(self):
-        permissive_repos = {
-            "adithya-s-k/manim_skill",
-            "affaan-m/ECC",
-            "Agentchengfeng/chengfeng-videocut-skills",
-            "AgriciDaniel/claude-shorts",
-            "calesthio/generative-media-skills",
-            "charlie947/motion-graphics-skills",
-            "dylantarre/animation-principles",
-            "heygen-com/hyperframes",
-            "iart-ai/javascript-animation-skills",
-            "iart-ai/motion-skills",
-            "iart-ai/webgl-animation-skills",
-            "kajisho5/color-grading-skill",
-            "kajisho5/ffmpeg-skill",
-            "kostja94/marketing-skills",
-            "Liamrjohnston/remotion-motion-graphics-skill",
-            "louisedesadeleer/b-roll-finder",
-            "louisedesadeleer/cut-video",
-            "nexu-io/open-design",
-            "op7418/Youtube-clipper-skill",
-            "renezander030/capcut-cli",
-            "sergebulaev/youtube-skills",
-            "ThePlasmak/faster-whisper",
-            "Varnan-Tech/opendirectory",
-            "VideoZero/skills",
-            "vyralcontent/content-skills",
-        }
+    def test_p3_every_bundled_skill_has_local_license_and_credits_clean(self):
         lock = json.loads((REPO_ROOT / "skills-lock.json").read_text(encoding="utf-8"))["skills"]
+        ext = json.loads((REPO_ROOT / "external-skills.json").read_text(encoding="utf-8"))["skills"]
         skills_dir = REPO_ROOT / "skills"
-        missing_license = []
-        for skill_name, entry in sorted(lock.items()):
-            if entry.get("source") not in permissive_repos:
-                continue
-            sdir = skills_dir / skill_name
-            has_lic = any(
-                (sdir / fname).is_file()
-                for fname in ("LICENSE", "LICENSE.txt", "LICENSE.md")
-            )
-            if not has_lic:
-                missing_license.append(skill_name)
-        for native in ("clipper", ss.SUITE_NAME):
-            if not (skills_dir / native / "LICENSE").is_file():
-                missing_license.append(native)
-        self.assertEqual(missing_license, [], f"Permissive skills missing local LICENSE: {missing_license}")
 
-        # Verify chengfeng Apache-2.0 skills all carry NOTICE.md alongside LICENSE
+        # 1. Every single bundled skill folder must have local license evidence (zero unlicensed folders)
+        missing_license = []
+        bundled_names = []
+        for entry in sorted(skills_dir.iterdir(), key=lambda p: p.name.casefold()):
+            if not entry.is_dir() or not (entry / "SKILL.md").is_file():
+                continue
+            bundled_names.append(entry.name)
+            has_lic = any((entry / fname).is_file() for fname in ("LICENSE", "LICENSE.txt", "LICENSE.md"))
+            if not has_lic:
+                missing_license.append(entry.name)
+        self.assertEqual(missing_license, [], f"Skills missing local license file: {missing_license}")
+        self.assertGreaterEqual(len(bundled_names), 75)
+
+        # 2. All 17 excluded skills are absent from skills/ and skills-lock.json, and present in external-skills.json
+        self.assertEqual(len(ext), 17)
+        for excluded_name in ext:
+            self.assertFalse((skills_dir / excluded_name).exists(), f"Excluded skill still in skills/: {excluded_name}")
+            self.assertNotIn(excluded_name, lock, f"Excluded skill still in skills-lock.json: {excluded_name}")
+
+        # 3. Four matched upstream skills are pinned in skills-lock.json with local LICENSE
+        for pinned_name in ("moneyprinterturbo-video", "no-slop-motion", "openshorts", "youtube-shorts-generator"):
+            self.assertIn(pinned_name, lock)
+            self.assertRegex(lock[pinned_name].get("commit", ""), r"^[0-9a-f]{40}$")
+            self.assertTrue((skills_dir / pinned_name / "LICENSE").is_file())
+
+        # 4. All chengfeng Apache-2.0 skills carry NOTICE.md alongside LICENSE
         for skill_name, entry in sorted(lock.items()):
             if entry.get("source") == "Agentchengfeng/chengfeng-videocut-skills":
                 self.assertTrue((skills_dir / skill_name / "NOTICE.md").is_file(), f"Missing NOTICE.md in {skill_name}")
 
-        # Verify restricted/unlicensed skills were NOT falsely given MIT/Apache
+        # 5. add-sfx includes upstream LICENSE.md and CREDITS.md has zero 'not yet checked' table rows
+        self.assertTrue((skills_dir / "add-sfx" / "LICENSE.md").is_file())
         credits_text = (REPO_ROOT / "docs" / "CREDITS.md").read_text(encoding="utf-8")
-        self.assertIn("CC BY-NC-SA 4.0 (`LICENSE.txt`)", credits_text)
-        self.assertIn("| `openchatcut` | [`0xsline/OpenChatCut`](https://github.com/0xsline/OpenChatCut) | `bd3c5f1` | not yet checked |", credits_text)
-        self.assertIn("| `add-sfx` | [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion) | `1402acd` | not yet checked |", credits_text)
-        self.assertIn("| `super-video-maker` | [`Bomx/OpenVideo`](https://github.com/Bomx/OpenVideo) | `3fec4aa` | not yet checked |", credits_text)
-        # Verify bundled font OFL.txt is documented in CREDITS.md manual notes
+        self.assertIn("Remotion License (`LICENSE.md`)", credits_text)
+        self.assertNotIn("| not yet checked |", credits_text)
         self.assertIn("OFL.txt", credits_text)
+        self.assertIn("external-skills.json", credits_text)
+
+    def test_external_skills_manifest_and_opt_in_fetcher(self):
+        import subprocess
+
+        spec = importlib.util.spec_from_file_location("fetch_external_skill", TOOLS_DIR / "fetch_external_skill.py")
+        fes = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(fes)
+
+        # Installer must never auto-download external skills
+        installer_src = (REPO_ROOT / "skills" / "clipper" / "scripts" / "install.ps1").read_text(encoding="utf-8")
+        self.assertNotIn("external-skills.json", installer_src)
+        self.assertNotIn("fetch_external_skill", installer_src)
+
+        # Validate manifest entries
+        manifest_path = REPO_ROOT / "external-skills.json"
+        skills = fes.load_manifest(manifest_path)
+        self.assertEqual(len(skills), 17)
+        for name, entry in skills.items():
+            self.assertTrue(entry.get("source"), f"Missing source for {name}")
+            self.assertRegex(entry.get("commit", ""), r"^[0-9a-f]{40}$", f"Invalid commit for {name}")
+            self.assertTrue(entry.get("skillPath"), f"Missing skillPath for {name}")
+            self.assertTrue(entry.get("license"), f"Missing license for {name}")
+            self.assertTrue(entry.get("terms"), f"Missing terms for {name}")
+
+        # List command works offline
+        listed = []
+        self.assertEqual(fes.list_external_skills(manifest_path, print_fn=listed.append), 0)
+        self.assertIn("openchatcut", "\n".join(listed))
+
+        # Test opt-in download against a local git repo (no network)
+        with tempfile.TemporaryDirectory() as td:
+            base = pathlib.Path(td)
+            upstream = base / "upstream-repo"
+            skill_sub = upstream / "skills" / "demo-ext"
+            skill_sub.mkdir(parents=True)
+            (skill_sub / "SKILL.md").write_text("---\nname: demo-ext\ndescription: Demo external skill.\n---\n", encoding="utf-8")
+            (skill_sub / ".env").write_text("SECRET=skip\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(upstream), "init", "-q", "-b", "main"], check=True)
+            subprocess.run(["git", "-C", str(upstream), "config", "user.email", "t@example.com"], check=True)
+            subprocess.run(["git", "-C", str(upstream), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(upstream), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(upstream), "commit", "-q", "-m", "init"], check=True)
+            sha = subprocess.run(["git", "-C", str(upstream), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+
+            fake_manifest = base / "external-skills.json"
+            fake_manifest.write_text(
+                json.dumps({
+                    "version": 1,
+                    "skills": {
+                        "demo-ext": {
+                            "source": "example/demo",
+                            "sourceType": "github",
+                            "commit": sha,
+                            "skillPath": "skills/demo-ext/SKILL.md",
+                            "license": "AGPL-3.0",
+                            "reason": "Copyleft test.",
+                            "terms": "Must follow AGPL-3.0.",
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+            dest_skills = base / "skills"
+            logs = []
+
+            # Declining terms aborts without creating destination
+            rc_decline = fes.fetch_external_skill(
+                "demo-ext", fake_manifest, dest_skills,
+                accept_terms=False, repo_url_override=str(upstream),
+                input_fn=lambda _: "n", print_fn=logs.append,
+            )
+            self.assertEqual(rc_decline, 1)
+            self.assertFalse((dest_skills / "demo-ext").exists())
+            self.assertIn("AGPL-3.0", "\n".join(logs))
+
+            # Accepting terms downloads exact pinned commit and strips ignored .env
+            rc_ok = fes.fetch_external_skill(
+                "demo-ext", fake_manifest, dest_skills,
+                accept_terms=True, repo_url_override=str(upstream),
+                print_fn=logs.append,
+            )
+            self.assertEqual(rc_ok, 0)
+            self.assertTrue((dest_skills / "demo-ext" / "SKILL.md").is_file())
+            self.assertFalse((dest_skills / "demo-ext" / ".env").exists())
+
+            # Re-fetching existing skill refuses overwrite
+            rc_dup = fes.fetch_external_skill(
+                "demo-ext", fake_manifest, dest_skills,
+                accept_terms=True, repo_url_override=str(upstream),
+                print_fn=logs.append,
+            )
+            self.assertEqual(rc_dup, 1)
 
 
 if __name__ == "__main__":

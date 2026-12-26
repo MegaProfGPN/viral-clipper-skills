@@ -1,6 +1,6 @@
 # Curated Skill Guide by Production Stage
 
-> **Single source of truth:** This guide groups selected skills by production stage for browsing. It is **not** an exhaustive inventory. For the complete, auto-generated list of every installed skill (including `/clipper` and the master suite), always use the **[Complete skill index](./skills-index.md)**.
+> **Single source of truth:** This guide groups selected skills by production stage for browsing. It is **not** an exhaustive inventory. For the complete, auto-generated list of every installed skill (including `/clipper` and the master suite), always use the **[Complete skill index](./skills-index.md)**. Optional excluded third-party skills (copyleft, non-commercial, or missing upstream licenses) are listed separately in `external-skills.json` at the repository root.
 
 ## 1. Ingest, Auto-Clipper Engines & Talking-Head Cut
 
@@ -16,10 +16,8 @@
 | `clipsai` | `ClipsAI/clipsai` | Open-source Python library (ClipsAI/clipsai) for automatic topic-segmented video clipping (TextTiling + BERT embeddings) and AI active-speaker 9:16 vertical reframing (WhisperX + P | [SKILL.md](../../clipsai/SKILL.md) |
 | `cut-video` | `louisedesadeleer/cut-video` | Tightens long talking-head recordings using MFA word boundaries — removes silences, fillers, false starts, and repetitions while preserving laughs and comedic pauses. | [SKILL.md](../../cut-video/SKILL.md) |
 | `moneyprinterturbo-video` | `harry0703/MoneyPrinterTurbo` | Use this skill whenever the user wants to create a finished video from a topic, title, idea, prompt, or script with MoneyPrinterTurbo. This includes short-form, voice-over, educati | [SKILL.md](../../moneyprinterturbo-video/SKILL.md) |
-| `openchatcut` | `0xsline/OpenChatCut` | Connect an MCP-capable coding agent to OpenChatCut and edit local video projects. Use when the user asks to install, connect, or set up OpenChatCut; inspect or edit an OpenChatCut  | [SKILL.md](../../openchatcut/SKILL.md) |
 | `openshorts` | `mutonby/openshorts` | Turn long videos (podcasts, webinars, streams) into vertical 9:16 clips with subtitles, re-cut them, and publish them to TikTok, Instagram, YouTube, Facebook, LinkedIn, Threads and | [SKILL.md](../../openshorts/SKILL.md) |
 | `shorts` | `AgriciDaniel/claude-shorts` | Interactive longform-to-shortform video creator. Extracts viral-ready short clips from long videos using Claude as the orchestrator. Transcribes with faster-whisper (GPU), Claude s | [SKILL.md](../../shorts/SKILL.md) |
-| `super-video-maker` | `Bomx/OpenVideo` | End-to-end AI video production skill for agentic frameworks. Use when the user asks to make, edit, repurpose, caption, soundtrack, or export videos using HeyGen avatars, Seedance o | [SKILL.md](../../super-video-maker/SKILL.md) |
 | `video-editing` | `affaan-m/ECC` | AI-assisted video editing workflows for cutting, structuring, and augmenting real footage. Covers the full pipeline from raw capture through FFmpeg, Remotion, ElevenLabs, fal.ai, a | [SKILL.md](../../video-editing/SKILL.md) |
 | `youtube-clipper` | `op7418/Youtube-clipper-skill` | YouTube 视频智能剪辑工具。下载视频和字幕，AI 分析生成精细章节（几分钟级别）， 用户选择片段后自动剪辑、翻译字幕为中英双语、烧录字幕到视频，并生成总结文案。 使用场景：当用户需要剪辑 YouTube 视频、生成短视频片段、制作双语字幕版本时。 关键词：视频剪辑、YouTube、字幕翻译、双语字幕、视频下载、clip video | [SKILL.md](../../youtube-clipper/SKILL.md) |
 | `youtube-shorts-generator` | `Anil-matcha/AI-Youtube-Shorts-Generator` | Generate viral 9:16 YouTube Shorts (or TikTok/Reels clips) from a long-form YouTube URL or local video. Triggers on requests like "make shorts from this video", "extract viral clip | [SKILL.md](../../youtube-shorts-generator/SKILL.md) |
@@ -40,7 +38,6 @@
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
 | `faster-whisper` | `ThePlasmak/faster-whisper` | Local speech-to-text using faster-whisper. 4-6x faster than OpenAI Whisper with identical accuracy; GPU acceleration enables ~20x realtime transcription. SRT/VTT/TTML/CSV subtitles | [SKILL.md](../../faster-whisper/SKILL.md) |
-| `remotion-captions` | `remotion-dev/skills` | Transcribing, displaying and animating captions | [SKILL.md](../../remotion-captions/SKILL.md) |
 | `tiktok-captions` | `kostja94/marketing-skills` | Creates TikTok video scripts, SEO captions, 9:16 safe-zone layouts, and organic-to-Spark-Ads hooks when optimizing For You discovery or search intent. For paid campaign budgets and | [SKILL.md](../../tiktok-captions/SKILL.md) |
 
 ## 4. B-Roll Sourcing & Talking-Head Overlays
@@ -78,24 +75,13 @@
 | `seam-craft` | `heygen-com/hyperframes` | Render-correctness doctrine for scene-to-scene seams in HyperFrames launch videos — the prerequisites that make transitions composite correctly on the master timeline. Load when as | [SKILL.md](../../seam-craft/SKILL.md) |
 | `video-motion-graphics` | `dylantarre/animation-principles` | Use when creating After Effects compositions, Premiere Pro motion, video titles, explainer videos, or broadcast motion graphics. | [SKILL.md](../../video-motion-graphics/SKILL.md) |
 
-## 7. Remotion Video Suite
+## 7. Remotion Video Helpers
+
+> *Note:* Official `remotion-dev/skills` entries are excluded from the core bundle (no upstream LICENSE file) and tracked in `external-skills.json` for opt-in download. Bundled permissive Remotion helpers remain below:
 
 | Skill | Source Repo | Summary | Path |
 | :--- | :--- | :--- | :--- |
-| `remotion-best-practices` | `remotion-dev/skills` | Router for all Remotion skills | [SKILL.md](../../remotion-best-practices/SKILL.md) |
-| `remotion-create` | `remotion-dev/skills` | Create a new Remotion video | [SKILL.md](../../remotion-create/SKILL.md) |
-| `remotion-docs` | `remotion-dev/skills` | Search Remotion documentation | [SKILL.md](../../remotion-docs/SKILL.md) |
-| `remotion-elements` | `remotion-dev/skills` | Installs Elements, reusable video components such as titles, backgrounds, charts and caption styles, into a Remotion project with `npx remotion elements use`. Registers Element lib | [SKILL.md](../../remotion-elements/SKILL.md) |
-| `remotion-interactivity` | `remotion-dev/skills` | Structures Remotion markup so layers, timing and styles are editable in Remotion Studio. Use when writing a new composition or restructuring existing markup. | [SKILL.md](../../remotion-interactivity/SKILL.md) |
-| `remotion-license` | `remotion-dev/skills` | Answer Remotion licensing questions, open checkout for a configured license, and manage project members and invitations. | [SKILL.md](../../remotion-license/SKILL.md) |
-| `remotion-maps` | `remotion-dev/skills` | Remotion Map animation knowledge | [SKILL.md](../../remotion-maps/SKILL.md) |
-| `remotion-markup` | `remotion-dev/skills` | Content, animation and effects best practices | [SKILL.md](../../remotion-markup/SKILL.md) |
-| `remotion-multimedia` | `remotion-dev/skills` | Interacting with Mediabunny | [SKILL.md](../../remotion-multimedia/SKILL.md) |
-| `remotion-render` | `remotion-dev/skills` | Export a Remotion video, still image, or editable OpenTimelineIO timeline | [SKILL.md](../../remotion-render/SKILL.md) |
-| `remotion-saas` | `remotion-dev/skills` | Build an app with Remotion | [SKILL.md](../../remotion-saas/SKILL.md) |
-| `remotion-studio` | `remotion-dev/skills` | Preview a Remotion video | [SKILL.md](../../remotion-studio/SKILL.md) |
 | `remotion-to-hyperframes` | `heygen-com/hyperframes` | Bring existing video code or footage into HyperFrames and verify it frame by frame against the original - Remotion first, also Motion Canvas, Lottie, Three.js, p5.js, canvas or pla | [SKILL.md](../../remotion-to-hyperframes/SKILL.md) |
-| `remotion-upgrade` | `remotion-dev/skills` | Upgrade Remotion, and related packages | [SKILL.md](../../remotion-upgrade/SKILL.md) |
 | `remotion-video` | `iart-ai/motion-skills` | This skill should be used when the user asks to "make a video with Remotion", "create a programmatic/data-driven video in React", "render an MP4/GIF from code", "animate with useCu | [SKILL.md](../../remotion-video/SKILL.md) |
 
 ## 8. HyperFrames Suite & Animated Blocks
@@ -129,7 +115,6 @@
 | `javascript-animation` | `iart-ai/motion-skills` | This skill should be used when the user asks to "draw every frame in JavaScript", "make an animation with no image assets", "animate this in code / on a canvas", "make a hand-drawn | [SKILL.md](../../javascript-animation/SKILL.md) |
 | `manim-composer` | `adithya-s-k/manim_skill` | Trigger when: (1) User wants to create an educational/explainer video, (2) User has a vague concept they want visualized, (3) User mentions "3b1b style" or "explain like 3Blue1Brow | [SKILL.md](../../manim-composer/SKILL.md) |
 | `manimce-best-practices` | `adithya-s-k/manim_skill` | Trigger when: (1) User mentions "manim" or "Manim Community" or "ManimCE", (2) Code contains `from manim import *`, (3) User runs `manim` CLI commands, (4) Working with Scene, Math | [SKILL.md](../../manimce-best-practices/SKILL.md) |
-| `manimgl-best-practices` | `adithya-s-k/manim_skill` | Trigger when: (1) User mentions "manimgl" or "ManimGL" or "3b1b manim", (2) Code contains `from manimlib import *`, (3) User runs `manimgl` CLI commands, (4) Working with Interacti | [SKILL.md](../../manimgl-best-practices/SKILL.md) |
 | `motion-canvas` | `VideoZero/skills` | Motion Canvas framework reference covering project setup, core concepts (generators, signals, refs, scene hierarchy, timing, utilities), and 2D components (shapes, paths, text, med | [SKILL.md](../../motion-canvas/SKILL.md) |
 | `motion-canvas-agent` | `VideoZero/skills` | Agent tooling for Motion Canvas — seek, screenshot, scene graph inspection, settings control, and rendering via HTTP API. Use when an agent needs to visually verify, screenshot, in | [SKILL.md](../../motion-canvas-agent/SKILL.md) |
 | `repo-launch-video` | `iart-ai/motion-skills` | Make a short launch or release video for a software project from its own repository. Reads the README, package manifest, changelog and examples, collects only facts the repo states | [SKILL.md](../../repo-launch-video/SKILL.md) |

@@ -219,8 +219,27 @@ Media tests require Chrome, Node, Playwright, FFmpeg, and ffprobe. Installer tes
 
 ---
 
+## Optional External Skills (`external-skills.json`)
+
+Third-party skills with copyleft, non-commercial, or missing upstream licenses (`remotion-dev/skills`, `super-video-maker`, `openchatcut`, and `manimgl-best-practices`) are **not bundled** and are **never downloaded automatically** by `install.ps1`. They are cataloged with pinned upstream commits in [external-skills.json](./external-skills.json).
+
+To inspect their terms and optionally download a skill directly from its upstream repository after accepting its terms:
+
+```powershell
+# List available external skills and license status
+python tools/fetch_external_skill.py --list
+
+# Review upstream terms and download one skill directly from source
+python tools/fetch_external_skill.py <skill-name>
+```
+
+---
+
 ## Credits and License
 
 This wrapper repository is licensed under the **MIT License** (see [LICENSE](./LICENSE)). The wrapper license does **not** automatically apply to third-party skills inside `skills/`.
 
-Live inventory counts, upstream GitHub commits from [`skills-lock.json`](./skills-lock.json), local/untracked entries, and per-skill license evidence (local `LICENSE*` files, `SKILL.md` frontmatter `license:`, or **`not yet checked`**) are maintained automatically in [docs/CREDITS.md](./docs/CREDITS.md).
+- Every bundled skill folder ships with its local license file (`LICENSE`, `LICENSE.txt`, or `LICENSE.md`, plus `NOTICE.md` where required).
+- **`add-sfx`** (`remotion-dev/remotion`) is distributed under the **Remotion License** (`skills/add-sfx/LICENSE.md`): free for individuals and companies within Remotion's free-tier limit (up to 3 employees); larger companies require a Remotion Company License.
+- **Offline subtitle font**: `Plus Jakarta Sans` (`500`/`700`/`800`) is bundled under the **SIL Open Font License 1.1** (`skills/viral-video-clipper-suite/assets/fonts/OFL.txt`).
+- Live inventory counts, upstream GitHub commits from [`skills-lock.json`](./skills-lock.json), and per-skill license evidence are maintained automatically in [docs/CREDITS.md](./docs/CREDITS.md).

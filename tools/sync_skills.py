@@ -597,6 +597,8 @@ def classify_license_text(text: str) -> str | None:
     """Conservatively classify well-known license headers from local file text."""
     head = text[:4000]
     lower = head.lower()
+    if "remotion license" in lower:
+        return "Remotion License"
     if "apache license" in lower and "version 2.0" in lower:
         return "Apache-2.0"
     if "attribution-noncommercial-sharealike 4.0" in lower or "cc by-nc-sa 4.0" in lower:
