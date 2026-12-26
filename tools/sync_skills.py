@@ -414,7 +414,7 @@ def cmd_add(
             source_type = "github"
         else:
             src_dir = pathlib.Path(source).resolve()
-            lock_source = str(src_dir)
+            lock_source = None
 
         skill_md = src_dir / "SKILL.md"
         if not src_dir.is_dir() or not skill_md.exists():
@@ -433,6 +433,8 @@ def cmd_add(
         if not skill_name:
             print_fn("ERROR: Frontmatter 'name' is empty.")
             return 1
+        if lock_source is None:
+            lock_source = f"local:{skill_name}"
         if not desc or len(desc) > MAX_DESC_LEN:
             print_fn(f"ERROR: Description must be 1..{MAX_DESC_LEN} chars (got {len(desc)}).")
             return 1
