@@ -671,6 +671,261 @@ class TestSyncSkills(unittest.TestCase):
                 f"Stale reference to MAP.md or ROADMAP.md in {p.relative_to(REPO_ROOT)}",
             )
 
+    def test_g2_missing_credits_detection_rebuild_and_isolation_matrix(self):
+        import shutil
+        import subprocess
+        import sys
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as td:
+            base = pathlib.Path(td)
+            bundle = base / "bundle"
+            (bundle / "tools").mkdir(parents=True)
+            shutil.copy2(TOOLS_DIR / "sync_skills.py", bundle / "tools" / "sync_skills.py")
+            (bundle / "docs").mkdir()
+            (bundle / "skills-lock.json").write_text('{"skills": {}, "version": 2}\n', encoding="utf-8")
+            make_skill(bundle / "skills", ss.SUITE_NAME, ss.SUITE_NAME, "Master suite.")
+            make_skill(bundle / "skills", "alpha", "alpha", "Alpha skill.")
+            tool = bundle / "tools" / "sync_skills.py"
+            credits = bundle / "docs" / "CREDITS.md"
+
+            # Note: NO .git folder exists in bundle; detection must be structural.
+            self.assertEqual(ss.detect_credits_path(bundle), credits.resolve())
+
+            # Seed index first while CREDITS.md is missing -> normal sync rebuilds CREDITS and notifies user
+            r_rebuild = subprocess.run([sys.executable, str(tool)], cwd=bundle, capture_output=True, text=True)
+            self.assertEqual(r_rebuild.returncode, 0, r_rebuild.stdout + r_rebuild.stderr)
+            self.assertTrue(credits.is_file())
+            self.assertIn("Rebuilt missing", r_rebuild.stderr)
+            self.assertIn("manual notes", r_rebuild.stderr)
+
+            # Valid bundle repo -> --check and credits --check pass without mutating file
+            before_bytes = credits.read_bytes()
+            r_chk = subprocess.run([sys.executable, str(tool), "--check"], cwd=bundle, capture_output=True, text=True)
+            self.assertEqual(r_chk.returncode, 0, r_chk.stdout + r_chk.stderr)
+            r_cred_chk = subprocess.run([sys.executable, str(tool), "credits", "--check"], cwd=bundle, capture_output=True, text=True)
+            self.assertEqual(r_cred_chk.returncode, 0, r_cred_chk.stdout + r_cred_chk.stderr)
+            self.assertEqual(credits.read_bytes(), before_bytes)
+
+            # Missing CREDITS.md -> BOTH --check and credits --check fail WITHOUT creating file
+            credits.unlink()
+            r_miss_sync = subprocess.run([sys.executable, str(tool), "--check"], cwd=bundle, capture_output=True, text=True)
+            self.assertEqual(r_miss_sync.returncode, 1)
+            self.assertIn("CREDITS file missing", r_miss_sync.stderr)
+            self.assertIn("restore from Git/backup", r_miss_sync.stderr)
+            self.assertFalse(credits.exists())
+
+            r_miss_cred = subprocess.run([sys.executable, str(tool), "credits", "--check"], cwd=bundle, capture_output=True, text=True)
+            self.assertEqual(r_miss_cred.returncode, 1)
+            self.assertIn("file missing", r_miss_cred.stderr)
+            self.assertIn("restore from Git/backup", r_miss_cred.stderr)
+            self.assertFalse(credits.exists())
+
+            # Rebuild again, then verify reversed and duplicate markers fail without overwriting
+            r_rebuild2 = subprocess.run([sys.executable, str(tool), "credits"], cwd=bundle, capture_output=True, text=True)
+            self.assertEqual(r_rebuild2.returncode, 0, r_rebuild2.stdout + r_rebuild2.stderr)
+            for label, bad_text in [
+                ("reversed", f"Keep\n{ss.CREDITS_END_MARKER}\n{ss.CREDITS_START_MARKER}\n"),
+                ("duplicate", f"{ss.CREDITS_START_MARKER}\n{ss.CREDITS_START_MARKER}\n{ss.CREDITS_END_MARKER}\n"),
+            ]:
+                with self.subTest(marker_case=label):
+                    credits.write_text(bad_text, encoding="utf-8")
+                    for args in (["--check"], [], ["credits", "--check"], ["credits"]):
+                        res = subprocess.run([sys.executable, str(tool), *args], cwd=bundle, capture_output=True, text=True)
+                        self.assertEqual(res.returncode, 1)
+                        self.assertEqual(credits.read_text(encoding="utf-8"), bad_text)
+
+            # Custom --skills-dir must stay isolated and never touch bundle's CREDITS.md
+            credits.unlink()
+            ext_skills = base / "other-skills"
+            make_skill(ext_skills, ss.SUITE_NAME, ss.SUITE_NAME, "Other suite.")
+            r_custom = subprocess.run(
+                [sys.executable, str(tool), "--skills-dir", str(ext_skills)],
+                cwd=bundle, capture_output=True, text=True,
+            )
+            self.assertEqual(r_custom.returncode, 0, r_custom.stdout + r_custom.stderr)
+            self.assertFalse(credits.exists())
+            r_custom_chk = subprocess.run(
+                [sys.executable, str(tool), "--skills-dir", str(ext_skills), "--check"],
+                cwd=bundle, capture_output=True, text=True,
+            )
+            self.assertEqual(r_custom_chk.returncode, 0, r_custom_chk.stdout + r_custom_chk.stderr)
+
+            # Explicit --credits-path takes priority even with --skills-dir
+            explicit_cred = base / "custom-CREDITS.md"
+            r_exp_chk = subprocess.run(
+                [sys.executable, str(tool), "--skills-dir", str(ext_skills), "--credits-path", str(explicit_cred), "--check"],
+                cwd=bundle, capture_output=True, text=True,
+            )
+            self.assertEqual(r_exp_chk.returncode, 1)
+            self.assertFalse(explicit_cred.exists())
+            r_exp_sync = subprocess.run(
+                [sys.executable, str(tool), "--skills-dir", str(ext_skills), "--credits-path", str(explicit_cred)],
+                cwd=bundle, capture_output=True, text=True,
+            )
+            self.assertEqual(r_exp_sync.returncode, 0, r_exp_sync.stdout + r_exp_sync.stderr)
+            self.assertTrue(explicit_cred.is_file())
+            self.assertFalse(credits.exists())
+
+            # Rollback when credits_path did NOT exist beforehand and fails during add
+            idx = ss.detect_index_path(bundle / "skills")
+            lock = bundle / "skills-lock.json"
+            before_lock = lock.read_bytes()
+            before_idx = idx.read_bytes()
+            src = make_skill(base / "incoming", "beta", "beta", "Beta test skill.")
+            orig_write = ss.atomic_write
+
+            def fail_missing_credits(path, data):
+                if path == credits:
+                    raise PermissionError("credits write failed")
+                orig_write(path, data)
+
+            with patch.object(ss, "atomic_write", side_effect=fail_missing_credits):
+                rc = ss.cmd_add(str(src), bundle / "skills", idx, lock, assume_yes=True, credits_path=credits)
+            self.assertEqual(rc, 1)
+            self.assertFalse((bundle / "skills" / "beta").exists())
+            self.assertFalse(credits.exists())
+            self.assertEqual(lock.read_bytes(), before_lock)
+            self.assertEqual(idx.read_bytes(), before_idx)
+
+    def test_g3_skills_catalog_curated_links_and_case_sensitive_paths(self):
+        import os
+        import re
+
+        def exists_exact_case(path: pathlib.Path) -> bool:
+            if not path.exists():
+                return False
+            resolved = path.resolve()
+            rel = resolved.relative_to(REPO_ROOT.resolve())
+            cur = REPO_ROOT.resolve()
+            for part in rel.parts:
+                entries = os.listdir(cur)
+                if part not in entries:
+                    return False
+                cur = cur / part
+            return True
+
+        catalog = REPO_ROOT / "skills" / ss.SUITE_NAME / "references" / "skills-catalog.md"
+        text = catalog.read_text(encoding="utf-8-sig")
+        self.assertIn("[Complete skill index](./skills-index.md)", text)
+        self.assertNotIn("Complete Catalog", text)
+        self.assertNotIn("Every skill installed", text)
+        for heading in re.findall(r"^##\s+.+$", text, flags=re.MULTILINE):
+            self.assertNotRegex(heading, r"\(\d+\)\s*$", f"Static count left in heading: {heading}")
+
+        for expected_skill in (
+            "cut-video",
+            "viral-hooks",
+            "shader-glsl",
+            "threejs-animation",
+            "particle-system",
+            "yt-title-optimizer",
+            "yt-thumbnail-brief",
+        ):
+            self.assertIn(f"`{expected_skill}`", text)
+
+        cleaned = ss.strip_code_spans(text)
+        links = re.findall(r"\[[^\]]+\]\((?!https?://|#|mailto:)([^)]+)\)", cleaned)
+        self.assertGreaterEqual(len(links), 85)
+        for raw_target in links:
+            target = raw_target.strip().split()[0].split("#", 1)[0].split("?", 1)[0]
+            resolved = (catalog.parent / target).resolve()
+            self.assertTrue(exists_exact_case(resolved), f"Missing or case-mismatched link in skills-catalog.md: {target}")
+
+        # Zero-Scan: launcher and master must route via skills-index.md, never skills-catalog.md
+        for core in (
+            REPO_ROOT / "skills" / "clipper" / "SKILL.md",
+            REPO_ROOT / "skills" / ss.SUITE_NAME / "SKILL.md",
+        ):
+            self.assertNotIn("skills-catalog.md", core.read_text(encoding="utf-8-sig"))
+
+    def test_g4_pyyaml_and_stdlib_parser_parity_all_skills_and_edge_cases(self):
+        import shutil
+        import subprocess
+        import sys
+
+        def parse_both(md_text: str):
+            fm_yaml = ss.parse_frontmatter(md_text)
+            lic_yaml = ss.extract_frontmatter_license(md_text)
+            orig_yaml = sys.modules.get("yaml")
+            sys.modules["yaml"] = None
+            try:
+                fm_std = ss.parse_frontmatter(md_text)
+                lic_std = ss.extract_frontmatter_license(md_text)
+            finally:
+                if orig_yaml is not None:
+                    sys.modules["yaml"] = orig_yaml
+                else:
+                    sys.modules.pop("yaml", None)
+            return (fm_yaml, lic_yaml), (fm_std, lic_std)
+
+        edge_cases = [
+            ("single-line", "---\nname: s1\ndescription: Simple line.\nlicense: MIT\n---\n"),
+            ("utf8-bom", "\ufeff---\nname: s2\ndescription: \"Quoted: with colon and \\\"quotes\\\".\"\n---\n"),
+            ("single-quoted-multiline", "---\nname: s3\ndescription: 'Line one with ''quote''\n  and line two: ok.'\n---\n"),
+            ("double-quoted-multiline", "---\nname: s4\ndescription: \"Line one: alpha\n  line two beta\n  line three.\"\nlicense: \"Apache-2.0\"\n---\n"),
+            ("folded-block", "---\nname: s5\ndescription: >-\n  Folded line one: colon\n  folded line two.\n---\n"),
+            ("literal-block", "---\nname: s6\ndescription: |-\n  Line A\n  Line B\n---\n"),
+        ]
+        for label, sample in edge_cases:
+            with self.subTest(case=label):
+                y_res, s_res = parse_both(sample)
+                self.assertEqual(y_res, s_res)
+
+        # Every top-level skill in the actual repository must parse identically
+        skills_dir = REPO_ROOT / "skills"
+        checked = 0
+        for entry in sorted(skills_dir.iterdir(), key=lambda p: p.name.lower()):
+            md = entry / "SKILL.md"
+            if not entry.is_dir() or not md.exists():
+                continue
+            checked += 1
+            text = md.read_text(encoding="utf-8-sig", errors="replace")
+            y_res, s_res = parse_both(text)
+            self.assertEqual(y_res, s_res, f"Parser mismatch on {entry.name}")
+        self.assertGreaterEqual(checked, 96)
+
+        # Generate full index + credits in separate temp targets via normal Python vs python -S
+        with tempfile.TemporaryDirectory() as td:
+            tmp = pathlib.Path(td)
+            idx_yaml = tmp / "index-yaml.md"
+            idx_std = tmp / "index-std.md"
+            cred_yaml = tmp / "CREDITS-yaml.md"
+            cred_std = tmp / "CREDITS-std.md"
+            shutil.copy2(REPO_ROOT / "docs" / "CREDITS.md", cred_yaml)
+            shutil.copy2(REPO_ROOT / "docs" / "CREDITS.md", cred_std)
+
+            tool = REPO_ROOT / "tools" / "sync_skills.py"
+            lock = REPO_ROOT / "skills-lock.json"
+            for exe_args, idx_out, cred_out in [
+                ([sys.executable, str(tool)], idx_yaml, cred_yaml),
+                ([sys.executable, "-S", str(tool)], idx_std, cred_std),
+            ]:
+                cmd = [
+                    *exe_args,
+                    "--skills-dir", str(skills_dir),
+                    "--index-path", str(idx_out),
+                    "--lock-file", str(lock),
+                    "--credits-path", str(cred_out),
+                ]
+                r1 = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True)
+                self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
+                first_idx = idx_out.read_bytes()
+                first_cred = cred_out.read_bytes()
+                r2 = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True)
+                self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+                self.assertEqual(idx_out.read_bytes(), first_idx)
+                self.assertEqual(cred_out.read_bytes(), first_cred)
+
+            self.assertEqual(
+                idx_yaml.read_text(encoding="utf-8").replace("\r\n", "\n"),
+                idx_std.read_text(encoding="utf-8").replace("\r\n", "\n"),
+            )
+            self.assertEqual(
+                cred_yaml.read_text(encoding="utf-8").replace("\r\n", "\n"),
+                cred_std.read_text(encoding="utf-8").replace("\r\n", "\n"),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

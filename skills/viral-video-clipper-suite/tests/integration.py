@@ -330,6 +330,59 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(dest_core_env.read_text(), "USER_CORE_SECRET=keep")
         self.assertTrue(list((ws / ".agents/clipper-backups").glob("*/viral-video-clipper-suite/SKILL.md")))
 
+    def test_g1_add_skill_reinstall_without_updatecore_and_resync_workspace(self):
+        script = SUITE.parent / "clipper/scripts/install.ps1"
+        bundle = self.root / "bundle-g1"
+        source = bundle / "skills"
+        for f in ("clipper/SKILL.md", "viral-video-clipper-suite/SKILL.md",
+                  "viral-video-clipper-suite/scripts/render.mjs", "ffmpeg-skill/SKILL.md",
+                  "ffmpeg-skill/scripts/check.py"):
+            (source / f).parent.mkdir(parents=True, exist_ok=True)
+            name = Path(f).parent.name
+            if f.endswith("SKILL.md"):
+                (source / f).write_text(f"---\nname: {name}\ndescription: Example {name}.\n---\n", encoding="utf-8")
+            else:
+                (source / f).write_text("fixture", encoding="utf-8")
+        (bundle / "tools").mkdir()
+        shutil.copyfile(SUITE.parents[1] / "tools/sync_skills.py", bundle / "tools/sync_skills.py")
+        self.cmd(sys.executable, bundle / "tools/sync_skills.py")
+
+        ws = self.root / "ws-g1"
+        ws.mkdir()
+        install_cmd = (*PS_BASE, "-File", script, "-Workspace", ws, "-SourceSkills", source)
+        self.cmd(*install_cmd, contains="Installed 3 of 3")
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", contains="3 skills validated")
+
+        # Local workspace edits and settings must survive adding a new skill without -UpdateCore
+        ws_env = ws / ".env"
+        ws_env.write_text("LOCAL_KEEP=1\n", encoding="utf-8")
+        master_md = ws / ".agents/skills/viral-video-clipper-suite/SKILL.md"
+        master_before = master_md.read_text(encoding="utf-8") + "\n<!-- local-core-note -->\n"
+        master_md.write_text(master_before, encoding="utf-8")
+        custom_cfg = ws / ".agents/skills/ffmpeg-skill/local-settings.json"
+        custom_cfg.write_text('{"preset": "user-custom"}\n', encoding="utf-8")
+
+        # Add a 4th skill in the source bundle and reinstall WITHOUT -UpdateCore
+        extra = source / "extra-helper"
+        extra.mkdir()
+        (extra / "SKILL.md").write_text("---\nname: extra-helper\ndescription: Fourth skill.\n---\n", encoding="utf-8")
+        self.cmd(sys.executable, bundle / "tools/sync_skills.py")
+        self.cmd(*install_cmd, contains="Installed 1 of 4")
+
+        # Before regenerating workspace index, --check detects stale index (default install preserves master)
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", code=1, contains="Index file is stale")
+
+        # Regenerating then checking inside workspace succeeds without docs/ or skills-lock.json
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py")
+        self.cmd(sys.executable, ws / ".agents/tools/sync_skills.py", "--check", contains="4 skills validated")
+        ws_index = (ws / ".agents/skills/viral-video-clipper-suite/references/skills-index.md").read_text(encoding="utf-8")
+        self.assertEqual(ws_index.count("| `extra-helper` |"), 1)
+        self.assertEqual(master_md.read_text(encoding="utf-8"), master_before)
+        self.assertEqual(ws_env.read_text(encoding="utf-8"), "LOCAL_KEEP=1\n")
+        self.assertEqual(custom_cfg.read_text(encoding="utf-8"), '{"preset": "user-custom"}\n')
+        self.assertFalse((ws / "docs").exists())
+        self.assertFalse((ws / "skills-lock.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -146,8 +146,28 @@ python tools/sync_skills.py credits
 python tools/sync_skills.py credits --check
 ```
 
-- Confirm `add` and `--check` succeed before committing (`skills/`, `skills-lock.json`, `skills/viral-video-clipper-suite/references/skills-index.md`, and `docs/CREDITS.md`). Invalid candidates or write failures roll back cleanly without modifying existing files.
-- Re-run `install.ps1` to copy newly added skills into an existing workspace, then run `python .agents/tools/sync_skills.py --check` inside that workspace.
+- Confirm `add` and `--check` succeed before committing (`skills/`, `skills-lock.json`, `skills/viral-video-clipper-suite/references/skills-index.md`, and `docs/CREDITS.md`). Invalid candidates or write failures roll back cleanly without modifying existing files. If `docs/CREDITS.md` is ever deleted accidentally, restore it from Git (`git checkout -- docs/CREDITS.md`) or backup first so manual notes are preserved before re-running sync.
+- To copy newly added skills into an **existing Antigravity workspace** (without requiring `-UpdateCore`, which is only for updating the core launcher/master skills and `sync_skills.py`), run `install.ps1` from the bundle root, then regenerate and verify the workspace index from the target workspace (default `install.ps1` preserves existing `viral-video-clipper-suite` and its previous `skills-index.md`):
+
+```powershell
+# From the bundle repository root, after adding and validating the new skill
+$project = Read-Host 'Existing Antigravity workspace'
+$project = (Resolve-Path -LiteralPath $project -ErrorAction Stop).ProviderPath
+& .\skills\clipper\scripts\install.ps1 -Workspace $project -ErrorAction Stop
+
+# From the target workspace (prefers workspace .venv Python when available)
+Push-Location -LiteralPath $project
+try {
+    $py = if (Test-Path -LiteralPath '.venv\Scripts\python.exe' -PathType Leaf) { '.venv\Scripts\python.exe' } else { 'python' }
+    & $py .agents/tools/sync_skills.py
+    if ($LASTEXITCODE -ne 0) { throw 'Workspace index regeneration failed' }
+    & $py .agents/tools/sync_skills.py --check
+    if ($LASTEXITCODE -ne 0) { throw 'Workspace validation failed' }
+} finally {
+    Pop-Location
+}
+```
+
 - Local media exports (`*.mp4`, `*.wav`, `*.mp3`, etc.) remain gitignored across the repo. Small distributable SFX assets belong under `skills/<skill-name>/assets/sfx/` (`.wav`/`.mp3` are narrowly un-ignored there). `sync_skills.py add` and `--check` reject any skill file that `.gitignore` would silently omit from `git add skills/`. Verify packaged contents from the Git index with `git ls-files skills/<skill-name>/`.
 
 ### Running Tests (from Repository Root)
@@ -156,6 +176,8 @@ Activate a Python environment that includes `Pillow` and `PyYAML`, then run:
 
 ```powershell
 python tools/sync_skills.py --check
+python tools/sync_skills.py credits --check
+python -S tools/sync_skills.py --check
 npm test
 npm run test:render
 npm run test:integration
