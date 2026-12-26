@@ -53,7 +53,21 @@ Avoid default AI video clichés:
 
 Root-cause guardrails so misaligned callouts, floating arrows, and bad thumbnails never ship into future clips:
 
-1. **No hardcoded pixel circles over tilted/zoomed photos:** Every `Rough.js` circle or highlight on a Polaroid must use normalized image coordinates `(u, v)` (`0..1`) transformed through the Polaroid's exact `tilt + Ken Burns zoom` matrix (`drawPolaroid(...)` → `drawCalloutCircle(mapper, ...)`). Measure `(u, v)` on the actual asset instead of guessing canvas pixels.
+1. **No hardcoded pixel circles over tilted/zoomed photos:** Every `Rough.js` circle or highlight on a Polaroid must use normalized image coordinates `(u, v)` (`0..1`) transformed through the Polaroid's exact `tilt + Ken Burns zoom` matrix using the built-in template helpers `makePolaroidMapper()` and `drawCalloutCircle()` (note: `drawPolaroid()` is a user-defined card wrapper returning that mapper). Measure `(u, v)` on the actual asset instead of guessing canvas pixels.
+   ```js
+   function drawPolaroid(img, cx, cy, w, h, tilt, imgW, imgH, zoom = 1.0) {
+     ctx.save();
+     ctx.translate(cx, cy);
+     ctx.rotate(tilt);
+     ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.clip();
+     const mapper = makePolaroidMapper(cx, cy, w, h, tilt, imgW, imgH, zoom);
+     ctx.drawImage(img, -mapper.dw / 2, -mapper.dh / 2, mapper.dw, mapper.dh);
+     ctx.restore();
+     return mapper;
+   }
+   const m = drawPolaroid(img, W / 2, 740, 820, 462, -0.025, img.naturalWidth, img.naturalHeight, 1.04);
+   drawCalloutCircle(m, 0.59, 0.16, 0.06, 0.11, LOOK.accent, 1, 12, rc);
+   ```
 2. **No bare `rc.line()` connectors:** Connector lines must use `drawCalloutArrow(fromPt, toPt, ...)` with a tangent-aligned arrowhead anchored cleanly between real element edges. Never leave a slanted stick floating next to unframed text.
 3. **Exact text-width underlines:** Use `drawHeadlineUnderline(text, ...)` computed from `ctx.measureText(text).width` instead of fixed pixel lengths that stop awkwardly mid-word.
 4. **Reject bad source thumbnails before baking:** Visually inspect every fetched image in `assets/` via `read_file` before building `broll_data.js`. Reject thumbnails with overlapping promo badges (`OUT NOW` stamped over logos), clickbait captions, or AI-slop faces.

@@ -9,10 +9,14 @@ Usage:
 import argparse
 import json
 import math
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
+from contextlib import contextmanager
 
 
 CONTINUATION_EXACT = {"nya", "nya,", "nya.", "nya?", "nya!"}
@@ -178,6 +182,92 @@ def decode_pcm(video_path: pathlib.Path) -> bytes:
     ])
 
 
+def _atomic_write_text(path: pathlib.Path, text: str) -> None:
+    path.write_text(text, encoding="utf-8")
+
+
+@contextmanager
+def stage_transcript_batch(out_dir: pathlib.Path):
+    """
+    Publish transcript.json, sub_phrases.json, and sub_data.js as one batch.
+    Keeps recovery backups and prints the recovery path if rollback fails.
+    """
+    batch_names = ("transcript.json", "sub_phrases.json", "sub_data.js")
+    with tempfile.TemporaryDirectory(dir=out_dir, prefix=".subs-") as folder:
+        stage = pathlib.Path(folder)
+        yield stage
+        files = [stage / name for name in batch_names]
+        for f in files:
+            if not f.is_file():
+                raise RuntimeError(f"Incomplete transcript batch staged: missing {f.name}")
+        recovery = pathlib.Path(tempfile.mkdtemp(dir=out_dir, prefix=".subs-recovery-"))
+        backup = recovery / "previous"
+        published: list[pathlib.Path] = []
+        keep_backup = False
+        try:
+            backup.mkdir()
+            for src in files:
+                dest = out_dir / src.name
+                if dest.exists():
+                    shutil.copy2(dest, backup / src.name)
+            for src in files:
+                dest = out_dir / src.name
+                os.replace(src, dest)
+                published.append(dest)
+        except BaseException as exc:
+            keep_backup = True
+            failures: list[str] = []
+            for dest in reversed(published):
+                old = backup / dest.name
+                try:
+                    if old.exists():
+                        os.replace(old, dest)
+                    else:
+                        dest.unlink(missing_ok=True)
+                except OSError as restore_exc:
+                    action = "restore" if old.exists() else "remove new file"
+                    failures.append(f"{action} {dest.name}: {restore_exc}")
+            keep_backup = bool(failures)
+            if failures:
+                message = f"Transcript rollback incomplete. Recovery files: {backup.resolve()}. " + "; ".join(failures)
+                if hasattr(exc, "add_note"):
+                    exc.add_note(message)
+                print(message, file=sys.stderr)
+            raise
+        finally:
+            if not keep_backup:
+                shutil.rmtree(recovery, ignore_errors=True)
+
+
+def write_transcript_batch(
+    out_dir: pathlib.Path,
+    transcript: dict,
+    phrases: list[dict],
+    writer=None,
+) -> None:
+    """
+    Safely write transcript.json, sub_phrases.json, and sub_data.js as one batch.
+    Places a .subs-failed marker before starting and removes it only after success.
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    failed = out_dir / ".subs-failed"
+    failed.write_text(
+        "Transcription batch pending or failed. Retry transcribe_clip.py or verify and restore "
+        "previous files from .subs-recovery-*/previous before removing this marker.\n",
+        encoding="utf-8",
+    )
+    write_fn = writer or _atomic_write_text
+    payloads = (
+        ("transcript.json", json.dumps(transcript, ensure_ascii=False, indent=2)),
+        ("sub_phrases.json", json.dumps(phrases, ensure_ascii=False, indent=2)),
+        ("sub_data.js", format_sub_data_js(phrases)),
+    )
+    with stage_transcript_batch(out_dir) as stage:
+        for name, content in payloads:
+            write_fn(stage / name, content)
+    failed.unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
 
@@ -221,17 +311,10 @@ def main(argv: list[str] | None = None) -> int:
         "engine": f"faster-whisper-{args.model_size}",
         "words": words,
     }
-    (out_dir / "transcript.json").write_text(
-        json.dumps(transcript, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-
     merged = merge_continuation_tokens(words, max_gap=args.max_gap)
     phrases = build_phrases(merged, duration=duration, max_gap=args.max_gap, tail_pad=args.tail_pad)
 
-    (out_dir / "sub_phrases.json").write_text(
-        json.dumps(phrases, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    (out_dir / "sub_data.js").write_text(format_sub_data_js(phrases), encoding="utf-8")
+    write_transcript_batch(out_dir, transcript, phrases)
     print(f"OK ({time.time()-t0:.1f}s): {len(words)} words -> {len(phrases)} phrases (sub_phrases.json + sub_data.js) in {out_dir}")
     return 0
 

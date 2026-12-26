@@ -10,6 +10,33 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
+function Test-IgnoredSkillEntry([string]$Name) {
+    $lower = $Name.ToLowerInvariant()
+    $ignoreDirs = @('.git', '__pycache__', '.venv', 'venv', 'node_modules', '.pytest_cache', '.mypy_cache', '.ruff_cache')
+    $ignoreFiles = @('.ds_store', 'thumbs.db')
+    $ignoreExts = @('.pyc', '.pyo', '.pyd', '.log', '.tmp', '.bak', '.swp', '.swo')
+    $envTemplates = @('.env.example', '.env.sample', '.env.template')
+    if ($lower -in $ignoreDirs -or $lower -in $ignoreFiles) { return $true }
+    if ($lower.StartsWith('.sync-') -or $lower.StartsWith('.candidate-') -or $lower.StartsWith('.broll-') -or $lower.StartsWith('.subs-')) { return $true }
+    if (($lower -eq '.env' -or $lower.StartsWith('.env.')) -and ($lower -notin $envTemplates)) { return $true }
+    $ext = [IO.Path]::GetExtension($lower)
+    if ($ext -and $ext -in $ignoreExts) { return $true }
+    return $false
+}
+
+function Copy-CleanSkillTree([string]$SourceDir, [string]$DestDir) {
+    New-Item -ItemType Directory -Path $DestDir -Force | Out-Null
+    foreach ($item in Get-ChildItem -LiteralPath $SourceDir -Force) {
+        if (Test-IgnoredSkillEntry $item.Name) { continue }
+        $childDest = Join-Path $DestDir $item.Name
+        if ($item.PSIsContainer) {
+            Copy-CleanSkillTree -SourceDir $item.FullName -DestDir $childDest
+        } else {
+            Copy-Item -LiteralPath $item.FullName -Destination $childDest -Force -ErrorAction Stop
+        }
+    }
+}
+
 function Install-ClipperBundle([string]$Source) {
     $sourceRoot = (Get-Item -LiteralPath $Source).FullName
     $target = Join-Path (Resolve-Path -LiteralPath $Workspace).ProviderPath '.agents/skills'
@@ -43,7 +70,7 @@ function Install-ClipperBundle([string]$Source) {
             Copy-Item -LiteralPath $destination -Destination $backup -Recurse -Force
             Write-Output "Backup: $backup/$($skill.Name)"
         }
-        Copy-Item -LiteralPath $skill.FullName -Destination $target -Recurse -Force -ErrorAction Stop
+        Copy-CleanSkillTree -SourceDir $skill.FullName -DestDir $destination
         $installed++
     }
     foreach ($file in $required) {
