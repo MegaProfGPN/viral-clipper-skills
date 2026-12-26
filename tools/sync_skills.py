@@ -29,6 +29,49 @@ SUITE_NAME = "viral-video-clipper-suite"
 MAX_DESC_LEN = 1024
 SCRIPT_EXTS = {".py", ".js", ".mjs", ".cjs", ".ps1", ".sh", ".bat", ".cmd", ".ts"}
 
+# Unambiguous debug, cache, temp, and secret artifacts stripped automatically on skill add/hash/list.
+# Media assets (.mp4/.wav/.mp3) and env templates (.env.example/.sample/.template) are preserved.
+IGNORE_DIRS = {".git", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+IGNORE_EXTS = {".pyc", ".pyo", ".pyd", ".log", ".tmp", ".bak", ".swp", ".swo"}
+IGNORE_FILES = {".DS_Store", "Thumbs.db"}
+IGNORE_PREFIXES = (".sync-", ".candidate-", ".broll-")
+ENV_TEMPLATE_NAMES = {".env.example", ".env.sample", ".env.template"}
+
+
+def is_ignored_name(name: str) -> bool:
+    if name in IGNORE_DIRS or name in IGNORE_FILES or name.startswith(IGNORE_PREFIXES):
+        return True
+    if (name == ".env" or name.startswith(".env.")) and name not in ENV_TEMPLATE_NAMES:
+        return True
+    return pathlib.PurePath(name).suffix.lower() in IGNORE_EXTS
+
+
+def is_ignored_rel(rel_path: pathlib.Path) -> bool:
+    return any(is_ignored_name(part) for part in rel_path.parts)
+
+
+def make_copy_ignore():
+    def _ignore(_dir: str, names: list[str]) -> set[str]:
+        return {n for n in names if is_ignored_name(n)}
+    return _ignore
+
+
+def find_debug_artifacts(skills_dir: pathlib.Path) -> list[str]:
+    """Find non-bytecode debug/temp/secret artifacts accidentally left inside skills/."""
+    found: list[str] = []
+    if not skills_dir.is_dir():
+        return found
+    for p in sorted(skills_dir.rglob("*")):
+        rel = p.relative_to(skills_dir)
+        # Skip Python bytecode caches created during normal local test execution
+        if any(part in ("__pycache__", ".git") for part in rel.parts) or p.suffix.lower() in (".pyc", ".pyo", ".pyd"):
+            continue
+        if p.is_dir() and p.name in IGNORE_DIRS:
+            found.append(f"Debug/vendor directory in skills/: {rel.as_posix()}/")
+        elif p.is_file() and not any(part in IGNORE_DIRS for part in rel.parts[:-1]) and is_ignored_name(p.name):
+            found.append(f"Debug/secret artifact in skills/: {rel.as_posix()}")
+    return found
+
 
 def detect_skills_dir(repo_root: pathlib.Path, explicit: str | None = None) -> pathlib.Path:
     if explicit:
@@ -224,9 +267,12 @@ def render_index(records: list[dict]) -> str:
 def hash_directory(folder: pathlib.Path) -> str:
     h = hashlib.sha256()
     for p in sorted(folder.rglob("*")):
-        if not p.is_file() or "__pycache__" in p.parts or ".git" in p.parts:
+        if not p.is_file():
             continue
-        rel = p.relative_to(folder).as_posix()
+        rel_path = p.relative_to(folder)
+        if is_ignored_rel(rel_path):
+            continue
+        rel = rel_path.as_posix()
         h.update(rel.encode("utf-8"))
         h.update(b"\0")
         h.update(p.read_bytes())
@@ -257,9 +303,12 @@ def list_skill_contents(skill_dir: pathlib.Path) -> tuple[list[str], list[str]]:
     files: list[str] = []
     scripts: list[str] = []
     for p in sorted(skill_dir.rglob("*")):
-        if not p.is_file() or ".git" in p.parts or "__pycache__" in p.parts:
+        if not p.is_file():
             continue
-        rel = p.relative_to(skill_dir).as_posix()
+        rel_path = p.relative_to(skill_dir)
+        if is_ignored_rel(rel_path):
+            continue
+        rel = rel_path.as_posix()
         files.append(rel)
         if p.suffix.lower() in SCRIPT_EXTS:
             scripts.append(rel)
@@ -295,6 +344,7 @@ def cmd_sync(skills_dir: pathlib.Path, index_path: pathlib.Path, check_only: boo
     expected = render_index(records)
 
     if check_only:
+        errors.extend(find_debug_artifacts(skills_dir))
         if not index_path.exists():
             errors.append(f"Index file missing: {index_path} (run: python tools/sync_skills.py)")
         else:
@@ -424,8 +474,7 @@ def cmd_add(
         # their meaning. Hidden staging folders are ignored by scan_skills.
         with tempfile.TemporaryDirectory(dir=skills_dir, prefix=".candidate-") as tmp:
             stage = pathlib.Path(tmp)
-            shutil.copytree(src_dir, stage, dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+            shutil.copytree(src_dir, stage, dirs_exist_ok=True, ignore=make_copy_ignore())
             records, errors = scan_skills(skills_dir)
             if any(r["name"].casefold() == skill_name.casefold() for r in records):
                 errors.append(f"Duplicate skill name: {skill_name}")
