@@ -9,6 +9,8 @@ param(
     [switch]$UpdateCore,
     [switch]$Repair,
     [switch]$Yes,
+    [ValidateSet('all', 'core', 'podcast', 'gaming', 'reaction', 'motion-graphics', 'animation-principles', 'generative-media', 'growth-youtube')]
+    [string]$Pack = 'all',
     [string]$RepoUrl = 'https://github.com/MegaProfGPN/viral-clipper-skills.git'
 )
 $ErrorActionPreference = 'Stop'
@@ -154,6 +156,20 @@ function Install-ClipperBundle([string]$Source) {
     $skills = @(Get-ChildItem -LiteralPath $sourceRoot -Directory | Where-Object {
         Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') -PathType Leaf
     })
+    if ($Pack -ne 'all') {
+        $packsManifestPath = Join-Path (Split-Path $sourceRoot -Parent) 'packs/packs.json'
+        if (-not (Test-Path -LiteralPath $packsManifestPath -PathType Leaf)) {
+            throw "Pack manifest not found at $packsManifestPath. Use -Pack all or the complete bundle."
+        }
+        $packsManifest = Get-Content -LiteralPath $packsManifestPath -Raw | ConvertFrom-Json
+        $packInfo = $packsManifest.packs.$Pack
+        if (-not $packInfo) {
+            throw "Unknown pack '$Pack' in packs/packs.json."
+        }
+        $allowedNames = @($packInfo.install_skills)
+        $skills = @($skills | Where-Object { $_.Name -in $allowedNames })
+        Write-Output "Pack filter '$Pack': installing $($skills.Count) skill(s) (includes core launcher/suite/ffmpeg-skill + companions)."
+    }
     New-Item -ItemType Directory -Force -Path $target | Out-Null
     $backup = Join-Path (Split-Path $target -Parent) ('clipper-backups/' + [guid]::NewGuid().ToString('N'))
     $installed = 0
@@ -252,6 +268,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Local') {
             $forwardArgs = @{ Workspace = $Workspace }
             if ($UpdateCore) { $forwardArgs['UpdateCore'] = $true }
             if ($Repair) { $forwardArgs['Repair'] = $true }
+            if ($Pack -ne 'all') { $forwardArgs['Pack'] = $Pack }
             & $cloneInstaller @forwardArgs
             if ($LASTEXITCODE -ne 0) { throw "Bundle installer exited with code $LASTEXITCODE" }
         } finally {

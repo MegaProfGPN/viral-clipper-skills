@@ -12,8 +12,8 @@ The full list of skills (core and optional) is not duplicated here; its single s
 
 | Stage | Component / Script | Role |
 | :--- | :--- | :--- |
-| Auto-Registry & Docs | `tools/sync_skills.py` + `.github/workflows/ci.yml` | Scans top-level skill frontmatter (`skills/` or `.agents/skills/`), generates `SUITE/references/skills-index.md` and the auto-generated section of `docs/CREDITS.md` (in repo checkouts), validates `--check`, and safely onboards new skills (`add`). |
-| Launcher & Installer | `skills/clipper/SKILL.md` + `skills/clipper/scripts/install.ps1` | Cross-workspace `/clipper` entry point plus local (`-SourceSkills`) and Git (`-Revision <40-char SHA>`) installer with sub-skill protection and `-UpdateCore` backups. |
+| Auto-Registry & Docs | `tools/sync_skills.py` + `tools/build_packs.py` + `.github/workflows/ci.yml` | Scans top-level skill frontmatter (`skills/` or `.agents/skills/`), generates `SUITE/references/skills-index.md`, `packs/` modular catalogs (`packs.json` + per-pack READMEs), and the auto-generated section of `docs/CREDITS.md`, validates `--check`, and safely onboards new skills (`add`). |
+| Launcher & Installer | `skills/clipper/SKILL.md` + `skills/clipper/scripts/install.ps1` | Cross-workspace `/clipper` entry point plus local (`-SourceSkills`), modular (`-Pack <id>`), and Git (`-Revision <40-char SHA>`) installer with sub-skill protection, `-Repair`, and `-UpdateCore` backups. |
 | Orchestration | `SUITE/SKILL.md` + `SUITE/references/*` | Zero-Scan 9:16 workflow, auto-generated index (`skills-index.md`), visual rules (`anti-ai-slop-playbook.md`), audio/subtitle specs (`audio-subtitle-specs.md`), and optional engines (`clipper-engines.md`). |
 | Ingest | `youtube-clipper` (concepts) + `yt-dlp` (CLI) | Fetches metadata, initial captions, and 1080p clip segments (`--download-sections`). |
 | Framing, Cut, Crop & Audio QC | `skills/ffmpeg-skill/scripts/` (`look.py`, `cut.py`, `fit.py`, `loudness.py`, `check.py`) | Contact-sheet inspection, precise cutting, 9:16 reframing (`--aspect 9:16 --fit crop`), loudness normalization (`-I -14`), and platform validation (`--platform reels`). |
@@ -42,7 +42,11 @@ The full list of skills (core and optional) is not duplicated here; its single s
 
 ## 2. Repository vs. Installed Antigravity Workspace Paths
 
-The **Zero-Scan** rule ensures an installed workspace agent only reads `skills/clipper/SKILL.md` -> `skills/viral-video-clipper-suite/SKILL.md` -> `references/skills-index.md`, then loads 1–3 relevant sub-skills. Installed workspaces do **not** depend on the repository's `docs/` folder and do **not** require `docs/CREDITS.md` or the repository `skills-lock.json`.
+The repository uses a **hybrid flat + modular packs** layout:
+- **`skills/<name>/SKILL.md` stays flat** so Antigravity, `tools/sync_skills.py`, `install.ps1`, relative cross-skill links, and CI all work unchanged.
+- **`packs/<pack-id>/README.md` + `packs/packs.json`** group every single skill into **8 navigable domain packs** (`core`, `podcast`, `gaming`, `reaction`, `motion-graphics`, `animation-principles`, `generative-media`, `growth-youtube`), generated and verified by `tools/build_packs.py --check`.
+
+The **Zero-Scan** rule ensures an installed workspace agent only reads `skills/clipper/SKILL.md` -> `skills/viral-video-clipper-suite/SKILL.md` -> `references/skills-index.md`, then loads 1–3 relevant sub-skills. Installed workspaces do **not** depend on the repository's `docs/` folder or `packs/` folder after installation, and do **not** require `docs/CREDITS.md` or the repository `skills-lock.json`.
 
 | Role | Repository Checkout (`viral-clipper-skills`) | Installed Antigravity Workspace (after `install.ps1`) |
 | :--- | :--- | :--- |
@@ -99,7 +103,7 @@ sub_data.js (window.SUBS)        assets/broll_data.js             |
 - **Recovery (`add` rollback)**: All writes (`skills/<name>/`, `skills-lock.json`, `skills-index.md`, and `docs/CREDITS.md` when active) run transactionally; any validation or write failure restores the candidate folder, lockfile, index, and credits file to their previous state (including removing a newly created `CREDITS.md` if none existed beforehand).
 
 ### 4.2 `skills/clipper/scripts/install.ps1` (Install, Backups & Recovery)
-- **Parameters**: `-Workspace` (defaults to current working directory), `-SourceSkills` (`Local` set, defaults to `..\..` relative to the script), `-Revision <40-char SHA>` (`Git` set), and `-UpdateCore`.
+- **Parameters**: `-Workspace` (defaults to current working directory), `-SourceSkills` (`Local` set, defaults to `..\..` relative to the script), `-Revision <40-char SHA>` (`Git` set), `-Pack` (`all` [default] or any of the 8 pack IDs in `packs/packs.json`), `-Repair`, `-Yes`, and `-UpdateCore`.
 - **Safety & cleanup**: Git mode creates a unique temporary directory under system temp and removes it in a `finally` block (safe for 8.3 paths on PS 5.1; never deletes user-supplied paths). `Copy-CleanSkillTree` strips personal `.env*`, logs, caches, and vendor folders while preserving `.env.example`/`.sample`/`.template`.
 - **Adding skills vs. `-UpdateCore` backup**: Default installs copy only missing skill directories and preserve all existing skills (including `viral-video-clipper-suite` and its existing `references/skills-index.md`). When adding newly bundled skills to an existing workspace, `-UpdateCore` is **not** required: run `install.ps1 -Workspace <project>`, then run `python .agents/tools/sync_skills.py` followed by `python .agents/tools/sync_skills.py --check` inside `<project>`. Use `-UpdateCore` only when intentionally updating the two core skills (`clipper`, `viral-video-clipper-suite`) and `.agents/tools/sync_skills.py` (when its hash differs); previous copies are backed up to `.agents/clipper-backups/<guid>/` while personal configs such as destination `.env` files are preserved. Restore custom edits from the backup folder and verify with `python .agents/tools/sync_skills.py --check`.
 
