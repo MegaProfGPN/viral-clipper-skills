@@ -1,6 +1,10 @@
 # Viral Clipper Skills
 
-This repository is an AI agent **skill bundle** (for tools like Antigravity) containing 96 skills for producing 9:16 short-form videos for TikTok, Instagram Reels, and YouTube Shorts. It is built for creators, editors, and Windows/PowerShell users who want to cut videos, generate subtitles, add B-roll, and export upload-ready clips with agent assistance.
+This repository is an AI agent **skill bundle** (for tools like Antigravity) for producing 9:16 short-form videos for TikTok, Instagram Reels, and YouTube Shorts on Windows/PowerShell. It packages skills for cutting footage, generating word-synced subtitles, sourcing authentic B-roll, rendering Canvas/HTML motion graphics, and exporting validated Reels-ready clips.
+
+- **Complete skill inventory (auto-generated):** [skills-index.md](./skills/viral-video-clipper-suite/references/skills-index.md)
+- **Architecture, component map & data flow:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
+- **Sources, attributions & licenses:** [docs/CREDITS.md](./docs/CREDITS.md)
 
 ---
 
@@ -17,7 +21,7 @@ uv --version
 (Get-Item "C:\Program Files\Google\Chrome\Application\chrome.exe").VersionInfo.ProductVersion
 ```
 
-- **Git**: fetches this bundle repository and updates skills.
+- **Git**: fetches this bundle repository and adds/updates skills.
 - **FFmpeg**: cuts video, processes audio, renders outputs, and validates final files.
 - **Node.js (≥ 18)**: runs the `render.mjs` renderer.
 - **Google Chrome**: used by Playwright to render HTML Canvas pages into video frames.
@@ -28,35 +32,58 @@ uv --version
 
 ## Installation
 
-Extract the latest ZIP or use a checkout that includes the [installer](skills/clipper/scripts/install.ps1). Open PowerShell at the bundle root and select an existing project folder. Local installation preserves already-installed skills. To update the launcher and master skill, add `-UpdateCore`. The installer saves backups to `.agents/clipper-backups/` and does not overwrite other sub-skills.
+> Note: Do not run installation commands without your own approval or without reviewing the repository source.
+
+### Local Bundle Installation (from Repository Root)
+
+Extract a bundle archive or use a local checkout that includes [skills/clipper/scripts/install.ps1](./skills/clipper/scripts/install.ps1). Run the installer from the **repository root**, then install Node/Python dependencies inside your **Antigravity project workspace**:
 
 ```powershell
+# Run from the viral-clipper-skills repository root
 $project = Read-Host 'Antigravity project folder'
 .\skills\clipper\scripts\install.ps1 -Workspace $project
+
+# Switch to your Antigravity project workspace
 Set-Location -LiteralPath $project
 
-# 2. Install Node dependencies (for the renderer and optional hand-drawn graphics)
+# Install Node dependencies (renderer and optional hand-drawn graphics)
 npm init -y; npm install playwright-core roughjs
 
-# 3. Create Python .venv and install required packages
+# Create Python .venv and install required packages
 uv venv .venv --python 3.13
 uv pip install --python .venv\Scripts\python.exe faster-whisper yt-dlp pysrt numpy pyyaml Pillow
 ```
 
-> Note: Do not run installation commands without your own approval or without reviewing the repository source. Technical details for every script are documented in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+### Git Installation (Pinned Commit SHA)
+
+To install directly from GitHub into the current workspace (or `-Workspace $project`), supply `-Revision` with a full published 40-character commit SHA:
+
+```powershell
+.\skills\clipper\scripts\install.ps1 -Workspace $project -Revision <40-char-commit-sha>
+```
+
+The installer creates a unique temporary directory, stops if Git fails, and cleans up after itself. For unpublished local changes, use a local bundle checkout instead.
+
+### Safe Updates with `-UpdateCore`
+
+Local installation preserves already-installed skills and private `.env` files. To update only the launcher (`clipper`), master skill (`viral-video-clipper-suite`), and `.agents/tools/sync_skills.py`, run from the **repository root**:
+
+```powershell
+.\skills\clipper\scripts\install.ps1 -Workspace $project -UpdateCore
+```
+
+- Before overwriting the core files, the installer saves backups to `.agents/clipper-backups/<guid>/` and leaves all other sub-skills untouched. Review local edits to the two core skills before updating and restore custom changes from backup if needed.
+- Verify the installed workspace index from your **Antigravity workspace** (does not require the repository's `docs/` folder or `skills-lock.json`):
+  ```powershell
+  python .agents/tools/sync_skills.py --check
+  ```
+  If the workspace index is missing or stale, regenerate it with `python .agents/tools/sync_skills.py`, then re-run `--check`.
 
 ---
 
-### Updates and Checks
+## Usage (`/clipper`)
 
-- For projects with an older version, run `.\skills\clipper\scripts\install.ps1 -Workspace $project -UpdateCore` from the bundle root. Review any local changes to the two core skills before updating, and restore custom edits from the backup if needed.
-- The installer includes `.agents/tools/sync_skills.py`. Verify with `python .agents/tools/sync_skills.py --check`. If the index is missing or stale, run the command without `--check` to regenerate it, then verify again.
-- The Git option takes `-Revision` with a full 40-character published commit SHA. The installer creates a unique temporary directory and stops if Git fails. For unpublished changes, use a local bundle.
-- From the repository root, run tests with `npm test`, `npm run test:render`, and `npm run test:integration`. Activate a virtual environment that includes `Pillow` and `PyYAML`. Media tests use Chrome, Node, Playwright, FFmpeg and ffprobe. The installer tests explicitly run powershell.exe (5.1) and pwsh (7). Missing shells are skipped locally. Windows CI requires both, and Python CI covers 3.10 and 3.13.
-
-## Usage
-
-To verify that Antigravity loads the skills, open the project folder and type `/clipper` in chat (or confirm `.agents\skills\viral-video-clipper-suite\SKILL.md` exists). The agent reads the master skill and selects sub-skills from [skills-index.md](./skills/viral-video-clipper-suite/references/skills-index.md).
+Open your Antigravity project workspace and type `/clipper` in chat (or verify `.agents\skills\viral-video-clipper-suite\SKILL.md` exists). Following the **Zero-Scan** rule, the agent reads the master skill and selects only the needed sub-skills from [skills-index.md](./skills/viral-video-clipper-suite/references/skills-index.md).
 
 **Example prompt:**
 
@@ -68,7 +95,7 @@ Add faster-whisper subtitles, real B-roll where relevant, -14 LUFS audio, and co
 
 ---
 
-## Workflow
+## Workflow & Exporting from a Workspace
 
 1. **Ingest**: fetch metadata and download the selected segment via `yt-dlp`.
 2. **Cut & Crop 9:16**: check framing (`look.py`), trim (`cut.py`), reframe to 1080×1920 (`fit.py --fit crop`), and normalize loudness (`loudness.py -I -14`).
@@ -78,13 +105,9 @@ Add faster-whisper subtitles, real B-roll where relevant, -14 LUFS audio, and co
 6. **Render & Check**: build `page.html` from `templates/subtitled.html`, run `render.mjs --check` and `--stills`, then render MP4.
 7. **Export**: compress with `compress_reels.ps1` and verify the final file with `check.py --platform reels`.
 
-The file map and technical details for each script live in [docs/MAP.md](./docs/MAP.md) and [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+The component map, script flags, intermediate files, and recovery details live in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md#1-peta-komponen-inti-dan-dependensi).
 
----
-
-### Exporting from a Workspace
-
-Use the latest template, match `FPS` and `DURATION` to the video, and customize or remove the sample scene. The duration tolerance is one frame. For videos without subtitles, replace `--require-subtitles` with `--no-subs` during both check and export.
+Run render and export commands from your **Antigravity project workspace**:
 
 ```powershell
 $suite = '.agents/skills/viral-video-clipper-suite'
@@ -94,28 +117,51 @@ if ($LASTEXITCODE -ne 0) { throw 'Render failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Export or validation failed' }
 ```
 
-- Direct MP4, MOV and WebM exports always check B-roll coverage and text bounds. --no-subs skips only the subtitle layer. Every requested subtitle phrase must have a valid time range and appear in at least one frame. A final tail of up to one frame is tolerated.
-- A refresh creates assets/.broll-failed before the first download and clears it only after success. A cancellation also leaves the marker. Run only one refresh at a time per assets directory. To inspect thumbnails visually before publishing `broll_data.js`, run `fetch_broll_thumb.py` with `--preview` (saves candidate JPEGs to `assets/.broll-preview/` without touching live manifests), review them, then re-run without `--preview`.
+**Operational rules and safeguards:**
+
+- Match `FPS` and `DURATION` to the video stream (1-frame tolerance) and customize or remove the sample scene in `templates/subtitled.html`. For videos intentionally without subtitles, pass `--no-subs` during both check and export.
+- Direct MP4, MOV, and WebM exports always check B-roll coverage and text/FACE bounds; `--no-subs` disables only the subtitle layer. Every requested subtitle phrase (and per-word timing) must be valid and appear in at least one frame (up to 1-frame final tail tolerance).
+- A B-roll refresh creates `assets/.broll-failed` before the first download and clears it only after success (cancellations/Ctrl+C leave the marker). Run one refresh at a time per `assets` directory. To inspect thumbnails visually before publishing `broll_data.js`, run `fetch_broll_thumb.py` with `--preview` (writes to `assets/.broll-preview/`), review them, then re-run without `--preview`.
 - Transcription writes `transcript.json`, `sub_phrases.json`, and `sub_data.js` as one atomic batch guarded by `.subs-failed` and `.subs-recovery-*/previous`. Subtitled renders are blocked while `.subs-failed` exists (`--no-subs` still works).
-- If rollback fails, the error lists the files requiring recovery. Close applications holding the files open. Recover from the reported assets/.broll-recovery-*/previous directory and verify both manifests and JPEGs together. Retry the complete batch, or clear the marker manually only after verifying the restored batch.
-- Compression converts SDR pixels to BT.709. When color tags are missing, the script warns and uses the single recognized standard or BT.709; pass `-UntaggedColor smpte170m` or `bt470bg` to override. A BT.2020 matrix with missing transfer or primaries is rejected before any fallback. Confirm the source profile and normalize to SDR first. HDR footage needs tone mapping.
-- If the validator script is missing, pass `-CheckScript` with the correct path. `-SkipCheck` produces an unchecked output with an explicit warning.
+- If rollback fails, close any application holding the files open, recover from the reported `assets/.broll-recovery-*/previous` (or `.subs-recovery-*/previous`) directory, verify manifests and media together, then retry the full batch or remove the marker only after verification.
+- Compression converts SDR pixels to BT.709. When color tags are missing, the script warns and uses the single recognized standard or BT.709; pass `-UntaggedColor smpte170m` or `bt470bg` to override. A BT.2020 matrix with missing transfer or primaries is rejected before any fallback. Confirm the source profile and normalize/tone-map HDR footage to SDR first.
+- If the validator script is in a custom location, pass `-CheckScript <path>`. `-SkipCheck` skips validation and emits an explicit `UNCHECKED` warning.
 
-## Adding Skills
+---
 
-Add new skills **inside your clone of this repository** (`viral-clipper-skills`), not directly inside a video project folder:
+## Adding Skills, Synchronization & Testing
+
+All skill registration and repository documentation sync commands run from the **repository root** (`viral-clipper-skills`), not inside a video project workspace:
 
 ```powershell
+# 1. Inspect and add a new skill (updates skills/, skills-lock.json, skills-index.md, and docs/CREDITS.md)
 python tools/sync_skills.py add <folder-or-url>
+
+# 2. Regenerate index + CREDITS auto-generated sections (or check without modifying files)
+python tools/sync_skills.py
 python tools/sync_skills.py --check
-git add skills/ skills-lock.json skills/viral-video-clipper-suite/references/skills-index.md
-git commit -m "feat: add skill <skill-name>"
-git push origin main
+
+# Optional: regenerate or check docs/CREDITS.md only
+python tools/sync_skills.py credits
+python tools/sync_skills.py credits --check
 ```
 
-Confirm both `add` and `--check` succeed before committing. Re-run the installer to copy newly added skills, then regenerate the workspace index. Invalid candidates are rejected without modifying the index or lockfile.
+- Confirm `add` and `--check` succeed before committing (`skills/`, `skills-lock.json`, `skills/viral-video-clipper-suite/references/skills-index.md`, and `docs/CREDITS.md`). Invalid candidates or write failures roll back cleanly without modifying existing files.
+- Re-run `install.ps1` to copy newly added skills into an existing workspace, then run `python .agents/tools/sync_skills.py --check` inside that workspace.
+- Local media exports (`*.mp4`, `*.wav`, `*.mp3`, etc.) remain gitignored across the repo. Small distributable SFX assets belong under `skills/<skill-name>/assets/sfx/` (`.wav`/`.mp3` are narrowly un-ignored there). `sync_skills.py add` and `--check` reject any skill file that `.gitignore` would silently omit from `git add skills/`. Verify packaged contents from the Git index with `git ls-files skills/<skill-name>/`.
 
-Local media exports (`*.mp4`, `*.wav`, `*.mp3`, etc.) remain gitignored across the repo. Small distributable SFX assets belong under `skills/<skill-name>/assets/sfx/` (`.wav`/`.mp3` are narrowly un-ignored there). `sync_skills.py add` and `--check` reject any skill file that `.gitignore` would silently omit from `git add skills/`. Verify packaged contents from the Git index with `git ls-files skills/<skill-name>/`.
+### Running Tests (from Repository Root)
+
+Activate a Python environment that includes `Pillow` and `PyYAML`, then run:
+
+```powershell
+python tools/sync_skills.py --check
+npm test
+npm run test:render
+npm run test:integration
+```
+
+Media tests require Chrome, Node, Playwright, FFmpeg, and ffprobe. Installer tests explicitly execute `powershell.exe` (5.1) and `pwsh` (7); missing shells are skipped locally, while Windows CI requires both and Python CI covers 3.10 and 3.13.
 
 ---
 
@@ -131,6 +177,6 @@ Local media exports (`*.mp4`, `*.wav`, `*.mp3`, etc.) remain gitignored across t
 
 ## Credits and License
 
-This wrapper repository is licensed under the **MIT License** (see [LICENSE](./LICENSE)). **89 skills** come from 29 GitHub repositories recorded in [`skills-lock.json`](./skills-lock.json), and **7 skills** live locally in `skills/` without a lockfile entry.
+This wrapper repository is licensed under the **MIT License** (see [LICENSE](./LICENSE)). The wrapper license does **not** automatically apply to third-party skills inside `skills/`.
 
-Individual skill licenses are only recorded when a `LICENSE` file exists inside the skill folder; otherwise they are marked **`belum dicek`** (not yet checked). See [docs/CREDITS.md](./docs/CREDITS.md) for the full source and license list.
+Live inventory counts, upstream GitHub commits from [`skills-lock.json`](./skills-lock.json), local/untracked entries, and per-skill license evidence (local `LICENSE*` files, `SKILL.md` frontmatter `license:`, or **`belum dicek`**) are maintained automatically in [docs/CREDITS.md](./docs/CREDITS.md).

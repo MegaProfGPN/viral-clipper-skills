@@ -396,6 +396,281 @@ class TestSyncSkills(unittest.TestCase):
             self.assertEqual(ss.cmd_sync(rebuilt / "skills", rebuilt / "skills/viral-video-clipper-suite/references/skills-index.md", True), 0)
             self.assertTrue((rebuilt / "skills/wav-sfx/assets/sfx/click.wav").is_file())
 
+    def test_credits_idempotent_stale_check_no_write_and_preserves_manual_notes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            skills = root / "skills"
+            make_skill(skills, ss.SUITE_NAME, ss.SUITE_NAME, "Master suite.")
+            make_skill(skills, "ext-a", "ext-a", "External skill A.")
+            index = ss.detect_index_path(skills)
+            lock = root / "skills-lock.json"
+            lock.write_text(
+                json.dumps({
+                    "version": 2,
+                    "skills": {
+                        "ext-a": {
+                            "source": "owner/repo-a",
+                            "sourceType": "github",
+                            "commit": "1234567890abcdef1234567890abcdef12345678",
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+            credits = root / "docs" / "CREDITS.md"
+            credits.parent.mkdir(parents=True)
+            manual_header = "# Custom Header\n\nManual intro kept.\n\n"
+            manual_footer = "\n\n## Catatan Manual\n\n- Keep this manual attribution verbatim.\n"
+            credits.write_text(
+                f"{manual_header}{ss.CREDITS_START_MARKER}\nold\n{ss.CREDITS_END_MARKER}{manual_footer}",
+                encoding="utf-8",
+            )
+
+            # First sync + second sync must produce byte-for-byte identical outputs
+            self.assertEqual(ss.cmd_sync(skills, index, False, lock_path=lock, credits_path=credits), 0)
+            idx_first = index.read_bytes()
+            cred_first = credits.read_bytes()
+            self.assertEqual(ss.cmd_sync(skills, index, False, lock_path=lock, credits_path=credits), 0)
+            self.assertEqual(index.read_bytes(), idx_first)
+            self.assertEqual(credits.read_bytes(), cred_first)
+            self.assertEqual(ss.cmd_sync(skills, index, True, lock_path=lock, credits_path=credits), 0)
+            self.assertEqual(ss.cmd_credits(skills, lock, credits, check_only=True), 0)
+
+            # Stale CREDITS must fail --check without mutating the file
+            stale_text = credits.read_text(encoding="utf-8").replace("`1234567`", "`0000000`")
+            credits.write_text(stale_text, encoding="utf-8")
+            stale_bytes = credits.read_bytes()
+            self.assertEqual(ss.cmd_sync(skills, index, True, lock_path=lock, credits_path=credits), 1)
+            self.assertEqual(credits.read_bytes(), stale_bytes)
+            self.assertEqual(ss.cmd_credits(skills, lock, credits, check_only=True), 1)
+            self.assertEqual(credits.read_bytes(), stale_bytes)
+
+            # Regenerating fixes stale content and preserves manual header & footer
+            self.assertEqual(ss.cmd_credits(skills, lock, credits, check_only=False), 0)
+            repaired = credits.read_text(encoding="utf-8")
+            self.assertEqual(repaired.encode("utf-8"), cred_first)
+            self.assertIn("Manual intro kept.", repaired)
+            self.assertIn("Keep this manual attribution verbatim.", repaired)
+
+            # Missing markers must fail safely without overwriting file
+            broken = "# No markers here\n"
+            credits.write_text(broken, encoding="utf-8")
+            self.assertEqual(ss.cmd_credits(skills, lock, credits, check_only=True), 1)
+            self.assertEqual(ss.cmd_credits(skills, lock, credits, check_only=False), 1)
+            self.assertEqual(credits.read_text(encoding="utf-8"), broken)
+
+    def test_credits_categories_unknown_license_and_local_path_sanitization(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            skills = root / "skills"
+            make_skill(skills, ss.SUITE_NAME, ss.SUITE_NAME, "Master suite.")
+
+            d_mit = make_skill(skills, "ext-mit", "ext-mit", "MIT skill.")
+            (d_mit / "LICENSE").write_text("MIT License\n\nCopyright 2026 Demo\n", encoding="utf-8")
+            # Nested SKILL.md must NOT be counted as a top-level skill
+            nested = d_mit / "nested" / "sub-skill"
+            nested.mkdir(parents=True)
+            (nested / "SKILL.md").write_text("---\nname: sub-skill\ndescription: Nested.\n---\n", encoding="utf-8")
+
+            d_fm = skills / "ext-fm"
+            d_fm.mkdir(parents=True)
+            (d_fm / "SKILL.md").write_text(
+                "---\nname: ext-fm\ndescription: Frontmatter license.\nlicense: MIT\n---\n",
+                encoding="utf-8",
+            )
+
+            d_custom = make_skill(skills, "ext-custom", "ext-custom", "Custom license file.")
+            (d_custom / "LICENSE").write_text("Custom Terms Only\n", encoding="utf-8")
+
+            make_skill(skills, "ext-unknown", "ext-unknown", "No license info.")
+            make_skill(skills, "loc-skill", "loc-skill", "Local lock entry.")
+            make_skill(skills, "untracked-skill", "untracked-skill", "Not in lockfile.")
+
+            lock = root / "skills-lock.json"
+            lock.write_text(
+                json.dumps({
+                    "version": 2,
+                    "skills": {
+                        "ext-mit": {"source": "org/repo", "sourceType": "github", "commit": "aaaaaaa1111"},
+                        "ext-fm": {"source": "org/repo-fm", "sourceType": "github", "commit": "bbbbbbb2222"},
+                        "ext-custom": {"source": "org/repo-custom", "sourceType": "github", "commit": "ccccccc3333"},
+                        "ext-unknown": {"source": "org/repo-unk", "sourceType": "github", "commit": "ddddddd4444"},
+                        "loc-skill": {"source": r"C:\Users\private\local-skill", "sourceType": "local"},
+                    },
+                }),
+                encoding="utf-8",
+            )
+            records, errors = ss.scan_skills(skills)
+            self.assertEqual(errors, [])
+            self.assertEqual(len(records), 7)
+
+            section = ss.render_credits_section(records, skills, lock)
+            self.assertIn("**Total skill tingkat atas (`skills/<nama>/SKILL.md`):** 7", section)
+            self.assertIn("**Skill dari sumber eksternal (`skills-lock.json`):** 4 (dari 4 sumber unik)", section)
+            self.assertIn("**Skill bertanda lokal (`skills-lock.json`):** 1", section)
+            self.assertIn("**Skill tanpa entri di `skills-lock.json`:** 2", section)
+            self.assertIn("MIT (`LICENSE`)", section)
+            self.assertIn("MIT (frontmatter `SKILL.md`)", section)
+            self.assertIn("lihat `LICENSE`", section)
+            self.assertIn("| `ext-unknown` | [`org/repo-unk`](https://github.com/org/repo-unk) | `ddddddd` | belum dicek |", section)
+            self.assertIn("| `loc-skill` | `local:loc-skill` | belum dicek |", section)
+            self.assertIn("| `untracked-skill` | belum dicek |", section)
+            self.assertNotIn("C:\\Users\\private", section)
+            self.assertNotIn("sub-skill", section)
+
+    def test_add_updates_credits_and_rolls_back_all_files_on_credits_write_failure(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            skills = root / "skills"
+            make_skill(skills, ss.SUITE_NAME, ss.SUITE_NAME, "Master suite.")
+            index = ss.detect_index_path(skills)
+            lock = root / "skills-lock.json"
+            lock.write_text('{"skills": {}, "version": 2}\n', encoding="utf-8")
+            credits = root / "docs" / "CREDITS.md"
+            credits.parent.mkdir(parents=True)
+            credits.write_text(
+                f"# Kredit\n\n{ss.CREDITS_START_MARKER}\n{ss.CREDITS_END_MARKER}\n\n## Manual\n\nKeep note.\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(ss.cmd_sync(skills, index, False, lock_path=lock, credits_path=credits), 0)
+            before = (lock.read_bytes(), index.read_bytes(), credits.read_bytes())
+
+            src = make_skill(root / "incoming", "new-local", "new-local", "Brand new local skill.")
+            orig_write = ss.atomic_write
+
+            def fail_credits(path, data):
+                if path == credits:
+                    raise PermissionError("credits locked")
+                orig_write(path, data)
+
+            with patch.object(ss, "atomic_write", side_effect=fail_credits):
+                self.assertEqual(
+                    ss.cmd_add(str(src), skills, index, lock, assume_yes=True, credits_path=credits),
+                    1,
+                )
+
+            self.assertFalse((skills / "new-local").exists())
+            self.assertEqual((lock.read_bytes(), index.read_bytes(), credits.read_bytes()), before)
+            self.assertEqual(ss.cmd_sync(skills, index, True, lock_path=lock, credits_path=credits), 0)
+
+            # Without failure, all four artifacts update cleanly and manual notes stay intact
+            self.assertEqual(
+                ss.cmd_add(str(src), skills, index, lock, assume_yes=True, credits_path=credits),
+                0,
+            )
+            self.assertTrue((skills / "new-local" / "SKILL.md").exists())
+            cred_text = credits.read_text(encoding="utf-8")
+            self.assertIn("| `new-local` | `local:new-local` | belum dicek |", cred_text)
+            self.assertIn("Keep note.", cred_text)
+            self.assertEqual(ss.cmd_sync(skills, index, True, lock_path=lock, credits_path=credits), 0)
+
+    def test_agents_install_does_not_require_credits_or_lockfile(self):
+        import subprocess
+        import sys
+
+        with tempfile.TemporaryDirectory() as td:
+            ws = pathlib.Path(td)
+            tool = ws / ".agents" / "tools" / "sync_skills.py"
+            tool.parent.mkdir(parents=True)
+            tool.write_text((TOOLS_DIR / "sync_skills.py").read_text(encoding="utf-8"), encoding="utf-8")
+            skills = ws / ".agents" / "skills"
+            make_skill(skills, ss.SUITE_NAME, ss.SUITE_NAME, "Suite.", "[Idx](./references/skills-index.md)")
+            make_skill(skills, "clipper", "clipper", "Launcher.")
+
+            self.assertIsNone(ss.detect_credits_path(ws / ".agents", None))
+            r_sync = subprocess.run([sys.executable, str(tool)], cwd=ws, capture_output=True, text=True)
+            self.assertEqual(r_sync.returncode, 0, r_sync.stdout + r_sync.stderr)
+            r_chk = subprocess.run([sys.executable, str(tool), "--check"], cwd=ws, capture_output=True, text=True)
+            self.assertEqual(r_chk.returncode, 0, r_chk.stdout + r_chk.stderr)
+            self.assertFalse((ws / "docs" / "CREDITS.md").exists())
+            self.assertFalse((ws / "skills-lock.json").exists())
+
+    def test_bundler_docs_links_anchors_and_no_stale_map_roadmap_refs(self):
+        import re
+        import unicodedata
+
+        def gh_slug(heading: str) -> str:
+            text = re.sub(r"`([^`]*)`", r"\1", heading)
+            text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+            text = unicodedata.normalize("NFKC", text).strip().lower()
+            text = re.sub(r"[^\w\s-]", "", text)
+            return re.sub(r"\s+", "-", text).strip("-")
+
+        def heading_slugs(md_path: pathlib.Path) -> set[str]:
+            slugs: set[str] = set()
+            seen: dict[str, int] = {}
+            in_fence = False
+            for line in md_path.read_text(encoding="utf-8-sig").splitlines():
+                if line.strip().startswith(("```", "~~~")):
+                    in_fence = not in_fence
+                    continue
+                if in_fence:
+                    continue
+                m = re.match(r"^#{1,6}\s+(.+?)\s*$", line)
+                if m:
+                    base = gh_slug(m.group(1))
+                    count = seen.get(base, 0)
+                    seen[base] = count + 1
+                    slugs.add(base if count == 0 else f"{base}-{count}")
+            return slugs
+
+        self.assertFalse((REPO_ROOT / "docs" / "MAP.md").exists())
+        self.assertFalse((REPO_ROOT / "docs" / "ROADMAP.md").exists())
+
+        doc_files = [
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "SKILL.md",
+            REPO_ROOT / "docs" / "ARCHITECTURE.md",
+            REPO_ROOT / "docs" / "CREDITS.md",
+            REPO_ROOT / "skills" / "clipper" / "SKILL.md",
+            REPO_ROOT / "skills" / ss.SUITE_NAME / "SKILL.md",
+        ]
+        for doc in doc_files:
+            text = ss.strip_code_spans(doc.read_text(encoding="utf-8-sig"))
+            for lm in re.finditer(r"\[[^\]]+\]\((?!https?://|mailto:)([^)]+)\)", text):
+                raw_target = lm.group(1).strip()
+                if raw_target.startswith("<") and raw_target.endswith(">"):
+                    raw_target = raw_target[1:-1].strip()
+                target = raw_target.split()[0] if raw_target else ""
+                path_part, _, frag = target.partition("#")
+                path_part = path_part.split("?", 1)[0]
+                resolved = doc if not path_part else (doc.parent / path_part).resolve()
+                self.assertTrue(resolved.exists(), f"Broken link in {doc.relative_to(REPO_ROOT)}: {target}")
+                if frag and resolved.suffix.lower() == ".md":
+                    self.assertIn(
+                        frag,
+                        heading_slugs(resolved),
+                        f"Broken anchor in {doc.relative_to(REPO_ROOT)}: {target}",
+                    )
+
+        # Installed core skills must never depend on repo docs/
+        for core_md in (REPO_ROOT / "skills" / "clipper" / "SKILL.md", REPO_ROOT / "skills" / ss.SUITE_NAME / "SKILL.md"):
+            content = core_md.read_text(encoding="utf-8-sig")
+            self.assertNotIn("docs/", content)
+
+        # Active bundler files must not reference removed docs/MAP.md or docs/ROADMAP.md
+        scan_files = [
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "SKILL.md",
+            REPO_ROOT / "package.json",
+            REPO_ROOT / "tools" / "sync_skills.py",
+            REPO_ROOT / ".github" / "workflows" / "ci.yml",
+            *(REPO_ROOT / "docs").glob("*.md"),
+            *(REPO_ROOT / "skills" / "clipper").rglob("*.md"),
+            *(REPO_ROOT / "skills" / "clipper").rglob("*.ps1"),
+            *(REPO_ROOT / "skills" / ss.SUITE_NAME).glob("*.md"),
+            *(REPO_ROOT / "skills" / ss.SUITE_NAME / "references").glob("*.md"),
+        ]
+        for p in scan_files:
+            content = p.read_text(encoding="utf-8-sig", errors="replace")
+            self.assertNotRegex(
+                content,
+                r"(?:docs/)?(?:MAP|ROADMAP)\.md",
+                f"Stale reference to MAP.md or ROADMAP.md in {p.relative_to(REPO_ROOT)}",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
