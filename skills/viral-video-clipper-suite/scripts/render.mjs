@@ -80,6 +80,8 @@ const meta = await page.evaluate(() => ({
 if (!meta.hasDraw || !Number.isSafeInteger(meta.FRAMES) || meta.FRAMES <= 0 || !Number.isFinite(meta.FPS) || meta.FPS <= 0 || !Array.isArray(meta.SCENES)) await fail('page must define window.draw(frame), FRAMES, FPS and SCENES (start from templates/subtitled.html) ' + errors.join('; '));
 const failedBatch = join(dirname(resolve(pagePath)), 'assets', '.broll-failed');
 if (existsSync(failedBatch)) await fail('B-roll refresh failed. Retry fetch_broll_thumb.py or explicitly restore the previous batch before rendering.');
+const failedSubs = join(dirname(resolve(pagePath)), '.subs-failed');
+if (!noSubs && existsSync(failedSubs)) await fail('Transcript batch failed or interrupted (.subs-failed). Retry transcribe_clip.py or recover from .subs-recovery-*/previous before subtitled rendering (or pass --no-subs).');
 const videoPath = resolve(dirname(resolve(pagePath)), meta.VIDEO);
 if (!existsSync(videoPath)) await fail(`VIDEO = '${meta.VIDEO}' not found next to the page (${videoPath})`);
 const vid = probeVideo(videoPath);
@@ -169,14 +171,38 @@ if (mode === 'check' || strict || mode === 'video') {
   // the canvas callbacks. A malformed phrase must not crash the drawing loop.
   const phrases = noSubs ? [] : await page.evaluate(() =>
     Array.isArray(window.SUBS) ? window.SUBS.map(p => ({
-      start: p?.start, end: p?.end,
-      validWords: Array.isArray(p?.words) && p.words.length > 0 && p.words.every(w =>
-        Array.isArray(w) && typeof w[0] === 'string' && w[0].trim() && Number.isFinite(w[1]))
+      start: p?.start,
+      end: p?.end,
+      words: Array.isArray(p?.words) ? p.words.map(w => Array.isArray(w) ? [w[0], w[1]] : null) : null,
     })) : []);
+  const EPS = 1e-6;
+  const maxEnd = vid.duration + 1 / meta.FPS + EPS;
   for (const [i, p] of phrases.entries()) {
-    if (!p.validWords || !Number.isFinite(p.start) || !Number.isFinite(p.end) ||
-        p.start < 0 || p.end <= p.start || p.start >= vid.duration || p.end > vid.duration + 1 / meta.FPS) {
-      problems.push('No visible subtitles: invalid SUBS[' + i + '] at ' + p.start + '–' + p.end + 's. Check words and video duration.');
+    if (!Number.isFinite(p.start) || !Number.isFinite(p.end) ||
+        p.start < 0 || p.end <= p.start || p.start >= vid.duration || p.end > maxEnd) {
+      problems.push('No visible subtitles: invalid SUBS[' + i + '] at ' + p.start + '–' + p.end + 's. Check phrase range and video duration.');
+      continue;
+    }
+    if (!Array.isArray(p.words) || p.words.length === 0) {
+      problems.push('No visible subtitles: invalid SUBS[' + i + '] has no words.');
+      continue;
+    }
+    let prevWt = -Infinity;
+    for (const [j, w] of p.words.entries()) {
+      if (!Array.isArray(w) || typeof w[0] !== 'string' || !w[0].trim()) {
+        problems.push('Invalid subtitle word text at SUBS[' + i + '].words[' + j + '].');
+        continue;
+      }
+      const wt = w[1];
+      if (typeof wt !== 'number' || !Number.isFinite(wt) || wt < 0 || wt < p.start - EPS || wt > p.end + EPS || wt > maxEnd) {
+        problems.push('Invalid word timestamp at SUBS[' + i + '].words[' + j + '] ("' + w[0] + '" at ' + wt + 's; phrase is ' + p.start + '–' + p.end + 's, video 0–' + vid.duration + 's).');
+        continue;
+      }
+      if (j > 0 && wt < prevWt - EPS) {
+        problems.push('Word timestamp moves backward at SUBS[' + i + '].words[' + j + '] ("' + w[0] + '" at ' + wt + 's < previous ' + prevWt + 's).');
+        continue;
+      }
+      prevWt = wt;
     }
   }
   if (problems.length) {
@@ -196,13 +222,25 @@ if (mode === 'check' || strict || mode === 'video') {
     const [fa, fb, fr, fd] = window.FACE.map((v, i) => Math.round(v * (i % 2 ? Hd : Wd)));
     const measure = () => {
       x.clearRect(0, 0, Wd, Hd); x.drawImage(src, 0, 0, Wd, Hd);
-      const d = x.getImageData(0, 0, Wd, Hd).data; let any = 0, opaque = 0, face = 0;
+      const d = x.getImageData(0, 0, Wd, Hd).data; let any = 0, opaque = 0, face = 0, maxY = -1;
       const mask = new Uint8Array(Wd * Hd);
       for (let i = 3, p = 0; i < d.length; i += 4, p++) {
-        if (d[i] > 12) { any++; const px = p % Wd, py = (p / Wd) | 0; if (d[i] > 60) { mask[p] = 1; if (px >= fa && px < fr && py >= fb && py < fd) face++; } }
+        if (d[i] > 12) { any++; const px = p % Wd, py = (p / Wd) | 0; if (py > maxY) maxY = py; if (d[i] > 60) { mask[p] = 1; if (px >= fa && px < fr && py >= fb && py < fd) face++; } }
         if (d[i] >= 250) opaque++;
       }
-      return { any: any / (Wd * Hd), opaque: opaque / (Wd * Hd), face: face / Math.max(1, (fr - fa) * (fd - fb)), mask };
+      return { any: any / (Wd * Hd), opaque: opaque / (Wd * Hd), face: face / Math.max(1, (fr - fa) * (fd - fb)), maxY: maxY < 0 ? -1 : ((maxY + 1) / Hd) * window.H, mask };
+    };
+    // Exact full-res bottom-pixel check for subtitle safe zone (includes pill, outline, and pop scale).
+    const measureExactBottom = () => {
+      const sw = src.width, sh = src.height;
+      const d = sctx.getImageData(0, 0, sw, sh).data;
+      for (let py = sh - 1; py >= 0; py--) {
+        const rowStart = py * sw * 4;
+        for (let px = 0; px < sw; px++) {
+          if (d[rowStart + px * 4 + 3] > 20) return ((py + 1) / sh) * window.H;
+        }
+      }
+      return -1;
     };
     const broll = [], subs = [];
     const sctx = src.getContext('2d');
@@ -219,6 +257,7 @@ if (mode === 'check' || strict || mode === 'video') {
         sctx.clearRect(0, 0, src.width, src.height);
         window.__texts = []; window.drawSubtitles(f); const subTexts = window.__texts; window.__texts = null;
         const sm = measure();
+        const exactBottomY = sm.any > 0 ? measureExactBottom() : -1;
         let ovOverlap = 0, subOpaque = 0;
         const isOverlay = kindOf(f) === 'overlay';
         for (let p = 0; p < sm.mask.length; p++) {
@@ -231,6 +270,7 @@ if (mode === 'check' || strict || mode === 'video') {
           any: sm.any,
           opaque: sm.opaque,
           face: sm.face,
+          bottomY: exactBottomY,
           ovOverlapRatio: subOpaque ? ovOverlap / subOpaque : 0,
           ovOverlapPx: ovOverlap,
           texts: subTexts,
@@ -247,8 +287,26 @@ if (mode === 'check' || strict || mode === 'video') {
     const fr = r.slice(f0, f1);
     if (s.kind === 'cover') {
       const h0 = f0 + Math.ceil((meta.IN + .1) * meta.FPS), h1 = f1 - Math.ceil((meta.OUT + .1) * meta.FPS);
-      const leak = r.slice(h0, h1).findIndex(x => x.opaque < .985);
-      if (leak >= 0) problems.push(`cover ${s.from}–${s.to}s: at ${t(h0 + leak)} only ${(r[h0 + leak].opaque * 100).toFixed(0)}% of the frame is opaque, so the speaker shows through.`);
+      if (h1 > h0) {
+        const leak = r.slice(h0, h1).findIndex(x => x.opaque < .985);
+        if (leak >= 0) problems.push(`cover ${s.from}–${s.to}s: at ${t(h0 + leak)} only ${(r[h0 + leak].opaque * 100).toFixed(0)}% of the frame is opaque, so the speaker shows through.`);
+      } else {
+        // Short cover: hold range collapsed after transition margins. Measure at transition peak inside [f0, f1).
+        if (!fr.length) {
+          problems.push(`cover ${s.from}–${s.to}s has no frames to verify opacity.`);
+        } else {
+          let peakOffset = 0;
+          for (let k = 1; k < fr.length; k++) {
+            if (fr[k].opaque > fr[peakOffset].opaque) peakOffset = k;
+          }
+          const peakOpaque = fr[peakOffset].opaque;
+          if (peakOpaque < .985) {
+            problems.push(`cover ${s.from}–${s.to}s is too short for hold margins (IN=${meta.IN}s, OUT=${meta.OUT}s) and its peak opacity at ${t(f0 + peakOffset)} is only ${(peakOpaque * 100).toFixed(0)}%, so the speaker shows through.`);
+          } else {
+            warnings.push(`cover ${s.from}–${s.to}s is shorter than IN+OUT+0.2s; verified peak opacity ${(peakOpaque * 100).toFixed(0)}% at ${t(f0 + peakOffset)}`);
+          }
+        }
+      }
     } else if (s.kind === 'overlay') {
       const worst = fr.reduce((m, x, k) => x.face > m.v ? { v: x.face, k } : m, { v: 0, k: 0 });
       if (worst.v > .03) problems.push(`overlay ${s.from}–${s.to}s: at ${t(f0 + worst.k)} it covers ${(worst.v * 100).toFixed(0)}% of FACE.`);
@@ -342,6 +400,14 @@ if (mode === 'check' || strict || mode === 'video') {
     const worstSubOv = subFrames.reduce((m, x, f) => x.ovOverlapRatio > m.v ? { v: x.ovOverlapRatio, px: x.ovOverlapPx, f } : m, { v: 0, px: 0, f: 0 });
     if (worstSubOv.v > .02 && worstSubOv.px >= 4) {
       problems.push(`subtitle collides with overlay card (${(worstSubOv.v * 100).toFixed(0)}% overlap) at ${t(worstSubOv.f)}. Keep overlay cards clear of subtitle zone.`);
+    }
+    // Check subtitle vertical safe zone (y <= 1520 on 1080x1920, proportional at other portrait resolutions)
+    if (meta.H > meta.W) {
+      const safeBottom = Math.round(meta.H * (1520 / 1920));
+      const worstBottom = subFrames.reduce((m, x, f) => x.bottomY > m.y ? { y: x.bottomY, f } : m, { y: -1, f: 0 });
+      if (worstBottom.y > safeBottom + 1) {
+        problems.push(`subtitle exceeds bottom safe zone (y=${worstBottom.y.toFixed(0)} > ${safeBottom} in ${meta.W}x${meta.H}) at ${t(worstBottom.f)}. Shorten phrase, move upward, or reduce font size.`);
+      }
     }
     checkTextBounds(subFrames, 'subtitle: ');
   }

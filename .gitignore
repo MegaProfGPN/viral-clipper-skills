@@ -15,6 +15,7 @@ __pycache__/
 .sync-*
 .candidate-*
 .broll-*
+.subs-*
 clips/
 engines/
 *.mp4
@@ -23,10 +24,13 @@ engines/
 *.mkv
 *.wav
 *.mp3
-.env
-.env.*
-!.env.example
-!.env.sample
-!.env.template
+# Narrow distribution exception for packaged small SFX assets inside skills (local renders remain ignored)
+!skills/*/assets/sfx/*.wav
+!skills/*/assets/sfx/*.mp3
+.[Ee][Nn][Vv]
+.[Ee][Nn][Vv].*
+!.[Ee][Nn][Vv].[Ee][Xx][Aa][Mm][Pp][Ll][Ee]
+!.[Ee][Nn][Vv].[Ss][Aa][Mm][Pp][Ll][Ee]
+!.[Ee][Nn][Vv].[Tt][Ee][Mm][Pp][Ll][Aa][Tt][Ee]
 .DS_Store
 Thumbs.db

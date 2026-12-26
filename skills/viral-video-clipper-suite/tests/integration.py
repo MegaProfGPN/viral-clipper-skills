@@ -283,6 +283,53 @@ class Pipeline(unittest.TestCase):
     def test_installer_default_source_skills_ps7(self):
         self.check_default_installer("pwsh", 7)
 
+    def test_e2_installer_filters_private_env_and_logs_and_preserves_dest_config(self):
+        script = SUITE.parent / "clipper/scripts/install.ps1"
+        source = self.root / "src-e2"
+        for f in ("clipper/SKILL.md", "viral-video-clipper-suite/SKILL.md",
+                  "viral-video-clipper-suite/scripts/render.mjs", "ffmpeg-skill/SKILL.md",
+                  "ffmpeg-skill/scripts/check.py", "youtube-clipper/SKILL.md"):
+            (source / f).parent.mkdir(parents=True, exist_ok=True)
+            name = Path(f).parent.name
+            if f.endswith("SKILL.md"):
+                (source / f).write_text(f"---\nname: {name}\ndescription: Example\n---\n")
+            else:
+                (source / f).write_text("fixture")
+        (self.root / "tools").mkdir()
+        shutil.copyfile(SUITE.parents[1] / "tools/sync_skills.py", self.root / "tools/sync_skills.py")
+
+        # Dirty files in source bundle (both core and sub-skill)
+        for rel in ("youtube-clipper/.env", "youtube-clipper/debug.log",
+                    "youtube-clipper/__pycache__/x.pyc", "viral-video-clipper-suite/.env",
+                    "viral-video-clipper-suite/debug.log"):
+            p = source / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("DIRTY=1")
+        (source / "youtube-clipper/.env.example").write_text("EXAMPLE=1")
+
+        ws = self.root / "ws-e2"
+        ws.mkdir()
+        cmd = (*PS_BASE, "-File", script, "-Workspace", ws, "-SourceSkills", source)
+        self.cmd(*cmd, contains="Installed 4 of 4")
+
+        # Private/log/cache files must NOT be copied; .env.example MUST be copied
+        self.assertFalse((ws / ".agents/skills/youtube-clipper/.env").exists())
+        self.assertFalse((ws / ".agents/skills/youtube-clipper/debug.log").exists())
+        self.assertFalse((ws / ".agents/skills/youtube-clipper/__pycache__").exists())
+        self.assertFalse((ws / ".agents/skills/viral-video-clipper-suite/.env").exists())
+        self.assertFalse((ws / ".agents/skills/viral-video-clipper-suite/debug.log").exists())
+        self.assertTrue((ws / ".agents/skills/youtube-clipper/.env.example").is_file())
+
+        # Create personal configs at destination, then run -UpdateCore and confirm they stay intact
+        dest_sub_env = ws / ".agents/skills/youtube-clipper/.env"
+        dest_core_env = ws / ".agents/skills/viral-video-clipper-suite/.env"
+        dest_sub_env.write_text("USER_YT_SECRET=keep")
+        dest_core_env.write_text("USER_CORE_SECRET=keep")
+        self.cmd(*cmd, "-UpdateCore", contains="Installed 2 of 4")
+        self.assertEqual(dest_sub_env.read_text(), "USER_YT_SECRET=keep")
+        self.assertEqual(dest_core_env.read_text(), "USER_CORE_SECRET=keep")
+        self.assertTrue(list((ws / ".agents/clipper-backups").glob("*/viral-video-clipper-suite/SKILL.md")))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
