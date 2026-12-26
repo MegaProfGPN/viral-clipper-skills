@@ -7,12 +7,12 @@ The inventory summary and source tables below are generated automatically by `to
 <!-- AUTO-GENERATED:CREDITS:START -->
 ## Inventory Summary
 
-- **Total top-level skills (`skills/<name>/SKILL.md`):** 79
-- **Skills from external sources (`skills-lock.json`):** 76 (from 30 unique sources)
+- **Total top-level skills (`skills/<name>/SKILL.md`):** 83
+- **Skills from external sources (`skills-lock.json`):** 80 (from 31 unique sources)
 - **Skills marked local (`skills-lock.json`):** 0
 - **Skills without a `skills-lock.json` entry:** 3
 
-## External Sources Summary (`skills-lock.json` — 76 Skills)
+## External Sources Summary (`skills-lock.json` — 80 Skills)
 
 | Source | Count | License | Skills |
 | :--- | :---: | :--- | :--- |
@@ -46,6 +46,7 @@ The inventory summary and source tables below are generated automatically by `to
 | [`Varnan-Tech/opendirectory`](https://github.com/Varnan-Tech/opendirectory) | 1 | MIT (`LICENSE`) | `openverse-sfx` |
 | [`VideoZero/skills`](https://github.com/VideoZero/skills) | 3 | Apache-2.0 (`LICENSE`) | `animation-basics`, `motion-canvas`, `motion-canvas-agent` |
 | [`vyralcontent/content-skills`](https://github.com/vyralcontent/content-skills) | 4 | MIT (`LICENSE`) | `viral-captions-and-ctas`, `viral-hooks`, `viral-instagram-reels`, `viral-youtube-shorts` |
+| [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | 4 | MIT (`LICENSE`) | `cut-as-code`, `video-cut`, `video-edit-compare`, `video-understand` |
 
 ## Local Entries in `skills-lock.json` (0 Skills)
 
@@ -61,7 +62,7 @@ These skills live at top level under `skills/` without a `skills-lock.json` entr
 | `clipsai` | MIT (`LICENSE`) |
 | `viral-video-clipper-suite` | MIT (`LICENSE`) |
 
-## Full External Skills List (`skills-lock.json` — 76 Skills)
+## Full External Skills List (`skills-lock.json` — 80 Skills)
 
 | Skill | Source | Commit | License |
 | :--- | :--- | :--- | :--- |
@@ -85,6 +86,7 @@ These skills live at top level under `skills/` without a `skills-lock.json` entr
 | `color-grading` | [`kajisho5/color-grading-skill`](https://github.com/kajisho5/color-grading-skill) | `07e40a4` | MIT (`LICENSE`) |
 | `color-grading-finishing` | [`calesthio/generative-media-skills`](https://github.com/calesthio/generative-media-skills) | `8c85352` | MIT (`LICENSE`) |
 | `cuboid-carousel` | [`heygen-com/hyperframes`](https://github.com/heygen-com/hyperframes) | `2d7ee50` | Apache-2.0 (`LICENSE`) |
+| `cut-as-code` | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | `a96c13e` | MIT (`LICENSE`) |
 | `cut-the-curve` | [`heygen-com/hyperframes`](https://github.com/heygen-com/hyperframes) | `173a698` | Apache-2.0 (`LICENSE`) |
 | `cut-video` | [`louisedesadeleer/cut-video`](https://github.com/louisedesadeleer/cut-video) | `cbfd24d` | MIT (`LICENSE`) |
 | `explainer-video` | [`iart-ai/motion-skills`](https://github.com/iart-ai/motion-skills) | `eaa7341` | MIT (`LICENSE`) |
@@ -128,8 +130,11 @@ These skills live at top level under `skills/` without a `skills-lock.json` entr
 | `talking-head-b-roll` | [`iart-ai/motion-skills`](https://github.com/iart-ai/motion-skills) | `eaa7341` | MIT (`LICENSE`) |
 | `threejs-animation` | [`iart-ai/webgl-animation-skills`](https://github.com/iart-ai/webgl-animation-skills) | `e4430a8` | MIT (`LICENSE`) |
 | `tiktok-captions` | [`kostja94/marketing-skills`](https://github.com/kostja94/marketing-skills) | `1fd979a` | MIT (`LICENSE`) |
+| `video-cut` | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | `a96c13e` | MIT (`LICENSE`) |
+| `video-edit-compare` | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | `a96c13e` | MIT (`LICENSE`) |
 | `video-editing` | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `4adeee6` | MIT (`LICENSE`) |
 | `video-motion-graphics` | [`dylantarre/animation-principles`](https://github.com/dylantarre/animation-principles) | `8359713` | MIT (`LICENSE`) |
+| `video-understand` | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | `a96c13e` | MIT (`LICENSE`) |
 | `viral-captions-and-ctas` | [`vyralcontent/content-skills`](https://github.com/vyralcontent/content-skills) | `349e495` | MIT (`LICENSE`) |
 | `viral-hooks` | [`vyralcontent/content-skills`](https://github.com/vyralcontent/content-skills) | `349e495` | MIT (`LICENSE`) |
 | `viral-instagram-reels` | [`vyralcontent/content-skills`](https://github.com/vyralcontent/content-skills) | `349e495` | MIT (`LICENSE`) |

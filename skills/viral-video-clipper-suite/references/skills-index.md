@@ -3,7 +3,7 @@
 > This file is generated automatically by `tools/sync_skills.py`. Do not edit manually.
 > If a needed skill is not listed, run `python tools/sync_skills.py`.
 
-**Total skills:** 79
+**Total skills:** 83
 
 | Name | Short description | Path |
 | :--- | :--- | :--- |
@@ -29,6 +29,7 @@
 | `color-grading` | Deterministic color grading and correction execution skill for video pipelines. Safely applies caller-specified… | [`color-grading/SKILL.md`](../../color-grading/SKILL.md) |
 | `color-grading-finishing` | Provider-independent color grading and finishing direction for generated video, ads, trailers, product films, social… | [`color-grading-finishing/SKILL.md`](../../color-grading-finishing/SKILL.md) |
 | `cuboid-carousel` | A chain of bevelled cuboids rides a travelling wave as a content carousel. HyperFrames block, 1920×1080… | [`cuboid-carousel/SKILL.md`](../../cuboid-carousel/SKILL.md) |
+| `cut-as-code` | Use when any cut-as-code request involves understanding, cutting, color grading, adding B-roll, motion graphics… | [`cut-as-code/SKILL.md`](../../cut-as-code/SKILL.md) |
 | `cut-the-curve` | The technique catalog: five velocity-matched SEAMS (zoom-through, INVERSE zoom-through, cut-the-curve, waterfall cut… | [`cut-the-curve/SKILL.md`](../../cut-the-curve/SKILL.md) |
 | `cut-video` | Tighten a long recording aggressively — remove silences, fillers, hedges, false starts, and repetitions while… | [`cut-video/SKILL.md`](../../cut-video/SKILL.md) |
 | `explainer-video` | This skill should be used when the user asks to "make an explainer video", "a 30-second explainer" (any request for an… | [`explainer-video/SKILL.md`](../../explainer-video/SKILL.md) |
@@ -72,8 +73,11 @@
 | `talking-head-b-roll` | Add b-roll motion graphics to a talking-head video. Transcribes the recording with word timings, decides line by line… | [`talking-head-b-roll/SKILL.md`](../../talking-head-b-roll/SKILL.md) |
 | `threejs-animation` | This skill should be used when the user asks to "build a 3D hero section or WebGL background", "animate a Three.js… | [`threejs-animation/SKILL.md`](../../threejs-animation/SKILL.md) |
 | `tiktok-captions` | Creates TikTok video scripts, SEO captions, 9:16 safe-zone layouts, and organic-to-Spark-Ads hooks when optimizing For… | [`tiktok-captions/SKILL.md`](../../tiktok-captions/SKILL.md) |
+| `video-cut` | End-to-end turn an unedited long-form talking-head / vlog / podcast video into a compact "first cut" (rough cut). Use… | [`video-cut/SKILL.md`](../../video-cut/SKILL.md) |
+| `video-edit-compare` | Use when a completed cut-as-code delivery needs a strict side-by-side review against its original source, including… | [`video-edit-compare/SKILL.md`](../../video-edit-compare/SKILL.md) |
 | `video-editing` | AI-assisted video editing workflows for cutting, structuring, and augmenting real footage. Covers the full pipeline… | [`video-editing/SKILL.md`](../../video-editing/SKILL.md) |
 | `video-motion-graphics` | Use when creating After Effects compositions, Premiere Pro motion, video titles, explainer videos, or broadcast motion… | [`video-motion-graphics/SKILL.md`](../../video-motion-graphics/SKILL.md) |
+| `video-understand` | Use when a video project needs reusable media metadata, word-level transcription, objective speech analysis, or… | [`video-understand/SKILL.md`](../../video-understand/SKILL.md) |
 | `viral-captions-and-ctas` | Write captions, on-screen text, hashtags, and CTAs for short-form video that earn saves and sends without tripping… | [`viral-captions-and-ctas/SKILL.md`](../../viral-captions-and-ctas/SKILL.md) |
 | `viral-hooks` | Write and critique viral hooks for short-form video: the opening 1 to 3 seconds that decide whether anything else gets… | [`viral-hooks/SKILL.md`](../../viral-hooks/SKILL.md) |
 | `viral-instagram-reels` | Plan, write, and diagnose Instagram Reels that earn cold-audience reach. Use whenever someone wants a reels script or… | [`viral-instagram-reels/SKILL.md`](../../viral-instagram-reels/SKILL.md) |

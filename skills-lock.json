@@ -160,6 +160,14 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "cut-as-code": {
+      "source": "WhiteTowerAI/cut-as-code",
+      "sourceType": "github",
+      "skillPath": "skills/cut-as-code/SKILL.md",
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "installMode": "copy",
+      "computedHash": "442535c26f31413fc459a31f857a50231e382cca6ef0e0243b5fab6058c02411"
+    },
     "cut-the-curve": {
       "commit": "173a698b8597dd75c14f7e8b98516b54a33b42af",
       "computedHash": "d17bc2185a0579c8c9b69725922184185bce305be026395fc72d1a42a834d31f",
@@ -504,6 +512,22 @@
       "source": "kostja94/marketing-skills",
       "sourceType": "github"
     },
+    "video-cut": {
+      "source": "WhiteTowerAI/cut-as-code",
+      "sourceType": "github",
+      "skillPath": "skills/video-cut/SKILL.md",
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "installMode": "copy",
+      "computedHash": "d5a6f2ed381745afba6e6f8860eaddab7ffdc515f8f4ab0a94f760865f094b09"
+    },
+    "video-edit-compare": {
+      "source": "WhiteTowerAI/cut-as-code",
+      "sourceType": "github",
+      "skillPath": "skills/video-edit-compare/SKILL.md",
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "installMode": "copy",
+      "computedHash": "0f5e5c7190ce6503590c01751a45c0a6a93abcc3e729af355a9ce6a2e9ce8f92"
+    },
     "video-editing": {
       "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
       "computedHash": "b1a66c7e9337e7030cfef7c5a8b2a519123e63c8fef710105118eab89641e505",
@@ -519,6 +543,14 @@
       "skillPath": "skills/01-by-domain/video-motion-graphics/SKILL.md",
       "source": "dylantarre/animation-principles",
       "sourceType": "github"
+    },
+    "video-understand": {
+      "source": "WhiteTowerAI/cut-as-code",
+      "sourceType": "github",
+      "skillPath": "skills/video-understand/SKILL.md",
+      "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
+      "installMode": "copy",
+      "computedHash": "d0cf54448fb2ba5e17ac17cc0fa9634172650cca53f320c22840e8b0915209b4"
     },
     "viral-captions-and-ctas": {
       "computedHash": "b81d9defc02806ab2bce42ecc36c7eb7bed72adf359e301032a234e76f2535cf",
