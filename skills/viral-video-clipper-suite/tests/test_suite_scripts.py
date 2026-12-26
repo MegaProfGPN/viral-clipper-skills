@@ -329,6 +329,52 @@ class TestFetchBrollThumb(unittest.TestCase):
                 )
             self.assertIn("collision", str(ctx.exception).lower())
 
+    def test_f6_merges_existing_broll_meta_and_rejects_cross_run_collision(self):
+        with tempfile.TemporaryDirectory() as td:
+            assets = pathlib.Path(td)
+            def dl(url, dest):
+                self.image(dest, 1 if "vid1" in url else (2 if "vid2" in url else 3))
+
+            fb.process_items(
+                assets, ["satu=q1"],
+                extractor=lambda q: {"id": "vid1", "title": "One", "channel": "C"},
+                downloader=dl, print_fn=lambda *_: None,
+            )
+            fb.process_items(
+                assets, ["dua=q2"],
+                extractor=lambda q: {"id": "vid2", "title": "Two", "channel": "C"},
+                downloader=dl, print_fn=lambda *_: None,
+            )
+            meta = json.loads((assets / "broll_meta.json").read_text(encoding="utf-8"))
+            js = (assets / "broll_data.js").read_text(encoding="utf-8")
+            self.assertEqual(set(meta.keys()), {"satu", "dua"})
+            self.assertIn("window.BROLL_SATU =", js)
+            self.assertIn("window.BROLL_DUA =", js)
+
+            # Overwriting same key replaces that entry without dropping the other
+            fb.process_items(
+                assets, ["satu=q3"],
+                extractor=lambda q: {"id": "vid3", "title": "One Updated", "channel": "C"},
+                downloader=dl, print_fn=lambda *_: None,
+            )
+            meta2 = json.loads((assets / "broll_meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta2["satu"]["id"], "vid3")
+            self.assertEqual(meta2["dua"]["id"], "vid2")
+
+            # Cross-run JS variable collision (e.g. foo-bar vs foo_bar) is rejected before download
+            fb.process_items(
+                assets, ["foo-bar=q1"],
+                extractor=lambda q: {"id": "vid1", "title": "FB", "channel": "C"},
+                downloader=dl, print_fn=lambda *_: None,
+            )
+            with self.assertRaises(ValueError) as ctx:
+                fb.process_items(
+                    assets, ["foo_bar=q2"],
+                    extractor=lambda q: self.fail("should reject collision before extraction"),
+                    downloader=dl, print_fn=lambda *_: None,
+                )
+            self.assertIn("collision", str(ctx.exception).lower())
+
     def test_failed_or_tiny_download_never_uses_stale_file(self):
         with tempfile.TemporaryDirectory() as td:
             assets = pathlib.Path(td)
