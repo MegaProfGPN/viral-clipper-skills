@@ -3,7 +3,7 @@
 > File ini dibuat otomatis oleh `tools/sync_skills.py`. Jangan sunting manual.
 > Jika skill yang dibutuhkan belum tercantum, jalankan `python tools/sync_skills.py`.
 
-**Jumlah skill:** 84
+**Jumlah skill:** 96
 
 | Nama | Deskripsi singkat | Path |
 | :--- | :--- | :--- |
@@ -30,6 +30,7 @@
 | `color-grading-finishing` | Provider-independent color grading and finishing direction for generated video, ads, trailers, product films, social… | [`color-grading-finishing/SKILL.md`](../../color-grading-finishing/SKILL.md) |
 | `cuboid-carousel` | A chain of bevelled cuboids rides a travelling wave as a content carousel. HyperFrames block, 1920×1080… | [`cuboid-carousel/SKILL.md`](../../cuboid-carousel/SKILL.md) |
 | `cut-the-curve` | The technique catalog: five velocity-matched SEAMS (zoom-through, INVERSE zoom-through, cut-the-curve, waterfall cut… | [`cut-the-curve/SKILL.md`](../../cut-the-curve/SKILL.md) |
+| `cut-video` | Tighten a long recording aggressively — remove silences, fillers, hedges, false starts, and repetitions while… | [`cut-video/SKILL.md`](../../cut-video/SKILL.md) |
 | `explainer-video` | This skill should be used when the user asks to "make an explainer video", "a 30-second explainer" (any request for an… | [`explainer-video/SKILL.md`](../../explainer-video/SKILL.md) |
 | `faster-whisper` | Local speech-to-text using faster-whisper. 4-6x faster than OpenAI Whisper with identical accuracy; GPU acceleration… | [`faster-whisper/SKILL.md`](../../faster-whisper/SKILL.md) |
 | `ffmpeg-skill` | Edit video and audio with local FFmpeg: cut, join, reframe, speed, captions, overlays, silence removal, sync… | [`ffmpeg-skill/SKILL.md`](../../ffmpeg-skill/SKILL.md) |
@@ -58,6 +59,7 @@
 | `openshorts` | Turn long videos (podcasts, webinars, streams) into vertical 9:16 clips with subtitles, re-cut them, and publish them… | [`openshorts/SKILL.md`](../../openshorts/SKILL.md) |
 | `openverse-sfx` | Add a licensed soundtrack to any video for $0 with beat-matched music, Openverse sound effects, -16 LUFS mastering… | [`openverse-sfx/SKILL.md`](../../openverse-sfx/SKILL.md) |
 | `orbit-card` | A single feature card orbits a dot sphere on approved Blender camera motion. HyperFrames block, 1920×1080, 10s, 4… | [`orbit-card/SKILL.md`](../../orbit-card/SKILL.md) |
+| `particle-system` | This skill should be used when the user asks to "build a particle system", "make confetti/snow/smoke/sparks", "create… | [`particle-system/SKILL.md`](../../particle-system/SKILL.md) |
 | `reference-to-motion` | Turn references you admire into a scene-by-scene Claude Motion prompt for your own topic and brand. Takes a video for… | [`reference-to-motion/SKILL.md`](../../reference-to-motion/SKILL.md) |
 | `remotion-best-practices` | Router for all Remotion skills | [`remotion-best-practices/SKILL.md`](../../remotion-best-practices/SKILL.md) |
 | `remotion-captions` | Transcribing, displaying and animating captions | [`remotion-captions/SKILL.md`](../../remotion-captions/SKILL.md) |
@@ -78,16 +80,26 @@
 | `repo-launch-video` | Make a short launch or release video for a software project from its own repository. Reads the README, package… | [`repo-launch-video/SKILL.md`](../../repo-launch-video/SKILL.md) |
 | `reverse-any-video` | Rebuild any video file as an editable HyperFrames project - motion graphics, talking heads, live action or… | [`reverse-any-video/SKILL.md`](../../reverse-any-video/SKILL.md) |
 | `seam-craft` | Render-correctness doctrine for scene-to-scene seams in HyperFrames launch videos — the prerequisites that make… | [`seam-craft/SKILL.md`](../../seam-craft/SKILL.md) |
+| `shader-glsl` | This skill should be used when the user asks to "write a fragment shader", "make a GLSL gradient/noise/plasma… | [`shader-glsl/SKILL.md`](../../shader-glsl/SKILL.md) |
 | `shorts` | Interactive longform-to-shortform video creator. Extracts viral-ready short clips from long videos using Claude as the… | [`shorts/SKILL.md`](../../shorts/SKILL.md) |
 | `slideshow` | Build a HyperFrames slideshow to present live - slides, fragment reveals, branching hotspots and presenter mode with… | [`slideshow/SKILL.md`](../../slideshow/SKILL.md) |
 | `soundtrack` | This skill should be used when the user asks to "add music to the animation", "make the music in code", "synthesize a… | [`soundtrack/SKILL.md`](../../soundtrack/SKILL.md) |
 | `style-sampling` | Make a new episode in a proven video style - Collage Explainer, Finance Explainer, Animated Science Explainer, 3D… | [`style-sampling/SKILL.md`](../../style-sampling/SKILL.md) |
 | `super-video-maker` | End-to-end AI video production skill for agentic frameworks. Use when the user asks to make, edit, repurpose, caption… | [`super-video-maker/SKILL.md`](../../super-video-maker/SKILL.md) |
 | `talking-head-b-roll` | Add b-roll motion graphics to a talking-head video. Transcribes the recording with word timings, decides line by line… | [`talking-head-b-roll/SKILL.md`](../../talking-head-b-roll/SKILL.md) |
+| `threejs-animation` | This skill should be used when the user asks to "build a 3D hero section or WebGL background", "animate a Three.js… | [`threejs-animation/SKILL.md`](../../threejs-animation/SKILL.md) |
 | `tiktok-captions` | Creates TikTok video scripts, SEO captions, 9:16 safe-zone layouts, and organic-to-Spark-Ads hooks when optimizing For… | [`tiktok-captions/SKILL.md`](../../tiktok-captions/SKILL.md) |
 | `video-editing` | AI-assisted video editing workflows for cutting, structuring, and augmenting real footage. Covers the full pipeline… | [`video-editing/SKILL.md`](../../video-editing/SKILL.md) |
 | `video-motion-graphics` | Use when creating After Effects compositions, Premiere Pro motion, video titles, explainer videos, or broadcast motion… | [`video-motion-graphics/SKILL.md`](../../video-motion-graphics/SKILL.md) |
+| `viral-captions-and-ctas` | Write captions, on-screen text, hashtags, and CTAs for short-form video that earn saves and sends without tripping… | [`viral-captions-and-ctas/SKILL.md`](../../viral-captions-and-ctas/SKILL.md) |
+| `viral-hooks` | Write and critique viral hooks for short-form video: the opening 1 to 3 seconds that decide whether anything else gets… | [`viral-hooks/SKILL.md`](../../viral-hooks/SKILL.md) |
+| `viral-instagram-reels` | Plan, write, and diagnose Instagram Reels that earn cold-audience reach. Use whenever someone wants a reels script or… | [`viral-instagram-reels/SKILL.md`](../../viral-instagram-reels/SKILL.md) |
 | `viral-video-clipper-suite` | Master skill 1 rangkap (Zero-Scan & hemat token) yang mengarahkan ke indeks otomatis `references/skills-index.md`… | [`viral-video-clipper-suite/SKILL.md`](../../viral-video-clipper-suite/SKILL.md) |
+| `viral-youtube-shorts` | Write and diagnose YouTube Shorts that hold attention on the Shorts Feed and route viewers into your long-form. Use… | [`viral-youtube-shorts/SKILL.md`](../../viral-youtube-shorts/SKILL.md) |
 | `wireframe-portal-title` | A wireframe portal bursts open, the title comes through, then its letters swap into a second phrase. HyperFrames… | [`wireframe-portal-title/SKILL.md`](../../wireframe-portal-title/SKILL.md) |
 | `youtube-clipper` | YouTube 视频智能剪辑工具。下载视频和字幕，AI 分析生成精细章节（几分钟级别）， 用户选择片段后自动剪辑、翻译字幕为中英双语、烧录字幕到视频，并生成总结文案。 使用场景：当用户需要剪辑 YouTube… | [`youtube-clipper/SKILL.md`](../../youtube-clipper/SKILL.md) |
 | `youtube-shorts-generator` | Generate viral 9:16 YouTube Shorts (or TikTok/Reels clips) from a long-form YouTube URL or local video. Triggers on… | [`youtube-shorts-generator/SKILL.md`](../../youtube-shorts-generator/SKILL.md) |
+| `yt-description-writer` | Write a full YouTube video description under 5,000 characters with a first-150-character hook (the only part visible… | [`yt-description-writer/SKILL.md`](../../yt-description-writer/SKILL.md) |
+| `yt-repurposer` | Repurpose off-platform content into a native YouTube surface. Take a blog, X thread, LinkedIn post, or newsletter and… | [`yt-repurposer/SKILL.md`](../../yt-repurposer/SKILL.md) |
+| `yt-thumbnail-brief` | Turn a YouTube video idea into a designer-ready thumbnail brief: focal subject, face and emotion, a text overlay of 4… | [`yt-thumbnail-brief/SKILL.md`](../../yt-thumbnail-brief/SKILL.md) |
+| `yt-title-optimizer` | Write high-CTR YouTube and YouTube Shorts titles under 100 characters using 2026 packaging formulas (curiosity-gap… | [`yt-title-optimizer/SKILL.md`](../../yt-title-optimizer/SKILL.md) |

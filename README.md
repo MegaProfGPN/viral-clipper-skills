@@ -1,6 +1,6 @@
 # Viral Clipper Skills
 
-This repository is an AI agent **skill bundle** (for tools like Antigravity) containing 84 skills for producing 9:16 short-form videos for TikTok, Instagram Reels, and YouTube Shorts. It is built for creators, editors, and Windows/PowerShell users who want to cut videos, generate subtitles, add B-roll, and export upload-ready clips with agent assistance.
+This repository is an AI agent **skill bundle** (for tools like Antigravity) containing 96 skills for producing 9:16 short-form videos for TikTok, Instagram Reels, and YouTube Shorts. It is built for creators, editors, and Windows/PowerShell users who want to cut videos, generate subtitles, add B-roll, and export upload-ready clips with agent assistance.
 
 ---
 
@@ -131,6 +131,6 @@ Local media exports (`*.mp4`, `*.wav`, `*.mp3`, etc.) remain gitignored across t
 
 ## Credits and License
 
-This wrapper repository is licensed under the **MIT License** (see [LICENSE](./LICENSE)). **77 skills** come from 25 GitHub repositories recorded in [`skills-lock.json`](./skills-lock.json), and **7 skills** live locally in `skills/` without a lockfile entry.
+This wrapper repository is licensed under the **MIT License** (see [LICENSE](./LICENSE)). **89 skills** come from 29 GitHub repositories recorded in [`skills-lock.json`](./skills-lock.json), and **7 skills** live locally in `skills/` without a lockfile entry.
 
 Individual skill licenses are only recorded when a `LICENSE` file exists inside the skill folder; otherwise they are marked **`belum dicek`** (not yet checked). See [docs/CREDITS.md](./docs/CREDITS.md) for the full source and license list.
