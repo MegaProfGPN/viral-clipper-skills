@@ -25,6 +25,9 @@ jobs:
       - name: Check skills sync and metadata
         run: python tools/sync_skills.py --check
 
+      - name: Check modular packs manifest and READMEs
+        run: python tools/build_packs.py --check
+
       - name: Check credits and stdlib-only sync parity
         run: |
           python tools/sync_skills.py credits --check

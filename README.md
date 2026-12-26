@@ -1,10 +1,28 @@
 # Viral Clipper Skills
 
-This repository is an AI agent **skill bundle** (for tools like Antigravity) for producing 9:16 short-form videos for TikTok, Instagram Reels, and YouTube Shorts on Windows/PowerShell. It packages skills for cutting footage, generating word-synced subtitles, sourcing authentic B-roll, rendering Canvas/HTML motion graphics, and exporting validated Reels-ready clips.
+This repository is a **modular AI agent skill bundle** (for tools like Antigravity) for producing 9:16 short-form videos for TikTok, Instagram Reels, and YouTube Shorts on Windows/PowerShell — spanning **Podcasts**, **Gaming/Livestream VODs**, **Reaction Videos**, **Motion Graphics**, **Generative Media**, and **YouTube/Viral Growth**.
 
+- **Browse by modular pack (416 skills across 8 packs):** [packs/README.md](./packs/README.md)
 - **Complete skill inventory (auto-generated):** [skills-index.md](./skills/viral-video-clipper-suite/references/skills-index.md)
 - **Architecture, component map & data flow:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 - **Sources, attributions & licenses:** [docs/CREDITS.md](./docs/CREDITS.md)
+
+---
+
+## Modular Skill Packs (`packs/`)
+
+Skills stay **flat** under `skills/<name>/SKILL.md` so Antigravity, `tools/sync_skills.py`, `install.ps1`, and relative links work out of the box. Every skill is also grouped into **8 browsable domain packs**:
+
+| Pack | Folder | Primary | Companions | Best For |
+| :--- | :--- | :---: | :---: | :--- |
+| 🎬 **Core Pipeline & Clipper Suite** | [`packs/core/`](./packs/core/README.md) | 36 | 0 | Launcher, FFmpeg QC, Whisper subtitles, cut-as-code, B-roll, audio/color mastering |
+| 🎙️ **Podcast & Multi-Speaker** | [`packs/podcast/`](./packs/podcast/README.md) | 18 | 11 | Multi-speaker framing, diarization, ASR/transcription, ADR, dubbing, stem cleanup |
+| 🎮 **Gaming & Livestream VODs** | [`packs/gaming/`](./packs/gaming/README.md) | 10 | 10 | Twitch/YouTube/Kick VOD clipping, facecam/gameplay split, chat spikes, OBS replay |
+| 😮 **Reaction & Commentary** | [`packs/reaction/`](./packs/reaction/README.md) | 7 | 11 | Dual-source PiP/split layouts, audio offset sync, laughter peak detection |
+| ✨ **Motion Graphics, 3D & Code Video** | [`packs/motion-graphics/`](./packs/motion-graphics/README.md) | 60 | 0 | HyperFrames, Remotion, Manim, Motion Canvas, Three.js, shaders, titles |
+| 🎞️ **Animation Principles & UI Motion** | [`packs/animation-principles/`](./packs/animation-principles/README.md) | 141 | 0 | Disney's 12 principles, timing, easing, staging, UX/web/framework motion |
+| 🤖 **Generative Media & AI Providers** | [`packs/generative-media/`](./packs/generative-media/README.md) | 127 | 0 | AI video/image/voice/music/SFX/avatar workflows, cinematography, media QA |
+| 📈 **Growth, Hooks & YouTube Packaging** | [`packs/growth-youtube/`](./packs/growth-youtube/README.md) | 17 | 4 | Viral hooks, TikTok/Reels/Shorts scripts, captions/CTAs, YouTube SEO & repurposing |
 
 ---
 
@@ -43,9 +61,14 @@ Clone the repository (or extract a bundle archive) that includes [skills/clipper
 git clone https://github.com/MegaProfGPN/viral-clipper-skills.git
 Set-Location -LiteralPath viral-clipper-skills
 
-# 2. Install the bundle into your Antigravity project workspace
+# 2. Install the full bundle (all 416 skills) into your Antigravity project workspace
 $project = Read-Host 'Antigravity project folder'
 .\skills\clipper\scripts\install.ps1 -Workspace $project
+
+# Or install only one modular pack (always includes core launcher, suite, ffmpeg-skill & companions)
+.\skills\clipper\scripts\install.ps1 -Workspace $project -Pack podcast
+.\skills\clipper\scripts\install.ps1 -Workspace $project -Pack gaming
+.\skills\clipper\scripts\install.ps1 -Workspace $project -Pack reaction
 
 # 3. Switch to your Antigravity project workspace
 Set-Location -LiteralPath $project
@@ -200,6 +223,7 @@ Activate a Python environment that includes `Pillow` and `PyYAML`, then run:
 python tools/sync_skills.py --check
 python tools/sync_skills.py credits --check
 python -S tools/sync_skills.py --check
+python tools/build_packs.py --check
 npm test
 npm run test:render
 npm run test:integration
