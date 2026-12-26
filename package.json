@@ -29,7 +29,7 @@
     "url": "https://github.com/MegaProfGPN/viral-clipper-skills.git"
   },
   "author": "MegaProfGPN",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "playwright-core": "^1.66.0",
