@@ -34,6 +34,10 @@ def publish(assets, key, identity="first"):
     )
 
 
+def find_powershell():
+    return shutil.which("pwsh") or shutil.which("powershell.exe") or shutil.which("powershell")
+
+
 class Audit(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="clipper-audit-")
@@ -41,7 +45,7 @@ class Audit(unittest.TestCase):
         self.base = Path(tmp.name)
         self.assets = self.base / "assets"
 
-    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 required")
+    @unittest.skipUnless(find_powershell(), "PowerShell required")
     def test_I1_external_skill_is_not_installed_automatically(self):
         # Simulate a local opt-in, without downloading anything.
         src = self.base / "bundle"
@@ -65,8 +69,12 @@ class Audit(unittest.TestCase):
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text("# fixture", encoding="utf-8")
         def install(*flags):
-            command = ["pwsh", "-NoProfile", "-File", str(src / "skills/clipper/scripts/install.ps1"),
-                       "-Workspace", str(work), "-SourceSkills", str(src / "skills"), *flags]
+            ps = find_powershell()
+            command = [ps, "-NoProfile"]
+            if Path(ps).name.lower().startswith("powershell"):
+                command.extend(["-ExecutionPolicy", "Bypass"])
+            command.extend(["-File", str(src / "skills/clipper/scripts/install.ps1"),
+                            "-Workspace", str(work), "-SourceSkills", str(src / "skills"), *flags])
             return subprocess.run(command, cwd=src, capture_output=True, timeout=120)
 
         for flags in ([], ["-Pack", "all"], ["-Pack", "gaming"]):

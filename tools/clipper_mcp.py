@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,13 @@ if not (ROOT / "tools/build_packs.py").is_file() or not TESTS.is_file():
     cli.error("Expected --repo to point to the bundle and the bundle regression suite to exist")
 server = FastMCP("clipper-checks")
 ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8"}
+
+
+def find_powershell() -> str:
+    exe = shutil.which("pwsh") or shutil.which("powershell.exe") or shutil.which("powershell")
+    if not exe:
+        raise FileNotFoundError("Neither pwsh nor powershell.exe was found on PATH")
+    return exe
 
 
 def run(*command, cwd=ROOT):
@@ -81,12 +89,16 @@ def chat_spikes() -> dict:
 @server.tool()
 def caption_dependency() -> dict:
     """Run the installed caption help for four targeted packs and a core control in temporary workspaces."""
+    ps = find_powershell()
     results = {}
     for pack in ("gaming", "core", "podcast", "reaction", "growth-youtube"):
         with tempfile.TemporaryDirectory() as tmp:
             installer = ROOT / "skills/clipper/scripts/install.ps1"
-            setup = run("pwsh", "-NoProfile", "-File", str(installer), "-SourceSkills",
-                        str(ROOT / "skills"), "-Workspace", tmp, "-Pack", pack)
+            ps_args = [ps, "-NoProfile"]
+            if Path(ps).name.lower().startswith("powershell"):
+                ps_args.extend(["-ExecutionPolicy", "Bypass"])
+            ps_args.extend(["-File", str(installer), "-SourceSkills", str(ROOT / "skills"), "-Workspace", tmp, "-Pack", pack])
+            setup = run(*ps_args)
             skills = Path(tmp) / ".agents/skills"
             script = skills / "video-add-captions/scripts/build_caption_review.py"
             if setup.returncode or not script.is_file():
