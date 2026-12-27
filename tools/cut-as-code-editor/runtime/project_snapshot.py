@@ -7,12 +7,9 @@ import sys
 from pathlib import Path
 
 
-PROJECTLIB_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "skills"
-    / "video-understand"
-    / "scripts"
-)
+from skill_paths import scripts_for
+
+PROJECTLIB_DIR = scripts_for("video-understand")
 sys.path.insert(0, str(PROJECTLIB_DIR))
 
 import projectlib  # noqa: E402

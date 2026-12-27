@@ -11,20 +11,22 @@ This skill writes those posts and polls.
 
 ## Before you start
 
+The YouTube helpers live in `../yt-repurposer/support/` relative to this skill. Resolve `lib/` and `scripts/` there. Run commands from the user’s working directory.
+
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_SKILL_DIR}/../yt-repurposer/support`):
 
-- `../../references/voice-rules.md`: the voice rules every draft follows.
-- `../../references/operating-rules.md`: the approval flow, how to run the
+- `../yt-repurposer/support/references/voice-rules.md`: the voice rules every draft follows.
+- `../yt-repurposer/support/references/operating-rules.md`: the approval flow, how to run the
   bundle's code, known gotchas.
 - The author's memory folder, for `--mode profile`, `rubric-setup`, `judge` and `learn`: run
-  `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
+  `python3 "${CLAUDE_SKILL_DIR}/../yt-repurposer/support/scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
   from the user's working folder (never `cd` into the bundle first). The folder
   it prints is the `root` every `lib.memory` call takes. The sub-skills call
-  these two paths `<bundle root>` (`${CLAUDE_SKILL_DIR}/../..`) and
+  these two paths `<bundle root>` (`${CLAUDE_SKILL_DIR}/../yt-repurposer/support`) and
   `<CLAUDE_PLUGIN_DATA path>`; pass the latter to `scripts/judge.py --plugin-data`.
-  Outside a Claude Code plugin drop `--plugin-data`. Rules: `../../references/memory.md`.
+  Outside a Claude Code plugin drop `--plugin-data`. Rules: `../yt-repurposer/support/references/memory.md`.
 
 ## When to use
 
@@ -53,9 +55,9 @@ limitation of the draft tier. (Videos and Shorts do auto-upload through Publora.
 
 **Which mode?** With `--mode profile`, `--mode rubric-setup`, `--mode judge` or `--mode learn` (or a request to judge, build rules for or learn from any YouTube draft, a description or a script included), skip these steps and follow that mode's sub-skill: `sub-skills/voice-profile.md`, `sub-skills/rubric-setup.md`, `sub-skills/judge.md`, `sub-skills/learn-from-edits.md`. The steps below write a community post.
 
-**Author memory (all drafts).** If the memory folder (see *Before you start*) holds an active **rubric.md**, open it and read every active rule before drafting. Those rules come before the bundle's voice rules: severe ones are hard rules, mild ones preferences. If `gold/` holds approved posts, read the newest few and match them; they are the author's real voice, stronger evidence than any profile line. Neither exists yet: say once that `yt-community-post-writer --mode rubric-setup` can build the rubric, then continue. Rules: `../../references/memory.md`.
+**Author memory (all drafts).** If the memory folder (see *Before you start*) holds an active **rubric.md**, open it and read every active rule before drafting. Those rules come before the bundle's voice rules: severe ones are hard rules, mild ones preferences. If `gold/` holds approved posts, read the newest few and match them; they are the author's real voice, stronger evidence than any profile line. Neither exists yet: say once that `yt-community-post-writer --mode rubric-setup` can build the rubric, then continue. Rules: `../yt-repurposer/support/references/memory.md`.
 
-**Grounding (all drafts).** Opinions, quotes and figures come from what the user gave you or from the author's memory only. A point that needs the author's position, when they have not stated one, gets `[MY TAKE]` (or `[MY TAKE: on X]`), never an invented view. Every quote is checked word for word against the source before the draft is shown. Rules and checks: `../../references/source-grounding.md`.
+**Grounding (all drafts).** Opinions, quotes and figures come from what the user gave you or from the author's memory only. A point that needs the author's position, when they have not stated one, gets `[MY TAKE]` (or `[MY TAKE: on X]`), never an invented view. Every quote is checked word for word against the source before the draft is shown. Rules and checks: `../yt-repurposer/support/references/source-grounding.md`.
 
 **Never invent the specifics.** The rules below ask for a concrete number, a date and a named entity, because that is what separates a real post from a generated one. Take them from what the user actually said in this conversation. **Do not invent a figure, a date, a client name or a result, and do not soften a vague claim into a plausible-looking number.** If the user has nothing concrete for a beat, ask them once, and if they still have nothing, drop the claim rather than decorate it. A published invented number is a retraction; a missing one is only a weaker post.
 
@@ -87,11 +89,11 @@ limitation of the draft tier. (Videos and Shorts do auto-upload through Publora.
    target_url=<community tab url>)`. The wrapper returns the copy-paste block;
    the user posts it in the Community tab.
 
-**After approval: keep the approved text.** Save it as a gold post with `lib.memory.add_gold(root, approved_text, source="approved", post_id=<postGroupId, if one came back>)`, `root` being the memory folder (if `where` said it does not exist yet, create it first, from the user's working folder: `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" init --plugin-data "${CLAUDE_PLUGIN_DATA}"`). If the author edits it before or after it goes out, `yt-community-post-writer --mode learn` compares the two, saves the final and proposes rubric amendments, written only on their yes.
+**After approval: keep the approved text.** Save it as a gold post with `lib.memory.add_gold(root, approved_text, source="approved", post_id=<postGroupId, if one came back>)`, `root` being the memory folder (if `where` said it does not exist yet, create it first, from the user's working folder: `python3 "${CLAUDE_SKILL_DIR}/../yt-repurposer/support/scripts/memory.py" init --plugin-data "${CLAUDE_PLUGIN_DATA}"`). If the author edits it before or after it goes out, `yt-community-post-writer --mode learn` compares the two, saves the final and proposes rubric amendments, written only on their yes.
 
 ## Hard rules
 
-Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
+Global voice rules: `../yt-repurposer/support/references/voice-rules.md`. Additional skill-specific
 rules:
 
 - Never write the author's opinion for them. No position in what they gave you: `[MY TAKE]`, resolved by the author before approval.
@@ -114,13 +116,13 @@ rules:
 
 ## Resources
 
-- `../../references/voice-rules.md` - the canonical voice rules
-- `../../references/algorithm-heuristics.md` - comments and session signals
+- `../yt-repurposer/support/references/voice-rules.md` - the canonical voice rules
+- `../yt-repurposer/support/references/algorithm-heuristics.md` - comments and session signals
 - `references/post-types.md` - templates for each community post type
 
 ## Voice profile mode (`--mode profile`)
 
-`yt-community-post-writer --mode profile` builds or updates the user's Voice & Brand Profile in the author's memory folder (`../../references/memory.md`; never inside the bundle, which an update replaces) from 3-6 of their real YouTube posts pasted in (portable, no token) or, if a read token is set, from pulled activity. Once filled, every writing skill in this bundle drafts in the user's voice automatically. See `sub-skills/voice-profile.md`. Triggers: "build my voice profile", "learn my voice".
+`yt-community-post-writer --mode profile` builds or updates the user's Voice & Brand Profile in the author's memory folder (`../yt-repurposer/support/references/memory.md`; never inside the bundle, which an update replaces) from 3-6 of their real YouTube posts pasted in (portable, no token) or, if a read token is set, from pulled activity. Once filled, every writing skill in this bundle drafts in the user's voice automatically. See `sub-skills/voice-profile.md`. Triggers: "build my voice profile", "learn my voice".
 
 ## Optional illustration
 
@@ -136,7 +138,7 @@ These three modes read and write the author's memory folder: **rubric.md**
 (their rules, each `severe` or `mild`), `gold/` (approved finals), **choices.md**
 and **profile.md** (pass threshold, gold size, round cap). Where the folder
 lives, what each file holds and the rule that **rubric.md** changes only on the
-author's explicit yes: `../../references/memory.md`.
+author's explicit yes: `../yt-repurposer/support/references/memory.md`.
 
 - `yt-community-post-writer --mode rubric-setup` builds the first rubric from the author's edits
   to past drafts, or from 2-3 posts they wrote by hand with their sources:

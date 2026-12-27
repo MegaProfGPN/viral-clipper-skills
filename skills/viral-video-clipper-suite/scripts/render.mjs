@@ -224,7 +224,7 @@ if (mode === 'check' || strict || mode === 'video') {
         continue;
       }
       const wt = w[1];
-      if (typeof wt !== 'number' || !Number.isFinite(wt) || wt < 0 || wt < p.start - EPS || wt > p.end + EPS || wt > maxEnd) {
+      if (typeof wt !== 'number' || !Number.isFinite(wt) || wt < 0 || wt < p.start - EPS || wt > p.end + EPS || wt >= vid.duration) {
         problems.push('Invalid word timestamp at SUBS[' + i + '].words[' + j + '] ("' + w[0] + '" at ' + wt + 's; phrase is ' + p.start + '–' + p.end + 's, video 0–' + vid.duration + 's).');
         continue;
       }

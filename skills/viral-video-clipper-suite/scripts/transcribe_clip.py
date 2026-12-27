@@ -276,13 +276,12 @@ def write_transcript_batch(
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
 
-    import numpy as np
-    from faster_whisper import WhisperModel
-
     video_path = pathlib.Path(args.input_video)
     out_dir = pathlib.Path(args.output_dir)
-    # Mark before decode so any FFmpeg/model failure flags stale subtitles as unusable.
+    # Missing runtime dependencies also invalidate an earlier subtitle batch.
     _mark_subs_failed(out_dir)
+    import numpy as np
+    from faster_whisper import WhisperModel
 
     t0 = time.time()
     pcm = decode_pcm(video_path)

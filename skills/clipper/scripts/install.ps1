@@ -154,7 +154,16 @@ function Install-ClipperBundle([string]$Source) {
             throw "Incomplete source bundle. Missing $file"
         }
     }
+    $bundleRoot = Split-Path $sourceRoot -Parent
+    $catalog = Join-Path $bundleRoot 'external-skills.json'
+    $external = @()
+    if (Test-Path -LiteralPath $catalog -PathType Leaf) {
+        $entries = (Get-Content -LiteralPath $catalog -Encoding UTF8 -Raw | ConvertFrom-Json).skills
+        if ($entries -isnot [PSCustomObject]) { throw "Invalid external catalog: $catalog" }
+        $external = @($entries.PSObject.Properties.Name)
+    }
     $skills = @(Get-ChildItem -LiteralPath $sourceRoot -Directory | Where-Object {
+        if ($_.Name -in $external) { return $false }
         Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') -PathType Leaf
     })
     if ($Pack -ne 'all') {
@@ -162,12 +171,17 @@ function Install-ClipperBundle([string]$Source) {
         if (-not (Test-Path -LiteralPath $packsManifestPath -PathType Leaf)) {
             throw "Pack manifest not found at $packsManifestPath. Use -Pack all or the complete bundle."
         }
-        $packsManifest = Get-Content -LiteralPath $packsManifestPath -Raw | ConvertFrom-Json
+        $packsManifest = Get-Content -LiteralPath $packsManifestPath -Encoding UTF8 -Raw | ConvertFrom-Json
         $packInfo = $packsManifest.packs.$Pack
         if (-not $packInfo) {
             throw "Unknown pack '$Pack' in packs/packs.json."
         }
         $allowedNames = @($packInfo.install_skills)
+        $available = @($skills | ForEach-Object { $_.Name })
+        $missingNames = @($allowedNames | Where-Object { $_ -notin $available })
+        if ($missingNames.Count -or -not $allowedNames.Count) {
+            throw "Incomplete source for pack '$Pack'. Missing or excluded: $($missingNames -join ', ')"
+        }
         $skills = @($skills | Where-Object { $_.Name -in $allowedNames })
         Write-Output "Pack filter '$Pack': installing $($skills.Count) skill(s) (includes core launcher/suite/ffmpeg-skill + companions)."
     }

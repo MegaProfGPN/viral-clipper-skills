@@ -11,12 +11,14 @@ final pick (and the A/B test) to you.
 
 ## Before you start
 
+The YouTube helpers live in `../yt-repurposer/support/` relative to this skill. Resolve `lib/` and `scripts/` there. Run commands from the user’s working directory.
+
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_SKILL_DIR}/../yt-repurposer/support`):
 
-- `../../references/voice-rules.md`: the voice rules every draft follows.
-- `../../references/operating-rules.md`: the approval flow, how to run the
+- `../yt-repurposer/support/references/voice-rules.md`: the voice rules every draft follows.
+- `../yt-repurposer/support/references/operating-rules.md`: the approval flow, how to run the
   bundle's code, known gotchas.
 
 ## When to use
@@ -38,7 +40,7 @@ bundle root is `${CLAUDE_PLUGIN_ROOT}`):
 | Y6 | Versus / Comparison | two named options in tension (search-friendly) |
 | Y11 | Third-Party Success Story | a named person/archetype who built a big number from zero |
 
-Full skeletons in `../../references/hook-formulas.md`. Y11 was added from a
+Full skeletons in `../yt-repurposer/support/references/hook-formulas.md`. Y11 was added from a
 214-video corpus pull (July 2026) where the third-party rags-to-riches title was
 the most-frequent uncaptured shape; Y1/Y3/Y5 were the confirmed over-performers,
 and Y2/Y4/Y6 read weaker in the business/creator niche (noted in the reference).
@@ -75,7 +77,7 @@ and Y2/Y4/Y6 read weaker in the business/creator niche (noted in the reference).
 
 ## Hard rules
 
-Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
+Global voice rules: `../yt-repurposer/support/references/voice-rules.md`. Additional skill-specific
 rules:
 
 - 100-char hard cap. Aim 40 to 60 so mobile does not truncate the payoff.
@@ -96,8 +98,8 @@ rules:
 
 ## Resources
 
-- `../../references/hook-formulas.md` - Y1-Y6 title skeletons and the pairing table
-- `../../references/algorithm-heuristics.md` - CTR x retention, packaging, the 60-char cutoff
+- `../yt-repurposer/support/references/hook-formulas.md` - Y1-Y6 title skeletons and the pairing table
+- `../yt-repurposer/support/references/algorithm-heuristics.md` - CTR x retention, packaging, the 60-char cutoff
 - `references/title-checklist.md` - the per-title scrub and CTR fit list
 
 ## Related skills

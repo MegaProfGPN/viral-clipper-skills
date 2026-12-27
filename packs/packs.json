@@ -102,7 +102,7 @@
       "emoji": "🎙️",
       "summary": "Podcast production, talking-head recuts, active-speaker 9:16 reframing, transcription/ASR providers, stem separation, noise cleanup, ADR/dialogue editing, dubbing, and accessible captions.",
       "primary_count": 18,
-      "companion_count": 11,
+      "companion_count": 12,
       "primary_skills": [
         "amazon-transcribe",
         "assemblyai-transcription",
@@ -134,7 +134,8 @@
         "find-broll",
         "cut-video",
         "openverse-sfx",
-        "soundtrack"
+        "soundtrack",
+        "video-understand"
       ],
       "install_skills": [
         "clipper",
@@ -168,7 +169,8 @@
         "find-broll",
         "cut-video",
         "openverse-sfx",
-        "soundtrack"
+        "soundtrack",
+        "video-understand"
       ],
       "recommended_with": [
         "core",
@@ -180,7 +182,7 @@
       "emoji": "🎮",
       "summary": "Twitch, YouTube Live, and Kick VOD clipping, facecam/gameplay split layouts, chat replay download & spike detection, OBS replay buffer automation, livestream production, and game trailers/design.",
       "primary_count": 10,
-      "companion_count": 10,
+      "companion_count": 11,
       "primary_skills": [
         "ai-stream-clipper",
         "chat-spike-finder",
@@ -203,7 +205,8 @@
         "audio-mixing-mastering",
         "openverse-sfx",
         "soundtrack",
-        "shorts"
+        "shorts",
+        "video-understand"
       ],
       "install_skills": [
         "clipper",
@@ -228,7 +231,8 @@
         "audio-mixing-mastering",
         "openverse-sfx",
         "soundtrack",
-        "shorts"
+        "shorts",
+        "video-understand"
       ],
       "recommended_with": [
         "core",
@@ -240,7 +244,7 @@
       "emoji": "😮",
       "summary": "Dual-source reaction compositing (PiP, 50/50 split, 35/65 stacked), audio offset sync, laughter peak detection, performance direction, and video understanding/reference analysis.",
       "primary_count": 7,
-      "companion_count": 11,
+      "companion_count": 12,
       "primary_skills": [
         "laughter-peak-detector",
         "performance-direction",
@@ -261,7 +265,8 @@
         "video-to-shorts",
         "audio-mixing-mastering",
         "openverse-sfx",
-        "soundtrack"
+        "soundtrack",
+        "video-understand"
       ],
       "install_skills": [
         "clipper",
@@ -284,7 +289,8 @@
         "video-to-shorts",
         "audio-mixing-mastering",
         "openverse-sfx",
-        "soundtrack"
+        "soundtrack",
+        "video-understand"
       ],
       "recommended_with": [
         "core",
@@ -1008,7 +1014,7 @@
       "emoji": "📈",
       "summary": "Viral short-form hooks, TikTok/Reels/Shorts scripts & captions, CTAs, YouTube titles/descriptions/thumbnails, content planning, audience insights, channel optimization, and repurposing.",
       "primary_count": 17,
-      "companion_count": 4,
+      "companion_count": 5,
       "primary_skills": [
         "tiktok-captions",
         "viral-captions-and-ctas",
@@ -1032,7 +1038,8 @@
         "youtube-clipper",
         "video-to-shorts",
         "video-add-captions",
-        "shorts"
+        "shorts",
+        "video-understand"
       ],
       "install_skills": [
         "clipper",
@@ -1058,7 +1065,8 @@
         "youtube-clipper",
         "video-to-shorts",
         "video-add-captions",
-        "shorts"
+        "shorts",
+        "video-understand"
       ],
       "recommended_with": [
         "core",

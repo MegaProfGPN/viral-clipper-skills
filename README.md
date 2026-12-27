@@ -2,7 +2,7 @@
 
 This repository is a **modular AI agent skill bundle** (for tools like Antigravity) for producing 9:16 short-form videos for TikTok, Instagram Reels, and YouTube Shorts on Windows/PowerShell — spanning **Podcasts**, **Gaming/Livestream VODs**, **Reaction Videos**, **Motion Graphics**, **Generative Media**, and **YouTube/Viral Growth**.
 
-- **Browse by modular pack (416 skills across 8 packs):** [packs/README.md](./packs/README.md)
+- **Browse the eight modular packs:** [packs/README.md](./packs/README.md)
 - **Complete skill inventory (auto-generated):** [skills-index.md](./skills/viral-video-clipper-suite/references/skills-index.md)
 - **Architecture, component map & data flow:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 - **Sources, attributions & licenses:** [docs/CREDITS.md](./docs/CREDITS.md)
@@ -11,18 +11,18 @@ This repository is a **modular AI agent skill bundle** (for tools like Antigravi
 
 ## Modular Skill Packs (`packs/`)
 
-Skills stay **flat** under `skills/<name>/SKILL.md` so Antigravity, `tools/sync_skills.py`, `install.ps1`, and relative links work out of the box. Every skill is also grouped into **8 browsable domain packs**:
+Skills stay **flat** under `skills/<name>/SKILL.md` so Antigravity, `tools/sync_skills.py`, `install.ps1`, and relative links work out of the box. Each of the eight packs includes its required companions. The [generated catalog](./packs/README.md) shows current counts.
 
-| Pack | Folder | Primary | Companions | Best For |
-| :--- | :--- | :---: | :---: | :--- |
-| 🎬 **Core Pipeline & Clipper Suite** | [`packs/core/`](./packs/core/README.md) | 36 | 0 | Launcher, FFmpeg QC, Whisper subtitles, cut-as-code, B-roll, audio/color mastering |
-| 🎙️ **Podcast & Multi-Speaker** | [`packs/podcast/`](./packs/podcast/README.md) | 18 | 11 | Multi-speaker framing, diarization, ASR/transcription, ADR, dubbing, stem cleanup |
-| 🎮 **Gaming & Livestream VODs** | [`packs/gaming/`](./packs/gaming/README.md) | 10 | 10 | Twitch/YouTube/Kick VOD clipping, facecam/gameplay split, chat spikes, OBS replay |
-| 😮 **Reaction & Commentary** | [`packs/reaction/`](./packs/reaction/README.md) | 7 | 11 | Dual-source PiP/split layouts, audio offset sync, laughter peak detection |
-| ✨ **Motion Graphics, 3D & Code Video** | [`packs/motion-graphics/`](./packs/motion-graphics/README.md) | 60 | 0 | HyperFrames, Remotion, Manim, Motion Canvas, Three.js, shaders, titles |
-| 🎞️ **Animation Principles & UI Motion** | [`packs/animation-principles/`](./packs/animation-principles/README.md) | 141 | 0 | Disney's 12 principles, timing, easing, staging, UX/web/framework motion |
-| 🤖 **Generative Media & AI Providers** | [`packs/generative-media/`](./packs/generative-media/README.md) | 127 | 0 | AI video/image/voice/music/SFX/avatar workflows, cinematography, media QA |
-| 📈 **Growth, Hooks & YouTube Packaging** | [`packs/growth-youtube/`](./packs/growth-youtube/README.md) | 17 | 4 | Viral hooks, TikTok/Reels/Shorts scripts, captions/CTAs, YouTube SEO & repurposing |
+| Pack | Folder | Best For |
+| :--- | :--- | :--- |
+| 🎬 **Core Pipeline & Clipper Suite** | [`packs/core/`](./packs/core/README.md) | Launcher, FFmpeg QC, Whisper subtitles, cut-as-code, B-roll, audio/color mastering |
+| 🎙️ **Podcast & Multi-Speaker** | [`packs/podcast/`](./packs/podcast/README.md) | Multi-speaker framing, diarization, ASR/transcription, ADR, dubbing, stem cleanup |
+| 🎮 **Gaming & Livestream VODs** | [`packs/gaming/`](./packs/gaming/README.md) | Twitch/YouTube/Kick VOD clipping, facecam/gameplay split, chat spikes, OBS replay |
+| 😮 **Reaction & Commentary** | [`packs/reaction/`](./packs/reaction/README.md) | Dual-source PiP/split layouts, audio offset sync, laughter peak detection |
+| ✨ **Motion Graphics, 3D & Code Video** | [`packs/motion-graphics/`](./packs/motion-graphics/README.md) | HyperFrames, Remotion, Manim, Motion Canvas, Three.js, shaders, titles |
+| 🎞️ **Animation Principles & UI Motion** | [`packs/animation-principles/`](./packs/animation-principles/README.md) | Disney's 12 principles, timing, easing, staging, UX/web/framework motion |
+| 🤖 **Generative Media & AI Providers** | [`packs/generative-media/`](./packs/generative-media/README.md) | AI video/image/voice/music/SFX/avatar workflows, cinematography, media QA |
+| 📈 **Growth, Hooks & YouTube Packaging** | [`packs/growth-youtube/`](./packs/growth-youtube/README.md) | Viral hooks, TikTok/Reels/Shorts scripts, captions/CTAs, YouTube SEO & repurposing |
 
 ---
 
@@ -61,7 +61,7 @@ Clone the repository (or extract a bundle archive) that includes [skills/clipper
 git clone https://github.com/MegaProfGPN/viral-clipper-skills.git
 Set-Location -LiteralPath viral-clipper-skills
 
-# 2. Install the full bundle (all 416 skills) into your Antigravity project workspace
+# 2. Install all bundled skills into your Antigravity project workspace
 $project = Read-Host 'Antigravity project folder'
 .\skills\clipper\scripts\install.ps1 -Workspace $project
 
@@ -166,7 +166,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Export or validation failed' }
 
 - Match `FPS` and `DURATION` to the video stream (1-frame tolerance) and customize or remove the sample scene in `templates/subtitled.html`. For videos intentionally without subtitles, pass `--no-subs` during both check and export.
 - Direct MP4, MOV, and WebM exports always check B-roll coverage and text/FACE bounds; `--no-subs` disables only the subtitle layer. Every requested subtitle phrase (and per-word timing) must be valid and appear in at least one frame (up to 1-frame final tail tolerance).
-- A B-roll refresh creates `assets/.broll-failed` before the first download and clears it only after success (cancellations/Ctrl+C leave the marker). Run one refresh at a time per `assets` directory. To inspect thumbnails visually before publishing `broll_data.js`, run `fetch_broll_thumb.py` with `--preview` (writes to `assets/.broll-preview/`), review them, then re-run without `--preview`.
+- A B-roll refresh creates `assets/.broll-failed` before the first download and clears it only after success (cancellations/Ctrl+C leave the marker). Run one refresh at a time per `assets` directory. To inspect thumbnails visually before publishing `broll_data.js`, run `fetch_broll_thumb.py` with `--preview` (writes to `assets/.broll-preview/`), review them, then re-run the same selection without `--preview`. The publisher verifies the preview hash and uses the reviewed JPEG. It resolves older absolute paths against the active asset folder. Missing or damaged retained images stop publication. Retry every key listed in `.broll-failed` together.
 - Transcription writes `transcript.json`, `sub_phrases.json`, and `sub_data.js` as one atomic batch guarded by `.subs-failed` and `.subs-recovery-*/previous`. Subtitled renders are blocked while `.subs-failed` exists (`--no-subs` still works).
 - If rollback fails, close any application holding the files open, recover from the reported `assets/.broll-recovery-*/previous` (or `.subs-recovery-*/previous`) directory, verify manifests and media together, then retry the full batch or remove the marker only after verification.
 - Compression converts SDR pixels to BT.709. When color tags are missing, the script warns and uses the single recognized standard or BT.709; pass `-UntaggedColor smpte170m` or `bt470bg` to override. A BT.2020 matrix with missing transfer or primaries is rejected before any fallback. Confirm the source profile and normalize/tone-map HDR footage to SDR first.
@@ -179,8 +179,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Export or validation failed' }
 All skill registration and repository documentation sync commands run from the **repository root** (`viral-clipper-skills`), not inside a video project workspace:
 
 ```powershell
-# 1. Inspect and add a new skill (updates skills/, skills-lock.json, skills-index.md, and docs/CREDITS.md)
-python tools/sync_skills.py add <folder-or-url>
+# 1. Pick a primary pack for new sources. Known sources may omit --pack.
+python tools/sync_skills.py add <folder-or-url> --pack gaming
 
 # 2. Regenerate index + CREDITS auto-generated sections (or check without modifying files)
 python tools/sync_skills.py
@@ -189,9 +189,11 @@ python tools/sync_skills.py --check
 # Optional: regenerate or check docs/CREDITS.md only
 python tools/sync_skills.py credits
 python tools/sync_skills.py credits --check
+python tools/build_packs.py --check
+python -S tools/build_packs.py --check
 ```
 
-- Confirm `add` and `--check` succeed before committing (`skills/`, `skills-lock.json`, `skills/viral-video-clipper-suite/references/skills-index.md`, and `docs/CREDITS.md`). Invalid candidates or write failures roll back cleanly without modifying existing files. If `docs/CREDITS.md` is ever deleted accidentally, restore it from Git (`git checkout -- docs/CREDITS.md`) or backup first so manual notes are preserved before re-running sync.
+- Include the regenerated `packs/` files in your commit. Confirm `add` and `--check` succeed before committing (`skills/`, `skills-lock.json`, `skills/viral-video-clipper-suite/references/skills-index.md`, and `docs/CREDITS.md`). Invalid candidates or write failures roll back cleanly without modifying existing files. If `docs/CREDITS.md` is ever deleted accidentally, restore it from Git (`git checkout -- docs/CREDITS.md`) or backup first so manual notes are preserved before re-running sync.
 - To copy newly added skills into an **existing Antigravity workspace** (without requiring `-UpdateCore`, which is only for updating the core launcher/master skills and `sync_skills.py`), run `install.ps1` from the bundle root, then regenerate and verify the workspace index from the target workspace (default `install.ps1` preserves existing `viral-video-clipper-suite` and its previous `skills-index.md`):
 
 ```powershell
@@ -243,6 +245,22 @@ Media tests require Chrome, Node, Playwright, FFmpeg, and ffprobe. Installer tes
 
 ---
 
+## Optional local MCP checks
+
+Run from a trusted development clone with Python 3.10+, Pillow, PyYAML and PowerShell 7. Keep the MCP environment separate from the video project.
+
+```powershell
+$repo = (Get-Location).Path
+$python = (Get-Command python).Source
+$mcp = Join-Path $env:TEMP "clipper-checks-venv"
+uv venv $mcp --python 3.13
+$bridge = Join-Path $mcp "Scripts/python.exe"
+uv pip install --python $bridge "mcp>=1.12,<2"
+& $bridge tools/clipper_mcp.py --collect --repo $repo --python $python
+```
+
+For an MCP stdio host, use the same executable and absolute script path without `--collect`. The server exposes `revision`, `regression`, `chat_spikes` and `caption_dependency`. These tools execute the clone's scripts in temporary workspaces. Inspect individual test statuses, CLI exit codes and the initial and final revision. The collector can successfully transport evidence of a failed test.
+
 ## Optional External Skills (`external-skills.json`)
 
 Third-party skills with copyleft, non-commercial, or missing upstream licenses (`remotion-dev/skills`, `super-video-maker`, `openchatcut`, and `manimgl-best-practices`) are **not bundled** and are **never downloaded automatically** by `install.ps1`. They are cataloged with pinned upstream commits in [external-skills.json](./external-skills.json).
@@ -254,7 +272,7 @@ To inspect their terms and optionally download a skill directly from its upstrea
 python tools/fetch_external_skill.py --list
 
 # Review upstream terms and download one skill directly from source
-python tools/fetch_external_skill.py <skill-name>
+python tools/fetch_external_skill.py <skill-name> --skills-dir "$project\.agents\skills"
 ```
 
 ---

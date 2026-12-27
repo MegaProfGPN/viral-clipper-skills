@@ -157,3 +157,10 @@ sub_data.js (window.SUBS)        assets/broll_data.js             |
 | `page.html` | Built from `SUITE/templates/subtitled.html` | `SUITE/scripts/render.mjs` (Playwright `file://`) | HTML + Canvas 2D | **Connected** |
 | `film_master.mp4` | `SUITE/scripts/render.mjs` | `SUITE/scripts/compress_reels.ps1` | MP4 (CRF 18 + audio copy) | Connected |
 | `film_reels.mp4` | `SUITE/scripts/compress_reels.ps1` | `ffmpeg-skill/scripts/check.py` (`.venv`) & `look.py` | MP4 (H.264 High, `bt709`, `+faststart`) | Final output |
+
+## Bundle consistency checks
+
+- `tools/build_packs.py` expands the declared dependency graph in a stable order. A missing prerequisite or cycle stops generation. The installer checks all selected pack members before copying any files. It excludes names in `external-skills.json` even when a local copy exists.
+- `sync_skills.py add --pack <id>` records the primary pack in `skills-lock.json`. Pack files, CREDITS and the index are updated in the registration transaction. Standalone workspace sync still runs without the pack generator.
+- YouTube skills share offline files under `yt-repurposer/support/`. The editor locates script dependencies in either the plugin or bundle layout and loads optional motion graphics support on demand.
+- `tools/clipper_mcp.py` is an optional local stdio adapter for diagnostics. The installer and runtime do not depend on an MCP server.

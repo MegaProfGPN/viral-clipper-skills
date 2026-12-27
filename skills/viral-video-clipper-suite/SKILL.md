@@ -38,7 +38,7 @@ description: >-
 
 - Match `DURATION` to the video stream duration. Every scene must stay inside the original duration and have visible frames after visual lead shifts. Use the latest template when migrating older pages.
 - Pass `--no-subs` to every command when subtitles are intentionally disabled. For subtitled exports, use `--require-subtitles`. Every phrase must have valid timing and appear in at least one frame. B-roll and `FACE` checks still run on direct exports with `--no-subs`.
-- When `assets/.broll-failed` (or `.subs-failed`) exists, verify no other run is active. If rollback failed, inspect files under `assets/.broll-recovery-*/previous` (or `.subs-recovery-*/previous`) before retrying. Remove the marker manually only after verifying restored assets. Input validation errors before download do not modify existing assets.
+- When `assets/.broll-failed` (or `.subs-failed`) exists, verify no other run is active. If rollback failed, inspect files under `assets/.broll-recovery-*/previous` (or `.subs-recovery-*/previous`) before retrying. Include all keys listed in `.broll-failed` when retrying a failed batch. Remove the marker manually only after verifying restored assets. Input validation errors before download do not modify existing assets.
 - Always check the compression exit code. Use `-CheckScript` for a custom validator path. `-SkipCheck` is only for unverified temporary outputs. Reject incomplete BT.2020 metadata and tone-map HDR footage to SDR before compressing.
 
 **Windows Environment Contract:**

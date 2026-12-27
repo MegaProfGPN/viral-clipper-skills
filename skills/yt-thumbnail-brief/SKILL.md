@@ -11,12 +11,14 @@ documents how a custom thumbnail gets attached when you auto-publish.
 
 ## Before you start
 
+The YouTube helpers live in `../yt-repurposer/support/` relative to this skill. Resolve `lib/` and `scripts/` there. Run commands from the user’s working directory.
+
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_SKILL_DIR}/../yt-repurposer/support`):
 
-- `../../references/voice-rules.md`: the voice rules every draft follows.
-- `../../references/operating-rules.md`: the approval flow, how to run the
+- `../yt-repurposer/support/references/voice-rules.md`: the voice rules every draft follows.
+- `../yt-repurposer/support/references/operating-rules.md`: the approval flow, how to run the
   bundle's code, known gotchas.
 
 ## When to use
@@ -88,7 +90,7 @@ one); and you cannot change the thumbnail while the post is `processing`.
 
 ## Hard rules
 
-Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
+Global voice rules: `../yt-repurposer/support/references/voice-rules.md`. Additional skill-specific
 rules:
 
 - Text overlay is 4 words or fewer, and never repeats the title's words.
@@ -109,8 +111,8 @@ rules:
 
 ## Resources
 
-- `../../references/thumbnail-principles.md` - the full design language and the upload flow
-- `../../references/algorithm-heuristics.md` - packaging, CTR, Test & Compare
+- `../yt-repurposer/support/references/thumbnail-principles.md` - the full design language and the upload flow
+- `../yt-repurposer/support/references/algorithm-heuristics.md` - packaging, CTR, Test & Compare
 - `references/brief-template.md` - the fill-in brief a designer or image tool can execute
 
 ## Related skills

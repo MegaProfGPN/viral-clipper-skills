@@ -8,7 +8,9 @@ Usage:
 """
 import argparse
 import base64
+import hashlib
 import http.client
+import io
 import json
 import os
 import pathlib
@@ -196,16 +198,78 @@ def stage_batch(assets: pathlib.Path):
                 shutil.rmtree(recovery, ignore_errors=True)
 
 
-def load_existing_meta(assets: pathlib.Path) -> dict:
-    """Load existing broll_meta.json if it is a readable JSON object."""
-    meta_path = assets / "broll_meta.json"
-    if not meta_path.is_file():
+def read_object(path):
+    if not path.exists():
         return {}
-    try:
-        data = json.loads(meta_path.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except (OSError, json.JSONDecodeError, ValueError):
-        return {}
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected a JSON object in {path.name}")
+    return data
+
+
+def jpeg_bytes(path):
+    data = path.read_bytes()
+    with Image.open(io.BytesIO(data), formats=("JPEG",)) as image:
+        image.load()
+    return data
+
+
+def thumb_name(key):
+    return sanitize_broll_var(key).removeprefix("BROLL_").lower() + ".jpg"
+
+
+def fetch_candidate(key, query, pick, dest, extractor, interactive, input_fn, print_fn,
+                    min_bytes, downloader):
+    info = extractor(query)
+    entries = info["entries"] if isinstance(info, dict) and "entries" in info else [info]
+    best = select_entry([e for e in (entries or []) if e], key, pick, interactive, input_fn, print_fn)
+    vid = best.get("id")
+    urls = [f"https://i.ytimg.com/vi/{vid}/{size}.jpg" for size in ("maxresdefault", "hqdefault")] if vid else []
+    if best.get("thumbnail"):
+        urls.append(best["thumbnail"])
+    download_best_thumb(urls, dest, min_bytes=min_bytes, downloader=downloader)
+    return {
+        "var": sanitize_broll_var(key), "thumb": dest.name, "id": vid,
+        "title": best.get("title"), "channel": best.get("channel") or best.get("uploader"),
+        "url": entry_url(best), "views": best.get("view_count"),
+    }
+
+
+def use_preview(key, saved, query, pick, preview_dir, target):
+    if saved.get("query") != query or saved.get("pick") != pick:
+        raise ValueError(f"Selection changed for {key}. Run --preview again.")
+    data = jpeg_bytes(preview_dir / target.name)
+    if hashlib.sha256(data).hexdigest() != saved.get("sha256"):
+        raise ValueError(f"Preview changed for {key}. Run --preview again.")
+    target.write_bytes(data)
+    return {k: v for k, v in saved.items() if k not in ("query", "pick", "sha256", "preview")}
+
+
+def emit_batch(stage, assets, meta, updated):
+    lines = []
+    for key, item in meta.items():
+        var = sanitize_broll_var(key)
+        if not isinstance(item, dict) or item.get("var") != var or not item.get("thumb"):
+            raise ValueError(f"Invalid B-roll entry: {key}")
+        # Old manifests may point into the original project. Use the local file only.
+        name = thumb_name(key)
+        source = (stage if key in updated else assets) / name
+        data = jpeg_bytes(source)
+        item["thumb"] = name
+        encoded = base64.b64encode(data).decode("ascii")
+        lines.append(f'window.{var} = "data:image/jpeg;base64,{encoded}";')
+    (stage / "broll_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    (stage / "broll_data.js").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return lines
+
+
+def mark_pending(marker, keys):
+    if marker.exists():
+        previous = read_object(marker)
+        missing = set(previous["keys"]) - keys
+        if missing:
+            raise ValueError("Retry the failed batch first: " + ", ".join(sorted(missing)))
+    marker.write_text(json.dumps({"keys": sorted(keys)}), encoding="utf-8")
 
 
 def process_items(
@@ -223,159 +287,61 @@ def process_items(
     """Validate keys for collisions, fetch thumbnails, and write broll_meta.json & broll_data.js."""
     if default_pick is not None and default_pick < 0:
         raise ValueError(f"--pick must be non-negative, got {default_pick}")
-    parsed = [parse_item_spec(arg) for arg in item_specs]
-
-    # Validate & reject JS identifier collisions before downloading anything
-    existing_meta = load_existing_meta(assets) if not preview_only else {}
-    existing_vars: dict[str, str] = {}
-    for ex_key, ex_entry in existing_meta.items():
-        if not isinstance(ex_entry, dict):
-            continue
-        ex_var = ex_entry.get("var")
-        if not isinstance(ex_var, str) or not ex_var:
-            continue
-        existing_vars[ex_var] = ex_key
-
-    seen_vars: dict[str, str] = {}
-    validated: list[tuple[str, str, int | None, str]] = []
-    for key, item_pick, query in parsed:
-        var_name = sanitize_broll_var(key)
-        if var_name in seen_vars:
-            raise ValueError(
-                f"B-roll key collision: {key!r} and {seen_vars[var_name]!r} both map to {var_name}"
-            )
-        if var_name in existing_vars and existing_vars[var_name] != key:
-            raise ValueError(
-                f"B-roll key collision: {key!r} collides with existing key {existing_vars[var_name]!r} ({var_name})"
-            )
-        seen_vars[var_name] = key
-        validated.append((key, var_name, item_pick, query))
+    pending = {}
+    seen = set()
+    for spec in item_specs:
+        key, pick, query = parse_item_spec(spec)
+        var = sanitize_broll_var(key)
+        if var in seen:
+            raise ValueError(f"B-roll key collision: {key!r} maps to {var}")
+        seen.add(var)
+        pending[key] = (query, default_pick if pick is None else pick)
 
     assets.mkdir(parents=True, exist_ok=True)
+    previews = assets / ".broll-preview"
+    selection = previews / "preview_meta.json"
+
+    def fetch(key, dest):
+        query, pick = pending[key]
+        return fetch_candidate(key, query, pick, dest, extractor, interactive,
+                               input_fn, print_fn, min_bytes, downloader)
+
     if preview_only:
-        preview_dir = assets / ".broll-preview"
-        if preview_dir.exists():
-            shutil.rmtree(preview_dir)
-        preview_dir.mkdir(parents=True, exist_ok=True)
-        meta_out: dict = {}
-        for key, var_name, item_pick, query in validated:
-            info = extractor(query)
-            entries = (info.get("entries") if isinstance(info, dict) and "entries" in info else [info]) or []
-            entries = [e for e in entries if e]
-            best = select_entry(
-                entries,
-                key=key,
-                pick=item_pick if item_pick is not None else default_pick,
-                interactive=interactive,
-                input_fn=input_fn,
-                print_fn=print_fn,
-            )
-            vid_id = best.get("id")
-            candidates = []
-            if vid_id:
-                candidates.extend([
-                    f"https://i.ytimg.com/vi/{vid_id}/maxresdefault.jpg",
-                    f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
-                ])
-            if best.get("thumbnail"):
-                candidates.append(best.get("thumbnail"))
-            safe_stem = var_name.lower().removeprefix("broll_")
-            out_jpg = preview_dir / f"{safe_stem}.jpg"
-            download_best_thumb(candidates, out_jpg, min_bytes=min_bytes, downloader=downloader)
-            meta_out[key] = {
-                "var": var_name,
-                "id": vid_id,
-                "title": best.get("title"),
-                "channel": best.get("channel") or best.get("uploader"),
-                "url": entry_url(best),
-                "views": best.get("view_count"),
-                "preview": str(out_jpg),
-            }
-            print_fn(f"Preview saved for inspection: {out_jpg}")
-        (preview_dir / "preview_meta.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
-        print_fn("Preview only: broll_data.js and broll_meta.json were NOT updated.")
-        return meta_out, []
+        previews.mkdir(exist_ok=True)
+        result = {}
+        for key, (query, pick) in pending.items():
+            dest = previews / thumb_name(key)
+            entry = fetch(key, dest)
+            result[key] = dict(entry, query=query, pick=pick, preview=str(dest),
+                               sha256=hashlib.sha256(dest.read_bytes()).hexdigest())
+            print_fn(f"Preview saved for inspection: {dest}")
+        selection.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        return result, []
 
-    # Mark before the first extraction. Ctrl+C and process termination leave a
-    # visible marker. If marking fails, stop before changing any asset.
-    failed = assets / ".broll-failed"
-    failed.write_text("Refresh pending or failed. Retry or verify previous assets and check "
-                      ".broll-recovery-* before reuse.\n", encoding="utf-8")
+    meta_path = assets / "broll_meta.json"
+    if not meta_path.exists() and (assets / "broll_data.js").exists():
+        raise ValueError("Restore missing broll_meta.json before updating the existing batch")
+    meta = read_object(meta_path)
+    for key in meta.keys() - pending.keys():
+        if sanitize_broll_var(key) in seen:
+            raise ValueError(f"B-roll key collision with existing key {key!r}")
+
+    marker = assets / ".broll-failed"
+    mark_pending(marker, set(pending))
+    saved = read_object(selection)
     with stage_batch(assets) as stage:
-        result = build_batch(stage, assets, validated, extractor, default_pick, interactive,
-                             downloader, min_bytes, input_fn, print_fn)
-    failed.unlink(missing_ok=True)
+        for key, (query, pick) in pending.items():
+            dest = stage / thumb_name(key)
+            if key in saved:
+                meta[key] = use_preview(key, saved.pop(key), query, pick, previews, dest)
+            else:
+                meta[key] = fetch(key, dest)
+        lines = emit_batch(stage, assets, meta, pending)
+    if selection.exists():
+        selection.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+    marker.unlink(missing_ok=True)
     print_fn("Wrote broll_meta.json & broll_data.js")
-    return result
-
-
-def build_batch(stage, assets, validated, extractor, default_pick, interactive,
-                downloader, min_bytes, input_fn, print_fn):
-    existing_meta = load_existing_meta(assets)
-    new_keys = {key for key, _, _, _ in validated}
-
-    meta_out: dict = {}
-    js_lines: list[str] = []
-
-    # Preserve existing entries (and their thumbnails) not overwritten in this run.
-    for ex_key, ex_entry in existing_meta.items():
-        if ex_key in new_keys or not isinstance(ex_entry, dict):
-            continue
-        ex_var = ex_entry.get("var")
-        ex_thumb_raw = ex_entry.get("thumb")
-        if not isinstance(ex_var, str) or not ex_var or not isinstance(ex_thumb_raw, str) or not ex_thumb_raw:
-            continue
-        ex_thumb_path = pathlib.Path(ex_thumb_raw)
-        if not ex_thumb_path.is_file():
-            fallback_path = assets / ex_thumb_path.name
-            if not fallback_path.is_file():
-                continue
-            ex_thumb_path = fallback_path
-        b64 = base64.b64encode(ex_thumb_path.read_bytes()).decode("ascii")
-        js_lines.append(f'window.{ex_var} = "data:image/jpeg;base64,{b64}";')
-        meta_out[ex_key] = ex_entry
-
-    for key, var_name, item_pick, query in validated:
-        info = extractor(query)
-        entries = (info.get("entries") if isinstance(info, dict) and "entries" in info else [info]) or []
-        entries = [e for e in entries if e]
-        best = select_entry(
-            entries,
-            key=key,
-            pick=item_pick if item_pick is not None else default_pick,
-            interactive=interactive,
-            input_fn=input_fn,
-            print_fn=print_fn,
-        )
-        vid_id = best.get("id")
-        candidates = []
-        if vid_id:
-            candidates.extend([
-                f"https://i.ytimg.com/vi/{vid_id}/maxresdefault.jpg",
-                f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg",
-            ])
-        if best.get("thumbnail"):
-            candidates.append(best.get("thumbnail"))
-
-        safe_stem = var_name.lower().removeprefix("broll_")
-        out_jpg = stage / f"{safe_stem}.jpg"
-        download_best_thumb(candidates, out_jpg, min_bytes=min_bytes, downloader=downloader)
-
-        b64 = base64.b64encode(out_jpg.read_bytes()).decode("ascii")
-        js_lines.append(f'window.{var_name} = "data:image/jpeg;base64,{b64}";')
-        meta_out[key] = {
-            "var": var_name,
-            "id": vid_id,
-            "title": best.get("title"),
-            "channel": best.get("channel") or best.get("uploader"),
-            "url": entry_url(best),
-            "views": best.get("view_count"),
-            "thumb": str(assets / out_jpg.name),
-        }
-
-    (stage / "broll_meta.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
-    (stage / "broll_data.js").write_text("\n".join(js_lines) + "\n", encoding="utf-8")
-    return meta_out, js_lines
+    return meta, lines
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

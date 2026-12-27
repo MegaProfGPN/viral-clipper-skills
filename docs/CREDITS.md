@@ -485,6 +485,7 @@ These skills live at top level under `skills/` without a `skills-lock.json` entr
 
 This section sits outside the generator markers and is preserved verbatim whenever `tools/sync_skills.py` runs.
 
+- The [shared YouTube support files](../skills/yt-repurposer/support/) come from [Sergey Bulaev’s YouTube Skills](https://github.com/sergebulaev/youtube-skills/tree/ace74da11c417d112fe787c68d7982f525cf048e) under the [MIT license](../skills/yt-repurposer/support/LICENSE). The bundle includes the offline references, examples, memory, voice, URL, grounding and review helpers. A local package initializer keeps network clients out of the offline helpers.
 - **Bundled offline font (`Plus Jakarta Sans` 500/700/800)**: Redistributed from `tokotype/PlusJakartaSans` under the **SIL Open Font License 1.1** (`skills/viral-video-clipper-suite/assets/fonts/OFL.txt`, weights `PlusJakartaSans-Medium.woff2`, `PlusJakartaSans-Bold.woff2`, `PlusJakartaSans-ExtraBold.woff2`).
 - **`remotion-dev/remotion` (`add-sfx`, commit `1402acd`)**: Distributed with its upstream **Remotion License** (`skills/add-sfx/LICENSE.md`). Free for individuals and companies within Remotion's free-tier limit (up to 3 employees); larger companies or commercial use exceeding free-tier terms require a paid Remotion Company License. Review `skills/add-sfx/LICENSE.md` before commercial deployment.
 - **`Agentchengfeng/chengfeng-videocut-skills`**: All seven sub-skills include the upstream Apache-2.0 `LICENSE` and `NOTICE.md` (`Copyright 2026 chengfeng / AI产品自由`) copied from pinned commit `a33b43e`.

@@ -3,7 +3,7 @@
 Podcast production, talking-head recuts, active-speaker 9:16 reframing, transcription/ASR providers, stem separation, noise cleanup, ADR/dialogue editing, dubbing, and accessible captions.
 
 - **Primary skills:** 18
-- **Companion skills (cross-listed):** 11
+- **Companion skills (cross-listed):** 12
 - **Recommended with:** [`core`](../core/README.md), [`growth-youtube`](../growth-youtube/README.md)
 - **Install this pack only:** `.\skills\clipper\scripts\install.ps1 -Workspace $project -Pack podcast`
 
@@ -49,6 +49,7 @@ These skills live under another primary pack but are automatically included when
 | [`cut-video`](../../skills/cut-video/SKILL.md) | [`core`](../core/README.md) | [`louisedesadeleer/cut-video`](https://github.com/louisedesadeleer/cut-video) | MIT | Tighten a long recording aggressively — remove silences, fillers, hedges, false starts, and repetitions while preservin… |
 | [`openverse-sfx`](../../skills/openverse-sfx/SKILL.md) | [`core`](../core/README.md) | [`Varnan-Tech/opendirectory`](https://github.com/Varnan-Tech/opendirectory) | MIT | Add a licensed soundtrack to any video for $0 with beat-matched music, Openverse sound effects, -16 LUFS mastering, and… |
 | [`soundtrack`](../../skills/soundtrack/SKILL.md) | [`core`](../core/README.md) | [`iart-ai/javascript-animation-skills`](https://github.com/iart-ai/javascript-animation-skills) | MIT | This skill should be used when the user asks to "add music to the animation", "make the music in code", "synthesize a s… |
+| [`video-understand`](../../skills/video-understand/SKILL.md) | [`core`](../core/README.md) | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | MIT | Use when a video project needs reusable media metadata, word-level transcription, objective speech analysis, or evidenc… |
 
 ---
 

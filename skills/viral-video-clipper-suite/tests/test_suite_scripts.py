@@ -275,7 +275,7 @@ class TestFetchBrollThumb(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             assets = pathlib.Path(td)
             for name in ("a.jpg", "broll_meta.json", "broll_data.js"):
-                (assets / name).write_bytes(b"previous version")
+                (assets / name).write_bytes(b"{}" if name == "broll_meta.json" else b"previous version")
             replace = fb.os.replace
 
             def locked(src, dest):
@@ -300,6 +300,7 @@ class TestFetchBrollThumb(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             assets = pathlib.Path(td)
             marker = assets / ".broll-failed"
+            (assets / "broll_meta.json").write_text("{}", encoding="utf-8")
             (assets / "broll_data.js").write_bytes(b"old")
             def interrupt(_):
                 self.assertTrue(marker.exists())
@@ -400,7 +401,7 @@ class TestFetchBrollThumb(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             assets = pathlib.Path(td)
             (assets / "broll_data.js").write_text('window.BROLL_OLD = "stale";\n', encoding="utf-8")
-            (assets / "broll_meta.json").write_text('{"old": {}}\n', encoding="utf-8")
+            (assets / "broll_meta.json").write_text('{}\n', encoding="utf-8")
 
             def failing_downloader(url, dest):
                 raise OSError("network down")
@@ -416,7 +417,10 @@ class TestFetchBrollThumb(unittest.TestCase):
             self.assertTrue((assets / "broll_data.js").exists())
             self.assertTrue((assets / "broll_meta.json").exists())
             self.assertTrue((assets / ".broll-failed").is_file())
-            fb.process_items(assets, ["a=query"], extractor=lambda q: {"id": "ok"},
+            with self.assertRaisesRegex(ValueError, "new-key"):
+                fb.process_items(assets, ["a=query"], extractor=lambda q: self.fail(q))
+            self.assertTrue((assets / ".broll-failed").is_file())
+            fb.process_items(assets, ["new-key=query"], extractor=lambda q: {"id": "ok"},
                              downloader=lambda url, path: self.image(path), print_fn=lambda *args: None)
             self.assertFalse((assets / ".broll-failed").exists())
 

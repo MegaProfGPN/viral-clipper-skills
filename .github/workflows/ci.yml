@@ -31,6 +31,7 @@ jobs:
       - name: Check credits and stdlib-only sync parity
         run: |
           python tools/sync_skills.py credits --check
+          python -S tools/build_packs.py --check
           python -S tools/sync_skills.py --check
           python -S tools/sync_skills.py credits --check
 

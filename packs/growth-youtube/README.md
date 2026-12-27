@@ -3,7 +3,7 @@
 Viral short-form hooks, TikTok/Reels/Shorts scripts & captions, CTAs, YouTube titles/descriptions/thumbnails, content planning, audience insights, channel optimization, and repurposing.
 
 - **Primary skills:** 17
-- **Companion skills (cross-listed):** 4
+- **Companion skills (cross-listed):** 5
 - **Recommended with:** [`core`](../core/README.md), [`podcast`](../podcast/README.md), [`gaming`](../gaming/README.md), [`reaction`](../reaction/README.md)
 - **Install this pack only:** `.\skills\clipper\scripts\install.ps1 -Workspace $project -Pack growth-youtube`
 
@@ -41,6 +41,7 @@ These skills live under another primary pack but are automatically included when
 | [`video-to-shorts`](../../skills/video-to-shorts/SKILL.md) | [`core`](../core/README.md) | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | MIT | Use when a Project Protocol video needs short-form candidate planning, approval, horizontal extraction, or reviewed 9:1… |
 | [`video-add-captions`](../../skills/video-add-captions/SKILL.md) | [`core`](../core/README.md) | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | MIT | Add word-timed captions to an Open Recut program. Use this skill to map the canonical transcript through timeline.json,… |
 | [`shorts`](../../skills/shorts/SKILL.md) | [`core`](../core/README.md) | [`AgriciDaniel/claude-shorts`](https://github.com/AgriciDaniel/claude-shorts) | MIT | Interactive longform-to-shortform video creator. Extracts viral-ready short clips from long videos using Claude as the… |
+| [`video-understand`](../../skills/video-understand/SKILL.md) | [`core`](../core/README.md) | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | MIT | Use when a video project needs reusable media metadata, word-level transcription, objective speech analysis, or evidenc… |
 
 ---
 

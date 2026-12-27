@@ -14,6 +14,7 @@ import json
 import math
 import pathlib
 import re
+import sys
 from collections import Counter
 
 
@@ -84,22 +85,24 @@ def load_messages(path: pathlib.Path) -> tuple[str, list[tuple[float, str]]]:
             obj = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if not isinstance(obj, dict):
+            continue
         action = obj.get("replayChatItemAction") or {}
         offset_ms = action.get("videoOffsetTimeMsec")
         if offset_ms is None:
             continue
-        text = ""
         for act in action.get("actions") or []:
+            if not isinstance(act, dict):
+                continue
             item = ((act.get("addChatItemAction") or {}).get("item") or {})
             renderer = (
                 item.get("liveChatTextMessageRenderer")
                 or item.get("liveChatPaidMessageRenderer")
                 or {}
             )
-            if "message" in renderer:
-                text = extract_yt_runs(renderer["message"])
-                break
-        msgs.append((float(offset_ms) / 1000.0, text))
+            message = renderer.get("message")
+            if isinstance(message, dict):
+                msgs.append((float(offset_ms) / 1000.0, extract_yt_runs(message)))
     return "yt-dlp-live-chat", msgs
 
 
@@ -113,6 +116,7 @@ def find_spikes(
     merge_gap: int,
     top_n: int,
     keywords: tuple[str, ...],
+    duration: float | None = None,
 ) -> list[dict]:
     if not msgs:
         return []
@@ -128,7 +132,7 @@ def find_spikes(
     max_t = 0.0
 
     for t, text in msgs:
-        if t < 0:
+        if not math.isfinite(t) or t < 0 or (duration is not None and t >= duration):
             continue
         max_t = max(max_t, t)
         b = int(t // window)
@@ -192,7 +196,10 @@ def find_spikes(
     results: list[dict] = []
     for rank, item in enumerate(merged[:top_n], 1):
         clip_start = max(0, item["peak_start"] - pad_before)
-        clip_end = min(int(math.ceil(max_t)), item["peak_end"] + pad_after)
+        # Chat can stop long before the recording ends.
+        clip_end = item["peak_end"] + pad_after
+        if duration is not None:
+            clip_end = min(clip_end, duration)
         results.append({
             "rank": rank,
             "clip_start": clip_start,
@@ -221,7 +228,14 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=10, help="Max windows to return (default: 10)")
     ap.add_argument("--keywords", default="", help="Comma-separated custom hype keywords (overrides defaults)")
     ap.add_argument("--out", type=pathlib.Path, default=None, help="Optional JSON output path")
+    ap.add_argument("--duration", type=float, help="Actual VOD duration in seconds, if known")
     args = ap.parse_args()
+    if args.duration is not None and (not math.isfinite(args.duration) or args.duration <= 0):
+        ap.error("--duration must be positive and finite")
+    if min(args.pad_before, args.pad_after, args.merge_gap) < 0:
+        ap.error("Padding and merge gap must be non-negative")
+    if args.top < 1 or args.min_msgs < 1:
+        ap.error("--top and --min-msgs must be positive")
 
     if args.window <= 0:
         raise SystemExit("--window must be > 0")
@@ -240,8 +254,14 @@ def main() -> int:
         merge_gap=args.merge_gap,
         top_n=args.top,
         keywords=keywords,
+        duration=args.duration,
     )
 
+    if args.out is not None:
+        payload = {"source": str(args.chat_file), "format": fmt, "total_messages": len(msgs), "spikes": spikes}
+        args.out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     print(f"Format: {fmt} | Messages: {len(msgs)} | Spikes found: {len(spikes)}")
     if spikes:
         print(f"{'#':>2}  {'Clip Range':<19}  {'Peak':<17}  {'Msgs':>5}  {'KW':>3}  {'Z':>5}  {'Score':>5}  Sample")
@@ -250,8 +270,6 @@ def main() -> int:
             print(f"{s['rank']:>2}  {s['clip_start_hms']}-{s['clip_end_hms']}  {s['peak_hms']:<17}  {s['messages']:>5}  {s['keyword_hits']:>3}  {s['z_score']:>5.2f}  {s['score']:>5.2f}  {sample}")
 
     if args.out is not None:
-        payload = {"source": str(args.chat_file), "format": fmt, "total_messages": len(msgs), "spikes": spikes}
-        args.out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"Saved: {args.out}")
     return 0
 

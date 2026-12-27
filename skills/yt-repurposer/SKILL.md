@@ -18,19 +18,21 @@ idea, and rebuilds the delivery for YouTube.
 
 ## Before you start
 
+The YouTube helpers live in `../yt-repurposer/support/` relative to this skill. Resolve `lib/` and `scripts/` there. Run commands from the user’s working directory.
+
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_SKILL_DIR}/../yt-repurposer/support`):
 
-- `../../references/voice-rules.md`: the voice rules every draft follows.
-- `../../references/operating-rules.md`: the approval flow, how to run the
+- `../yt-repurposer/support/references/voice-rules.md`: the voice rules every draft follows.
+- `../yt-repurposer/support/references/operating-rules.md`: the approval flow, how to run the
   bundle's code, known gotchas.
 - The author's Voice Profile: run
-  `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
+  `python3 "${CLAUDE_SKILL_DIR}/../yt-repurposer/support/scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
   from the user's working folder (never `cd` into the bundle first: the lookup
   starts in the current folder) and read the `(read)` paths it prints. Outside a
   Claude Code plugin use `python3 <bundle root>/scripts/memory.py where`. They
-  live outside the bundle so an update cannot wipe them: `../../references/memory.md`.
+  live outside the bundle so an update cannot wipe them: `../yt-repurposer/support/references/memory.md`.
 
 ## When to use
 
@@ -65,7 +67,7 @@ already have (use `yt-title-optimizer`).
    found" beats "In this video". For a community post the first line carries it
    (the feed truncates). For a video brief the title is a promise and the spoken
    hook confirms it in the first 30 seconds (or 3 on a Short). The source's hook
-   almost never survives; rewrite it using `../../references/hook-formulas.md`.
+   almost never survives; rewrite it using `../yt-repurposer/support/references/hook-formulas.md`.
 5. **Refit the format.** A listicle or a numbered thread becomes **chapters with
    timestamps** in the description, one item per chapter. A long-read becomes the
    single most quotable claim as the hook, then the supporting beats. A community
@@ -109,7 +111,7 @@ already have (use `yt-title-optimizer`).
 
 ## Hard rules
 
-Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
+Global voice rules: `../yt-repurposer/support/references/voice-rules.md`. Additional skill-specific
 rules:
 
 - Keep the source's **claim and facts** intact. Repurposing changes the delivery,
@@ -136,9 +138,9 @@ rules:
 
 ## Resources
 
-- `../../references/hook-formulas.md` - the 11 YouTube title and hook formulas to re-hook with
-- `../../references/algorithm-heuristics.md` - 2026 YouTube ranking (CTR x retention), timing, limits
-- `../../references/voice-rules.md` - the canonical voice rules the receiving writer skills inherit
+- `../yt-repurposer/support/references/hook-formulas.md` - the 11 YouTube title and hook formulas to re-hook with
+- `../yt-repurposer/support/references/algorithm-heuristics.md` - 2026 YouTube ranking (CTR x retention), timing, limits
+- `../yt-repurposer/support/references/voice-rules.md` - the canonical voice rules the receiving writer skills inherit
 
 ## Related skills
 
