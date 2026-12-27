@@ -3,7 +3,7 @@
 Dual-source reaction compositing (PiP, 50/50 split, 35/65 stacked), audio offset sync, laughter peak detection, performance direction, and video understanding/reference analysis.
 
 - **Primary skills:** 7
-- **Companion skills (cross-listed):** 11
+- **Companion skills (cross-listed):** 12
 - **Recommended with:** [`core`](../core/README.md), [`gaming`](../gaming/README.md)
 - **Install this pack only:** `.\skills\clipper\scripts\install.ps1 -Workspace $project -Pack reaction`
 
@@ -38,6 +38,7 @@ These skills live under another primary pack but are automatically included when
 | [`audio-mixing-mastering`](../../skills/audio-mixing-mastering/SKILL.md) | [`core`](../core/README.md) | [`calesthio/generative-media-skills`](https://github.com/calesthio/generative-media-skills) | MIT | Provider-independent audio mixing and mastering direction for AI agents finishing generated videos, ads, trailers, expl… |
 | [`openverse-sfx`](../../skills/openverse-sfx/SKILL.md) | [`core`](../core/README.md) | [`Varnan-Tech/opendirectory`](https://github.com/Varnan-Tech/opendirectory) | MIT | Add a licensed soundtrack to any video for $0 with beat-matched music, Openverse sound effects, -16 LUFS mastering, and… |
 | [`soundtrack`](../../skills/soundtrack/SKILL.md) | [`core`](../core/README.md) | [`iart-ai/javascript-animation-skills`](https://github.com/iart-ai/javascript-animation-skills) | MIT | This skill should be used when the user asks to "add music to the animation", "make the music in code", "synthesize a s… |
+| [`video-understand`](../../skills/video-understand/SKILL.md) | [`core`](../core/README.md) | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | MIT | Use when a video project needs reusable media metadata, word-level transcription, objective speech analysis, or evidenc… |
 
 ---
 

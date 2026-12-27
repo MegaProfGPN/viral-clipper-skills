@@ -694,7 +694,7 @@
       "skillPath": "skills/cut-as-code/SKILL.md",
       "commit": "a96c13e6eaa72e6882e78df08ee4c04fa7be3bc4",
       "installMode": "copy",
-      "computedHash": "442535c26f31413fc459a31f857a50231e382cca6ef0e0243b5fab6058c02411"
+      "computedHash": "ee50878a617bd9a371606371ab12b5160686834af4068ef9eaf4aeec87e48c9f"
     },
     "cut-the-curve": {
       "commit": "173a698b8597dd75c14f7e8b98516b54a33b42af",
@@ -705,7 +705,7 @@
       "sourceType": "github"
     },
     "cut-video": {
-      "computedHash": "5f859d9c993653ff5911386b914bf219018359651b99f5bfc96695a5ec3b9292",
+      "computedHash": "d4f244638663efd7ff39b4917a9acd9e488a54ef2dbdc4d70dbe276a329c26bc",
       "installMode": "copy",
       "skillPath": "SKILL.md",
       "source": "louisedesadeleer/cut-video",
@@ -3178,7 +3178,7 @@
     },
     "yt-audience-insights": {
       "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
-      "computedHash": "e9f87ba7247066215a98b9074c4ee693772893f4784b838dfc96c6902dfa734d",
+      "computedHash": "86fb920850d478f948ca79f914cd4d68c8fc4c72968077e62b95a37d4cf83ab9",
       "installMode": "copy",
       "skillPath": "skills/yt-audience-insights/SKILL.md",
       "source": "sergebulaev/youtube-skills",
@@ -3186,7 +3186,7 @@
     },
     "yt-channel-optimizer": {
       "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
-      "computedHash": "191480363d8c9116be752d1ecc5706f0ba21ec0ae5fae94dbe3293d0eab223a3",
+      "computedHash": "ec13d68af27881dd4fe600730d3ce8e3d802f71693f8042e3bceb43007e36212",
       "installMode": "copy",
       "skillPath": "skills/yt-channel-optimizer/SKILL.md",
       "source": "sergebulaev/youtube-skills",
@@ -3194,7 +3194,7 @@
     },
     "yt-community-post-writer": {
       "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
-      "computedHash": "3895af0c5236447516643cea6395b961d166a6fd60a21f30b5163b54e6d68b3b",
+      "computedHash": "9476f9be5905a63e4fe192d0d9c23af3adc3b2cd370fa63a7c7fdedc8c6d9f39",
       "installMode": "copy",
       "skillPath": "skills/yt-community-post-writer/SKILL.md",
       "source": "sergebulaev/youtube-skills",
@@ -3202,14 +3202,14 @@
     },
     "yt-content-planner": {
       "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
-      "computedHash": "4e9c347f727b7a8439df26bae7daad42f932d33b8dc7dbb717e51249e103ab63",
+      "computedHash": "8b7cf2e41d62f0405e062325c34ee80d2afedc236370e5b9b29d9a62b6cda83b",
       "installMode": "copy",
       "skillPath": "skills/yt-content-planner/SKILL.md",
       "source": "sergebulaev/youtube-skills",
       "sourceType": "github"
     },
     "yt-description-writer": {
-      "computedHash": "e6d3c246beb0e77cc0160d30a8c029a276f3c97c05bafc34ab6deefca30fd2ca",
+      "computedHash": "3b4f03c4be73b4e5ce256a7bc18d34575e5fb3356d2bf5e58c6e4bbf7adb4bd6",
       "installMode": "copy",
       "skillPath": "skills/yt-description-writer/SKILL.md",
       "source": "sergebulaev/youtube-skills",
@@ -3218,14 +3218,14 @@
     },
     "yt-hook-scripter": {
       "commit": "ace74da11c417d112fe787c68d7982f525cf048e",
-      "computedHash": "3694caa70a5e3357bb7a6a4b8af336e75f86234140d938bf671f87aa5100ba08",
+      "computedHash": "ee3dedf775cde29342a948d89095a64a4ca4ba423e20a8ba6a91d2428523eb1f",
       "installMode": "copy",
       "skillPath": "skills/yt-hook-scripter/SKILL.md",
       "source": "sergebulaev/youtube-skills",
       "sourceType": "github"
     },
     "yt-repurposer": {
-      "computedHash": "5a9a676f82160da56cdf1a271157a3cd51e4d476eb1f2e232af3892af01ee213",
+      "computedHash": "24aea60927e8607cac7acbe6d9dcaa86c6b464d9d5e3cdb5b4e7b4cfb1bb55f1",
       "installMode": "copy",
       "skillPath": "skills/yt-repurposer/SKILL.md",
       "source": "sergebulaev/youtube-skills",
@@ -3233,7 +3233,7 @@
       "commit": "ace74da11c417d112fe787c68d7982f525cf048e"
     },
     "yt-thumbnail-brief": {
-      "computedHash": "e1c0d1ac5c83fa462e2af10da53d5563b8a4737a19d81622210b45db18814e7f",
+      "computedHash": "688dfb20a801acd833ec6a00415b171e59d19b9020d37befc45bfec606f6a48c",
       "installMode": "copy",
       "skillPath": "skills/yt-thumbnail-brief/SKILL.md",
       "source": "sergebulaev/youtube-skills",
@@ -3241,7 +3241,7 @@
       "commit": "ace74da11c417d112fe787c68d7982f525cf048e"
     },
     "yt-title-optimizer": {
-      "computedHash": "4d24d3833353c4c4653cd1bd7a1de63e84628e9fb3bfb768bb9d3a0eec913ad0",
+      "computedHash": "2d8da63dd259d1e6a492efe146744e5a699ebb7aa93c823e15c82fab228e5fc8",
       "installMode": "copy",
       "skillPath": "skills/yt-title-optimizer/SKILL.md",
       "source": "sergebulaev/youtube-skills",

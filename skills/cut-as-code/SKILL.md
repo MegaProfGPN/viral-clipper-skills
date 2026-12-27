@@ -42,7 +42,7 @@ Match the requested output, not a keyword mentioned in passing.
 | Tighten, shorten, remove weak sections, or create a first/rough cut | `/video-cut` after `/video-understand` |
 | Correct color, create/select a look, or deliver/apply a LUT | `/video-color-grade`; use its standalone path only when the user explicitly wants no Project Protocol delivery |
 | Add transcript-timed visual cutaways | `/video-add-b-roll` after `/video-understand` |
-| Add sourced motion graphics or animated semantic overlays | `/video-add-motion-graphics` after `/video-understand` |
+| Add sourced motion graphics or animated semantic overlays | `/video-add-motion-graphics` after `/video-understand`, only when the optional skill is installed. Otherwise offer content cards. |
 | Add titles, lower-thirds, statistics, quotes, chapters, or calls to action | `/video-add-content-cards` after `/video-understand` |
 | Add subtitles, captions, or karaoke captions | `/video-add-captions` after `/video-understand` |
 | Compare the original with actual final pixels in source time | `/video-edit-compare` after the verified main delivery exists |
@@ -71,7 +71,7 @@ For a request that includes Shorts, content cards, or captions, use this staged 
 -> /video-to-shorts plan and candidate review only
 -> /video-add-captions
 -> /video-add-content-cards
--> /video-add-motion-graphics
+-> /video-add-motion-graphics (optional, check installation first)
 -> compile and render the shared main delivery once
 -> /video-to-shorts finalize and extract approved derivatives
 ```

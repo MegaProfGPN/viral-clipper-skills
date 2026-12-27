@@ -13,12 +13,14 @@ fixes the page so the answer is subscribe.
 
 ## Before you start
 
+The YouTube helpers live in `../yt-repurposer/support/` relative to this skill. Resolve `lib/` and `scripts/` there. Run commands from the user’s working directory.
+
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_SKILL_DIR}/../yt-repurposer/support`):
 
-- `../../references/voice-rules.md`: the voice rules every draft follows.
-- `../../references/operating-rules.md`: the approval flow, how to run the
+- `../yt-repurposer/support/references/voice-rules.md`: the voice rules every draft follows.
+- `../yt-repurposer/support/references/operating-rules.md`: the approval flow, how to run the
   bundle's code, known gotchas.
 
 ## When to use
@@ -104,7 +106,7 @@ description (use `yt-description-writer`), or the thumbnail overlay (use
 
 ## Hard rules
 
-Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
+Global voice rules: `../yt-repurposer/support/references/voice-rules.md`. Additional skill-specific
 rules:
 
 - Audit the channel page as **both** a non-subscriber (trailer) and a subscriber

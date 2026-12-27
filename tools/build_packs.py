@@ -17,14 +17,10 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import re
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKILLS_DIR = REPO_ROOT / "skills"
 LOCK_PATH = REPO_ROOT / "skills-lock.json"
-PACKS_DIR = REPO_ROOT / "packs"
-PACKS_JSON = PACKS_DIR / "packs.json"
 
 REQUIRED_FOR_PACK_INSTALL = [
     "clipper",
@@ -258,27 +254,40 @@ def detect_license(skill_dir: pathlib.Path) -> str:
 
 
 def extract_description(skill_md: pathlib.Path) -> str:
-    txt = skill_md.read_text(encoding="utf-8-sig", errors="replace")
-    m = re.match(r"^---\r?\n(.*?)\r?\n---", txt, re.DOTALL)
-    if not m:
-        return ""
-    fm = m.group(1)
-    # Try PyYAML if present
-    try:
-        import yaml  # type: ignore
-        data = yaml.safe_load(fm)
-        if isinstance(data, dict) and data.get("description"):
-            desc = " ".join(str(data["description"]).split())
-            return desc
-    except Exception:
-        pass
-    # Fallback simple regex
-    dm = re.search(r"^description:\s*(.*)$", fm, re.MULTILINE)
-    if dm:
-        val = dm.group(1).strip().strip('"').strip("'")
-        if val not in (">", ">-", "|", "|-"):
-            return " ".join(val.split())
-    return ""
+    if __package__:
+        from .sync_skills import parse_frontmatter
+    else:
+        from sync_skills import parse_frontmatter
+    data = parse_frontmatter(skill_md.read_text(encoding="utf-8-sig"))
+    return " ".join(data["description"].split())
+
+
+REQUIRES = {
+    "video-add-captions": ["video-understand"],
+    "video-to-shorts": ["video-understand"],
+    "video-add-b-roll": ["video-understand"],
+}
+
+
+def with_dependencies(names, available):
+    ordered = dict.fromkeys(names)
+    done = set()
+
+    def visit(name, trail):
+        if name in trail:
+            raise ValueError("Cyclic skill dependency: " + " -> ".join((*trail, name)))
+        if name not in available:
+            raise ValueError(f"Missing pack dependency: {name}")
+        if name in done:
+            return
+        ordered[name] = None
+        for requirement in REQUIRES.get(name, ()):
+            visit(requirement, (*trail, name))
+        done.add(name)
+
+    for name in names:
+        visit(name, ())
+    return list(ordered)
 
 
 def short_desc(text: str, limit: int = 120) -> str:
@@ -305,13 +314,15 @@ def classify_skill(name: str, source: str) -> str:
         return "animation-principles"
     if source == "calesthio/generative-media-skills":
         return "generative-media"
-    raise ValueError(f"Unclassified skill: {name} (source={source})")
+    raise ValueError(f"Unclassified skill: {name} (source={source}). Specify --pack <id> on add.")
 
 
-def build_data() -> tuple[dict, dict[str, str]]:
-    lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))["skills"]
+def build_data(root=REPO_ROOT, lock_path=LOCK_PATH) -> tuple[dict, dict[str, str]]:
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))["skills"]
+    catalog = root / "external-skills.json"
+    external = json.loads(catalog.read_text(encoding="utf-8-sig"))["skills"] if catalog.exists() else {}
     skill_dirs = sorted(
-        (p for p in SKILLS_DIR.iterdir() if p.is_dir() and (p / "SKILL.md").is_file()),
+        (p for p in (root / "skills").iterdir() if p.name not in external and p.is_dir() and (p / "SKILL.md").is_file()),
         key=lambda p: p.name.lower(),
     )
 
@@ -325,7 +336,9 @@ def build_data() -> tuple[dict, dict[str, str]]:
         commit = lock_entry.get("commit") or NATIVE_UPSTREAM.get(name, ("", "", "MIT"))[1]
         lic = detect_license(sdir)
         desc = extract_description(sdir / "SKILL.md")
-        primary = classify_skill(name, source)
+        primary = lock_entry.get("pack") or classify_skill(name, source)
+        if primary not in pack_members:
+            raise ValueError(f"Unknown pack {primary!r} for {name}")
         pack_members[primary].append(name)
         skills_meta[name] = {
             "source": source,
@@ -352,7 +365,9 @@ def build_data() -> tuple[dict, dict[str, str]]:
         pid = pd["id"]
         primary = sorted(pack_members[pid], key=str.lower)
         companions = [c for c in ALSO_IN.get(pid, []) if c not in primary]
-        install_skills = list(dict.fromkeys(REQUIRED_FOR_PACK_INSTALL + primary + companions))
+        selected = REQUIRED_FOR_PACK_INSTALL + primary + companions
+        install_skills = with_dependencies(selected, skills_meta)
+        companions.extend(n for n in install_skills if n not in selected)
         packs_manifest["packs"][pid] = {
             "title": pd["title"],
             "emoji": pd["emoji"],
@@ -375,7 +390,7 @@ def build_data() -> tuple[dict, dict[str, str]]:
         "",
         "This repository keeps **`skills/<name>/SKILL.md` flat** so Antigravity, `tools/sync_skills.py`, `install.ps1`, relative cross-skill links, and CI all continue working without breakage.",
         "",
-        "At the same time, every single skill (**416 total**) is organized into **8 browsable modular packs** below. Click any pack folder to view its curated skills, upstream repos, licenses, and companion skills — or install just one pack with `install.ps1 -Pack <name>`.",
+        f"At the same time, every single skill (**{len(skills_meta)} total**) is organized into **8 browsable modular packs** below. Click any pack folder to view its curated skills, upstream repos, licenses, and companion skills — or install just one pack with `install.ps1 -Pack <name>`.",
         "",
         "## Pack Overview",
         "",
@@ -395,7 +410,7 @@ def build_data() -> tuple[dict, dict[str, str]]:
         "## Installing a Single Pack (Windows / PowerShell)",
         "",
         "```powershell",
-        "# Install all 416 skills (default)",
+        f"# Install all {len(skills_meta)} skills (default)",
         ".\\skills\\clipper\\scripts\\install.ps1 -Workspace $project",
         "",
         "# Install only one modular pack (always includes core launcher + suite + ffmpeg-skill + companions)",
@@ -484,7 +499,11 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Verify packs/ files are up to date without writing.")
     args = parser.parse_args()
 
-    manifest, files = build_data()
+    try:
+        manifest, files = build_data()
+    except ValueError as exc:
+        print(f"PACKS FAILED: {exc}", file=sys.stderr)
+        return 1
 
     if args.check:
         stale = []

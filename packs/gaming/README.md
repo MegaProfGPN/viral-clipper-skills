@@ -3,7 +3,7 @@
 Twitch, YouTube Live, and Kick VOD clipping, facecam/gameplay split layouts, chat replay download & spike detection, OBS replay buffer automation, livestream production, and game trailers/design.
 
 - **Primary skills:** 10
-- **Companion skills (cross-listed):** 10
+- **Companion skills (cross-listed):** 11
 - **Recommended with:** [`core`](../core/README.md), [`reaction`](../reaction/README.md)
 - **Install this pack only:** `.\skills\clipper\scripts\install.ps1 -Workspace $project -Pack gaming`
 
@@ -40,6 +40,7 @@ These skills live under another primary pack but are automatically included when
 | [`openverse-sfx`](../../skills/openverse-sfx/SKILL.md) | [`core`](../core/README.md) | [`Varnan-Tech/opendirectory`](https://github.com/Varnan-Tech/opendirectory) | MIT | Add a licensed soundtrack to any video for $0 with beat-matched music, Openverse sound effects, -16 LUFS mastering, and… |
 | [`soundtrack`](../../skills/soundtrack/SKILL.md) | [`core`](../core/README.md) | [`iart-ai/javascript-animation-skills`](https://github.com/iart-ai/javascript-animation-skills) | MIT | This skill should be used when the user asks to "add music to the animation", "make the music in code", "synthesize a s… |
 | [`shorts`](../../skills/shorts/SKILL.md) | [`core`](../core/README.md) | [`AgriciDaniel/claude-shorts`](https://github.com/AgriciDaniel/claude-shorts) | MIT | Interactive longform-to-shortform video creator. Extracts viral-ready short clips from long videos using Claude as the… |
+| [`video-understand`](../../skills/video-understand/SKILL.md) | [`core`](../core/README.md) | [`WhiteTowerAI/cut-as-code`](https://github.com/WhiteTowerAI/cut-as-code) | MIT | Use when a video project needs reusable media metadata, word-level transcription, objective speech analysis, or evidenc… |
 
 ---
 

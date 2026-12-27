@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -452,6 +452,7 @@ test('E6: per-word timestamps reject invalid, negative, backward, and out-of-phr
     writeFileSync(page, html);
 
     const badCases = [
+      [{ start: 0.1, end: 1.03, words: [['Halo', 0.1], ['late', 1.02]] }],
       [{ start: 0.1, end: 0.8, words: [['Halo', 0.1], ['teman', 9]] }],
       [{ start: 0.1, end: 0.8, words: [['Halo', -0.1]] }],
       [{ start: 0.1, end: 0.8, words: [['Halo', 0.5], ['teman', 0.3]] }],
@@ -563,4 +564,58 @@ test('F7: subtitle overlay collision reducer filters px >= 4 and ratio > 0.02 be
   const worst = evalWorst(frames);
   assert.deepEqual(worst, { v: 0.6, px: 900, f: 1 });
   assert.deepEqual(evalWorst([{ ovOverlapRatio: 1.0, ovOverlapPx: 3 }]), { v: 0, px: 0, f: 0 });
+});
+
+test('Cut review clamps nudges, resets deleted playback and confirms uncertain cuts', async () => {
+  const { chromium } = createRequire(import.meta.url)('playwright-core');
+  const dir = mkdtempSync(join(tmpdir(), 'clip-review-'));
+  const generator = resolve(SUITE, '../cut-video/make_review.py');
+  let browser;
+  try {
+    execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=s=320x180:r=25:d=4',
+      '-f', 'lavfi', '-i', 'anoisesrc=color=white:amplitude=0.45:duration=4:sample_rate=16000:seed=123',
+      '-c:v', 'libx264', '-c:a', 'aac', join(dir, 'proxy.mp4')]);
+    // Use an uncompressed test track to avoid encoder-specific peaks.
+    execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i',
+      'anoisesrc=color=white:amplitude=0.45:duration=4:sample_rate=16000:seed=123',
+      join(dir, 'audio.wav')]);
+    browser = await chromium.launch({channel: 'chrome'});
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {value: {
+        writeText: async text => { window.decisions = JSON.parse(text); },
+      }});
+    });
+    async function load(keeps) {
+      writeFileSync(join(dir, 'keeps.json'), JSON.stringify(keeps));
+      execFileSync('python', [generator, dir], {env: {...process.env, PYTHONUTF8: '0'}});
+      await page.goto(pathToFileURL(join(dir, 'review.html')).href);
+      await page.waitForSelector('.blk');
+    }
+    await load([[0,1,'first'], [1.1,3.8,'second']]);
+    await page.locator('.blk[data-bi="0"] .r').click();
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.click('#copy');
+    assert.deepEqual(await page.evaluate(() => window.decisions.keeps), [[0,1.1],[1.1,3.8]]);
+    await page.click('#card1 .play');
+    const paused = await page.evaluate(() => {
+      cutRange(1.1, 4, 0);
+      v.dispatchEvent(new Event('timeupdate'));
+      return v.paused;
+    });
+    assert.ok(paused);
+    await load([[0,4,'continuous']]);
+    let warning = '';
+    page.once('dialog', async dialog => { warning = dialog.message(); await dialog.dismiss(); });
+    await page.click('#cutall');
+    assert.match(warning, /%/);
+    await page.click('#copy');
+    assert.deepEqual(await page.evaluate(() => window.decisions.keeps), [[0,4]]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

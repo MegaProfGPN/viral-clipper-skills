@@ -981,7 +981,9 @@ class TestSyncSkills(unittest.TestCase):
 
         # Installer must never auto-download external skills
         installer_src = (REPO_ROOT / "skills" / "clipper" / "scripts" / "install.ps1").read_text(encoding="utf-8")
-        self.assertNotIn("external-skills.json", installer_src)
+        # The local catalog is an exclusion list, never an instruction to fetch.
+        self.assertIn("external-skills.json", installer_src)
+        self.assertNotIn("Invoke-WebRequest", installer_src)
         self.assertNotIn("fetch_external_skill", installer_src)
 
         # Validate manifest entries

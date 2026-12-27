@@ -1155,6 +1155,26 @@ def cmd_sync(
     return 0
 
 
+def refresh_packs(generator, root, lock_path):
+    """Write changed pack files and restore earlier writes if one fails."""
+    _, generated = generator.build_data(root, lock_path)
+    originals = {}
+    try:
+        for rel, content in generated.items():
+            path = root / rel
+            before = path.read_bytes() if path.exists() else None
+            if before is None or before.decode("utf-8").replace("\r\n", "\n") != content:
+                originals[path] = before
+                atomic_write(path, content.encode("utf-8"))
+    except Exception:
+        for path, before in originals.items():
+            if before is None:
+                path.unlink(missing_ok=True)
+            else:
+                atomic_write(path, before)
+        raise
+
+
 def cmd_add(
     source: str,
     skills_dir: pathlib.Path,
@@ -1164,6 +1184,7 @@ def cmd_add(
     input_fn=input,
     print_fn=print,
     credits_path: pathlib.Path | None = None,
+    pack: str | None = None,
 ) -> int:
     tmp_dir: pathlib.Path | None = None
     try:
@@ -1296,6 +1317,21 @@ def cmd_add(
             }
             if commit_sha:
                 lock_entry["commit"] = commit_sha
+            generator = None
+            if (repo_root / "tools/build_packs.py").is_file() and (repo_root / "packs/packs.json").is_file():
+                if __package__:
+                    from . import build_packs as generator
+                else:
+                    import build_packs as generator
+                catalog = repo_root / "external-skills.json"
+                if catalog.is_file() and skill_name in json.loads(catalog.read_text(encoding="utf-8-sig"))["skills"]:
+                    raise ValueError("Use fetch_external_skill.py with an explicit workspace for optional skills.")
+                target_pack = pack or generator.classify_skill(skill_name, lock_source)
+                if target_pack not in {p["id"] for p in generator.PACK_DEFS}:
+                    raise ValueError(f"Unknown pack: {target_pack}")
+                lock_entry["pack"] = target_pack
+            elif pack:
+                raise ValueError("--pack requires a bundle with tools/build_packs.py and packs/packs.json")
             old_lock = lock_path.read_bytes() if lock_path.exists() else None
             old_index = index_path.read_bytes() if index_path.exists() else None
             old_credits = credits_path.read_bytes() if (credits_path and credits_path.exists()) else None
@@ -1313,6 +1349,10 @@ def cmd_add(
                 records, errors = scan_skills(skills_dir)
                 if errors:
                     raise ValueError("\n".join(errors))
+                # Nested .gitignore rules only take effect at the final path.
+                ignored = find_gitignored_skill_assets(repo_root, skills_dir, skill_name, dest_dir)
+                if ignored:
+                    raise ValueError("Asset ignored by Git: " + ", ".join(ignored))
                 lock_attempted = True
                 update_skills_lock(lock_path, skill_name, lock_entry)
                 index_attempted = True
@@ -1325,6 +1365,8 @@ def cmd_add(
                         render_credits_section(records, skills_dir, lock_path),
                     )
                     atomic_write(credits_path, updated_credits.encode("utf-8"))
+                if generator:
+                    refresh_packs(generator, repo_root, lock_path)
             except Exception as orig_exc:
                 rollback_errors = []
                 try:
@@ -1384,6 +1426,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--index-path", default=None, help="Override path to skills-index.md")
     parser.add_argument("--lock-file", default=None, help="Override path to skills-lock.json")
     parser.add_argument("--credits-path", default=None, help="Override path to docs/CREDITS.md")
+    parser.add_argument("--pack", help="Primary pack ID for a new bundled skill")
     parser.add_argument("--yes", action="store_true", help="Skip interactive confirmation prompt for 'add'")
     return parser.parse_args(argv)
 
@@ -1411,6 +1454,7 @@ def main(argv: list[str] | None = None) -> int:
             index_path=index_path,
             lock_path=lock_path,
             assume_yes=args.yes,
+            pack=args.pack,
             credits_path=credits_path,
         )
     if args.command == "credits":

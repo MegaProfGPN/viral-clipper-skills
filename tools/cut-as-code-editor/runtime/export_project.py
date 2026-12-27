@@ -9,7 +9,8 @@ from pathlib import Path
 
 
 def _dependencies():
-    scripts = Path(__file__).resolve().parents[1] / "skills" / "video-understand" / "scripts"
+    from skill_paths import scripts_for
+    scripts = scripts_for("video-understand")
     sys.path.insert(0, str(scripts))
     import projectlib
     import render_project

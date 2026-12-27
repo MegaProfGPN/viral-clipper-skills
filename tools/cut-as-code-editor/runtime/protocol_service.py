@@ -13,23 +13,21 @@ from pathlib import Path
 from project_snapshot import build_snapshot, canonical_project_root, load_resource, snapshot_binding
 
 
-CARDS_SCRIPTS = (
-    Path(__file__).resolve().parents[1]
-    / "skills"
-    / "video-add-content-cards"
-    / "scripts"
-)
-MOTION_GRAPHICS_SCRIPTS = (
-    Path(__file__).resolve().parents[1]
-    / "skills"
-    / "video-add-motion-graphics"
-    / "scripts"
-)
-sys.path.insert(0, str(CARDS_SCRIPTS))
+from skill_paths import scripts_for
+
+sys.path.insert(0, str(scripts_for("video-add-content-cards")))
 import apply_cards_review  # noqa: E402
 import projectlib  # noqa: E402
-sys.path.insert(0, str(MOTION_GRAPHICS_SCRIPTS))
-import motion_graphics_plan  # noqa: E402
+
+
+def motion_module():
+    directory = scripts_for("video-add-motion-graphics")
+    if not (directory / "motion_graphics_plan.py").is_file():
+        raise ValueError("This operation requires the optional video-add-motion-graphics skill.")
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
+    import motion_graphics_plan
+    return motion_graphics_plan
 
 
 class PreparedTransactionError(RuntimeError):
@@ -1419,10 +1417,10 @@ class ProtocolService:
         if isinstance(hashes, dict) and "timeline_sha256" in hashes:
             hashes["timeline_sha256"] = timeline_sha256
         if operation.get("id") == "motion-graphics":
-            bindings = list(motion_graphics_plan._input_bindings(plan))
+            bindings = list(motion_module()._input_bindings(plan))
             for cue in plan.get("cues", []):
                 if isinstance(cue, dict) and cue.get("status") == "verified":
-                    bindings.extend(motion_graphics_plan._cue_bindings(cue))
+                    bindings.extend(motion_module()._cue_bindings(cue))
             plan["delivery_bindings"] = bindings
         bindings = plan.get("delivery_bindings")
         if isinstance(bindings, list):
@@ -1748,10 +1746,10 @@ class ProtocolService:
             updated = ProtocolService._apply_editor_content_bounds(
                 updated, "motion-graphics", cue_id, update["editor_content_bounds"]
             )
-        bindings = list(motion_graphics_plan._input_bindings(updated))
+        bindings = list(motion_module()._input_bindings(updated))
         for item in updated.get("cues", []):
             if isinstance(item, dict) and item.get("status") == "verified":
-                bindings.extend(motion_graphics_plan._cue_bindings(item))
+                bindings.extend(motion_module()._cue_bindings(item))
         updated["delivery_bindings"] = bindings
         return updated
 
@@ -2006,7 +2004,7 @@ class ProtocolService:
             plan["based_on"][changed_id] = revision
             self._validate_motion_graphics_plan(root, project, plan)
             if "plan_sha256" in operation:
-                operation["plan_sha256"] = motion_graphics_plan.canonical_sha256(plan)
+                operation["plan_sha256"] = motion_module().canonical_sha256(plan)
             writes.append((plan_path, plan, "motion-graphics"))
         return writes
 
@@ -2511,7 +2509,7 @@ class ProtocolService:
             raise ValueError("motion-graphics requires the active timeline")
         timeline_path = projectlib.resolve_project_path(root, timeline_value)
         timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
-        errors = motion_graphics_plan.validate_plan(
+        errors = motion_module().validate_plan(
             plan,
             timeline,
             project=project,

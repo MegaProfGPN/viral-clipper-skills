@@ -56,6 +56,8 @@ What `find_chat_spikes.py` computes:
 - Merges adjacent hot windows within `--merge-gap` seconds and pads each window (`--pad-before` / `--pad-after`) so you capture the setup + reaction payoff.
 - Prints a clean ranked table and optionally writes JSON (`--out spikes.json`).
 
+Pass `--duration 3600` for a one-hour recording to cap proposed ranges. With an unknown duration, check the padded end against the actual recording before cutting.
+
 ### 3. Feed top windows into clipping
 - Download only the top windows with **`twitch-downloader`** (`-b`/`-e`) or `yt-dlp --download-sections`.
 - Then edit/reframe with **`ai-stream-clipper`**, **`reaction-video-composer`**, or **`viral-video-clipper-suite`**.

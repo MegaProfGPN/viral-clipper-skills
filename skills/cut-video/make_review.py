@@ -173,6 +173,7 @@ page = """<!DOCTYPE html>
 </div>
 <script>
 const D = __DUR__, PEAKS = __PEAKS__, SILS = __SILS__, BPS = 100;
+const unreliable = __UNRELIABLE__;
 let blocks = __SEGS__;
 blocks.forEach(x => x.drop = false);
 const v = document.getElementById('v'), tl = document.getElementById('tl'),
@@ -184,7 +185,10 @@ let PPS = 10, FIT = 10, sel = -1, selEdge = null, mode = null, cur = -1, undoSta
 const fmt = s => Math.floor(s/60) + ':' + (s%60).toFixed(1).padStart(4,'0');
 const order = () => blocks.map((x,i)=>i).sort((p,q)=>blocks[p].a-blocks[q].a);
 const kept  = () => order().filter(i=>!blocks[i].drop);
-const pushUndo = () => { undoStack.push(JSON.stringify(blocks));
+function stopPlayback(){
+  mode = null; cur = -1; v.pause(); markCard(-1);
+}
+const pushUndo = () => { stopPlayback(); undoStack.push(JSON.stringify(blocks));
                          if (undoStack.length > 60) undoStack.shift(); };
 const minDur = () => +document.getElementById('mindur').value;
 
@@ -291,6 +295,7 @@ v.addEventListener('timeupdate', () => {
     wrap.scrollLeft = v.currentTime*PPS - wrap.clientWidth/3;
   if (mode===null || cur<0) return;
   const s = blocks[cur];
+  if (!s || s.drop) return stopPlayback();
   if (v.currentTime >= s.b - 0.02){
     if (mode==='one'){ v.pause(); mode=null; markCard(-1); return; }
     const k = kept(), pos = k.indexOf(cur);
@@ -301,18 +306,30 @@ v.addEventListener('timeupdate', () => {
 function markCard(bi){ document.querySelectorAll('.seg.playing').forEach(e=>e.classList.remove('playing'));
   if (bi>=0){ const c=document.getElementById('card'+bi); if(c){ c.classList.add('playing');
     c.scrollIntoView({block:'nearest', behavior:'smooth'}); } } }
-function playOne(bi){ mode='one'; cur=bi; v.currentTime=blocks[bi].a; v.play(); markCard(bi); }
+function playMedia(){
+  v.play().catch(error => {
+    if (error.name !== 'AbortError') {
+      stopPlayback();
+      console.error(error);
+    }
+  });
+}
+function playOne(bi){ mode='one'; cur=bi; v.currentTime=blocks[bi].a; playMedia(); markCard(bi); }
 
 // ---------- range delete (the silence-removal gesture) ----------
-function cutRange(a, b, pad){            // pad keeps a little pause at each side
+function trimmed(input, a, b, pad){            // pad keeps a little pause at each side
   if (pad && b-a > 2.5*pad){ a += pad; b -= pad; }
-  blocks = blocks.flatMap(x => {
+  return input.flatMap(x => {
     if (b <= x.a || a >= x.b) return [x];             // no overlap
     const parts = [];
     if (a > x.a + 0.08) parts.push({...x, b: +a.toFixed(2)});
     if (b < x.b - 0.08) parts.push({...x, a: +b.toFixed(2)});
     return parts;                                      // fully covered -> removed
   });
+}
+function cutRange(a, b, pad){
+  stopPlayback();
+  blocks = trimmed(blocks, a, b, pad);
   sel = -1; selEdge = null;
 }
 
@@ -359,23 +376,30 @@ tl.addEventListener('dblclick', e => {
 });
 
 // ---------- edge dragging ----------
+function trimEdge(bi, side, requested){
+  const s = blocks[bi];
+  let lo = side === 'a' ? 0 : s.a + 0.1;
+  let hi = side === 'a' ? s.b - 0.1 : D;
+  for (const i of kept()){
+    if (i === bi) continue;
+    const other = blocks[i];
+    if (other.b <= s.a) lo = Math.max(lo, other.b);
+    if (other.a >= s.b) hi = Math.min(hi, other.a);
+  }
+  if (lo <= hi) s[side] = Math.max(lo, Math.min(hi, +requested.toFixed(2)));
+  v.currentTime = s[side];
+}
 function dragEdge(ev, bi, side){
   ev.stopPropagation(); ev.preventDefault();
   pushUndo();
   const h = ev.target; h.classList.add('on'); h.setPointerCapture(ev.pointerId);
   sel = bi; selEdge = side; const x0 = ev.clientX, t0 = blocks[bi][side];
   const move = e => {
-    let t = t0 + (e.clientX-x0)/PPS;
+    trimEdge(bi, side, t0 + (e.clientX-x0)/PPS);
     const s = blocks[bi];
-    let lo = 0, hi = D;
-    blocks.forEach((o,j)=>{ if(j!==bi && !o.drop){ if(o.b<=s.a+0.001) lo=Math.max(lo,o.b);
-                                                   if(o.a>=s.b-0.001) hi=Math.min(hi,o.a); }});
-    if (side==='a') t = Math.min(Math.max(t, lo), s.b-0.1);
-    else            t = Math.max(Math.min(t, hi), s.a+0.1);
-    s[side] = +t.toFixed(2);
     const e2 = tl.querySelector('.blk[data-bi="'+bi+'"]');
     e2.style.left = (s.a*PPS)+'px'; e2.style.width = ((s.b-s.a)*PPS)+'px';
-    v.currentTime = t; movePH();
+    movePH();
   };
   const up = e => { h.releasePointerCapture(e.pointerId); h.classList.remove('on');
     h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up);
@@ -385,10 +409,9 @@ function dragEdge(ev, bi, side){
 
 function nudge(dt){
   if (sel<0 || !selEdge) return;
-  const s = blocks[sel]; let t = s[selEdge]+dt;
-  if (selEdge==='a') t = Math.min(t, s.b-0.1); else t = Math.max(t, s.a+0.1);
-  s[selEdge] = +Math.max(0, Math.min(D, t)).toFixed(2);
-  v.currentTime = s[selEdge]; layout();
+  pushUndo();
+  trimEdge(sel, selEdge, blocks[sel][selEdge] + dt);
+  layout();
 }
 
 function splitAt(){
@@ -404,18 +427,25 @@ function splitAt(){
 
 // ---------- toolbar ----------
 document.getElementById('preview').onclick = () => { const k=kept(); if(!k.length) return;
-  mode='all'; cur=k[0]; v.currentTime=blocks[cur].a; v.play(); markCard(cur); };
-document.getElementById('stop').onclick = () => { mode=null; v.pause(); markCard(-1); };
+  mode='all'; cur=k[0]; v.currentTime=blocks[cur].a; playMedia(); markCard(cur); };
+document.getElementById('stop').onclick = stopPlayback;
 document.getElementById('split').onclick = splitAt;
 document.getElementById('drop').onclick = () => { if (sel>=0){ pushUndo();
   blocks[sel].drop=!blocks[sel].drop; layout(); } };
 document.getElementById('undo').onclick = doUndo;
-function doUndo(){ if (undoStack.length){ blocks = JSON.parse(undoStack.pop());
+function doUndo(){ if (undoStack.length){ stopPlayback(); blocks = JSON.parse(undoStack.pop());
   sel=-1; selEdge=null; layout(); } }
 document.getElementById('cutall').onclick = () => {
   const bs = bands(); if (!bs.length) return;
+  const next = bs.sort((p,q)=>q[0]-p[0]).reduce(
+    (segments, [a,b]) => trimmed(segments, a, b, 0.1), blocks);
+  const duration = xs => xs.reduce((n,x) => n + (x.drop ? 0 : x.b-x.a), 0);
+  const ratio = 1 - duration(next) / duration(blocks);
+  if ((unreliable || ratio >= 0.5) &&
+      !confirm("Check silence detection. This removes " + (ratio*100).toFixed(1) +
+               "% of kept audio. Apply all cuts?")) return;
   pushUndo();
-  bs.sort((p,q)=>q[0]-p[0]).forEach(([a,b]) => cutRange(a, b, 0.1));
+  blocks = next; sel = -1; selEdge = null;
   layout();
 };
 document.getElementById('mindur').oninput = e => {
@@ -446,7 +476,7 @@ wrap.addEventListener('wheel', e => {
 // ---------- keys ----------
 document.addEventListener('keydown', e => {
   if (e.target.tagName==='INPUT') return;
-  if (e.code==='Space'){ e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  if (e.code==='Space'){ e.preventDefault(); v.paused ? playMedia() : v.pause(); }
   else if (e.key==='s'||e.key==='S') splitAt();
   else if (e.key==='z'||e.key==='Z'){ e.preventDefault(); doUndo(); }
   else if (e.key==='d'||e.key==='D'||e.key==='Backspace'){
@@ -457,8 +487,12 @@ document.addEventListener('keydown', e => {
 
 // ---------- export ----------
 document.getElementById('copy').onclick = async () => {
-  const out = JSON.stringify({keeps: order().filter(i=>!blocks[i].drop)
-    .map(i=>[blocks[i].a, blocks[i].b])});
+  const keeps = kept().map(i => [blocks[i].a, blocks[i].b]);
+  if (keeps.some(([a,b], i) => a < 0 || b <= a || b > D || (i && a < keeps[i-1][1]))){
+    alert("Check timeline bounds and overlapping blocks before copying.");
+    return;
+  }
+  const out = JSON.stringify({keeps});
   try { await navigator.clipboard.writeText(out); }
   catch(e){ const ta=document.createElement('textarea'); ta.value=out;
     document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
@@ -476,6 +510,7 @@ esc = [{**s, "t": html.escape(s["t"])} for s in segs]
 out = (page.replace("__DUR__", f"{dur:.3f}")
            .replace("__PEAKS__", json.dumps(peaks, separators=(",", ":")))
            .replace("__SILS__", json.dumps(sils, separators=(",", ":")))
+           .replace("__UNRELIABLE__", json.dumps(unreliable))
            .replace("__SEGS__", json.dumps(esc)))
-(workdir / "review.html").write_text(out)
+(workdir / "review.html").write_text(out, encoding="utf-8")
 print(f"wrote {workdir/'review.html'} ({len(segs)} blocks, {dur:.1f}s timeline)")
