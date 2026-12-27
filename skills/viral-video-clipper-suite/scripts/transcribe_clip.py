@@ -148,6 +148,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=0.2,
         help="Tail padding (seconds) when silence gap exceeds --max-gap (default: 0.2)",
     )
+    parser.add_argument(
+        "--no-vad",
+        action="store_true",
+        help="Disable VAD filter (useful for gaming streams where loud game audio masks speech)",
+    )
     args = parser.parse_args(argv)
     if any(not math.isfinite(t) or t < 0 for t in (args.max_gap, args.tail_pad)):
         parser.error("--max-gap and --tail-pad must be finite and non-negative")
@@ -289,14 +294,15 @@ def main(argv: list[str] | None = None) -> int:
     duration = round(len(audio) / 16000.0, 3)
 
     model = WhisperModel(args.model_size, device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(
-        audio,
+    transcribe_kwargs = dict(
         language=args.language,
         word_timestamps=True,
-        vad_filter=True,
-        vad_parameters=dict(min_silence_duration_ms=220),
+        vad_filter=not args.no_vad,
         initial_prompt=args.initial_prompt,
     )
+    if not args.no_vad:
+        transcribe_kwargs["vad_parameters"] = dict(min_silence_duration_ms=220)
+    segments, _ = model.transcribe(audio, **transcribe_kwargs)
 
     words = []
     for seg in segments:

@@ -283,6 +283,7 @@ def process_items(
     input_fn=input,
     print_fn=print,
     preview_only: bool = False,
+    keep_preview: bool = False,
 ) -> tuple[dict, list[str]]:
     """Validate keys for collisions, fetch thumbnails, and write broll_meta.json & broll_data.js."""
     if default_pick is not None and default_pick < 0:
@@ -308,7 +309,7 @@ def process_items(
 
     if preview_only:
         previews.mkdir(exist_ok=True)
-        result = {}
+        result = read_object(selection) if keep_preview else {}
         for key, (query, pick) in pending.items():
             dest = previews / thumb_name(key)
             entry = fetch(key, dest)
@@ -353,6 +354,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--pick", type=int, default=None, help="Default candidate index to select (default: 0)")
     parser.add_argument("--interactive", action="store_true", help="Prompt interactively to choose from candidates")
     parser.add_argument("--preview", action="store_true", help="Download candidate JPEGs into assets/.broll-preview/ for inspection without publishing broll_data.js")
+    parser.add_argument("--keep-preview", action="store_true", help="Merge into existing preview_meta.json instead of replacing prior preview entries")
     return parser.parse_args(argv)
 
 
@@ -370,6 +372,7 @@ def main(argv: list[str] | None = None) -> int:
                 default_pick=args.pick,
                 interactive=args.interactive,
                 preview_only=args.preview,
+                keep_preview=args.keep_preview,
             )
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

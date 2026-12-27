@@ -74,14 +74,22 @@ if (bundledFontSpecs.every(([, f]) => existsSync(join(bundledFontsDir, f)))) {
   }).join('\n');
   await page.addInitScript(fontCss => {
     const inject = () => {
-      if (document.getElementById('bundled-fonts')) return;
+      if (document.getElementById('bundled-fonts')) return true;
+      const target = document.head || document.documentElement;
+      if (!target) return false;
       const el = document.createElement('style');
       el.id = 'bundled-fonts';
       el.textContent = fontCss;
-      (document.head || document.documentElement).appendChild(el);
+      target.appendChild(el);
+      return true;
     };
-    if (document.head) inject();
-    else document.addEventListener('DOMContentLoaded', inject, { once: true });
+    if (!inject()) {
+      const obs = new MutationObserver(() => {
+        if (inject()) obs.disconnect();
+      });
+      obs.observe(document, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', () => { inject(); obs.disconnect(); }, { once: true });
+    }
   }, css);
 }
 const errors = [];
@@ -524,6 +532,7 @@ if (mode === 'stills') {
   const film = ['-itsoffset', String(-vid.offset), '-i', videoPath, ...pipeIn,
     '-filter_complex', `[0:v]scale=${VW}:${VH},setsar=1,fps=${meta.FPS}[base];[base][1:v]overlay=0:0:format=auto:eof_action=pass,format=yuv420p[v]`,
     '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-profile:v', 'high',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
     ...(vid.audio === 'aac' ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', '192k']), '-movflags', '+faststart', '-t', String(frameCount / meta.FPS)];
   const layer = {
     '.webm': [...pipeIn, '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-auto-alt-ref', '0', '-crf', '24', '-b:v', '0', '-row-mt', '1', '-an'],
