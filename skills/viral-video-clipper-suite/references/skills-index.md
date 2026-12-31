@@ -3,7 +3,7 @@
 > This file is generated automatically by `tools/sync_skills.py`. Do not edit manually.
 > If a needed skill is not listed, run `python tools/sync_skills.py`.
 
-**Total skills:** 416
+**Total skills:** 417
 
 | Name | Short description | Path |
 | :--- | :--- | :--- |
@@ -298,6 +298,7 @@
 | `reference-media-analysis` | Provider-independent reference media analysis for generated-media production. Use when an agent must analyze reference… | [`reference-media-analysis/SKILL.md`](../../reference-media-analysis/SKILL.md) |
 | `reference-to-motion` | Turn references you admire into a scene-by-scene Claude Motion prompt for your own topic and brand. Takes a video for… | [`reference-to-motion/SKILL.md`](../../reference-to-motion/SKILL.md) |
 | `refresher` | Use when an experienced animator needs a quick reminder of the 12 principles without basic explanations | [`refresher/SKILL.md`](../../refresher/SKILL.md) |
+| `remotion-capcut-clean` | Reusable, zero-paywall "CapCut Clean" editing preset for 9:16 React/Remotion videos. Provides modular short-line… | [`remotion-capcut-clean/SKILL.md`](../../remotion-capcut-clean/SKILL.md) |
 | `remotion-to-hyperframes` | Bring existing video code or footage into HyperFrames and verify it frame by frame against the original - Remotion… | [`remotion-to-hyperframes/SKILL.md`](../../remotion-to-hyperframes/SKILL.md) |
 | `remotion-video` | This skill should be used when the user asks to "make a video with Remotion", "create a programmatic/data-driven video… | [`remotion-video/SKILL.md`](../../remotion-video/SKILL.md) |
 | `remotion-video-composition` | Provider-independent production workflow for assembling generated or sourced media into React/Remotion videos. Use… | [`remotion-video-composition/SKILL.md`](../../remotion-video-composition/SKILL.md) |

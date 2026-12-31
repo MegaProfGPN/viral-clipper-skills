@@ -2,7 +2,7 @@
 
 HyperFrames HTML-to-video blocks, Remotion compositions, Manim explainers, Motion Canvas scenes, Three.js/WebGL/GLSL shaders, charts, lower-thirds, kinetic typography, and hand-drawn diagrams.
 
-- **Primary skills:** 60
+- **Primary skills:** 61
 - **Companion skills (cross-listed):** 0
 - **Recommended with:** [`core`](../core/README.md), [`animation-principles`](../animation-principles/README.md)
 - **Install this pack only:** `.\skills\clipper\scripts\install.ps1 -Workspace $project -Pack motion-graphics`
@@ -60,6 +60,7 @@ HyperFrames HTML-to-video blocks, Remotion compositions, Manim explainers, Motio
 | [`particle-system`](../../skills/particle-system/SKILL.md) | [`iart-ai/webgl-animation-skills`](https://github.com/iart-ai/webgl-animation-skills) | `e4430a8` | MIT | This skill should be used when the user asks to "build a particle system", "make confetti/snow/smoke/sparks", "create a… |
 | [`reel-export`](../../skills/reel-export/SKILL.md) | [`charlie947/motion-graphics-skills`](https://github.com/charlie947/motion-graphics-skills) | `229022e` | MIT | Turn any horizontal or square motion video into a 1080 x 1920 Instagram Reel or TikTok that uploads cleanly. Headline a… |
 | [`reference-to-motion`](../../skills/reference-to-motion/SKILL.md) | [`charlie947/motion-graphics-skills`](https://github.com/charlie947/motion-graphics-skills) | `229022e` | MIT | Turn references you admire into a scene-by-scene Claude Motion prompt for your own topic and brand. Takes a video for t… |
+| [`remotion-capcut-clean`](../../skills/remotion-capcut-clean/SKILL.md) | [`MegaProfGPN/viral-clipper-skills`](https://github.com/MegaProfGPN/viral-clipper-skills) | — | MIT | Reusable, zero-paywall "CapCut Clean" editing preset for 9:16 React/Remotion videos. Provides modular short-line TypeSc… |
 | [`remotion-to-hyperframes`](../../skills/remotion-to-hyperframes/SKILL.md) | [`heygen-com/hyperframes`](https://github.com/heygen-com/hyperframes) | `2d7ee50` | Apache-2.0 | Bring existing video code or footage into HyperFrames and verify it frame by frame against the original - Remotion firs… |
 | [`remotion-video`](../../skills/remotion-video/SKILL.md) | [`iart-ai/motion-skills`](https://github.com/iart-ai/motion-skills) | `eaa7341` | MIT | This skill should be used when the user asks to "make a video with Remotion", "create a programmatic/data-driven video… |
 | [`repo-launch-video`](../../skills/repo-launch-video/SKILL.md) | [`iart-ai/motion-skills`](https://github.com/iart-ai/motion-skills) | `eaa7341` | MIT | Make a short launch or release video for a software project from its own repository. Reads the README, package manifest… |

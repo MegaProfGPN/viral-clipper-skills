@@ -1,7 +1,7 @@
 {
   "version": 1,
   "layout": "flat-skills-with-modular-packs",
-  "total_skills": 416,
+  "total_skills": 417,
   "required_for_pack_install": [
     "clipper",
     "viral-video-clipper-suite",
@@ -301,7 +301,7 @@
       "title": "Motion Graphics, 3D & Code Video",
       "emoji": "✨",
       "summary": "HyperFrames HTML-to-video blocks, Remotion compositions, Manim explainers, Motion Canvas scenes, Three.js/WebGL/GLSL shaders, charts, lower-thirds, kinetic typography, and hand-drawn diagrams.",
-      "primary_count": 60,
+      "primary_count": 61,
       "companion_count": 0,
       "primary_skills": [
         "animated-chart",
@@ -351,6 +351,7 @@
         "particle-system",
         "reel-export",
         "reference-to-motion",
+        "remotion-capcut-clean",
         "remotion-to-hyperframes",
         "remotion-video",
         "repo-launch-video",
@@ -417,6 +418,7 @@
         "particle-system",
         "reel-export",
         "reference-to-motion",
+        "remotion-capcut-clean",
         "remotion-to-hyperframes",
         "remotion-video",
         "repo-launch-video",

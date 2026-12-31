@@ -234,6 +234,7 @@ NATIVE_UPSTREAM = {
     "reaction-video-composer": ("Zulko/moviepy", "211e4b15f6ce4f34a6a9efbfff40590e43a68f77", "MIT"),
     "twitch-downloader": ("lay295/TwitchDownloader", "1c89b320fdc5abf7d5089ae74121aa2538592560", "MIT"),
     "clipper": ("MegaProfGPN/viral-clipper-skills", "", "MIT"),
+    "remotion-capcut-clean": ("MegaProfGPN/viral-clipper-skills", "", "MIT"),
     "viral-video-clipper-suite": ("MegaProfGPN/viral-clipper-skills", "", "MIT"),
 }
 
@@ -308,7 +309,7 @@ def classify_skill(name: str, source: str) -> str:
         return "core"
     if source in GROWTH_SOURCES:
         return "growth-youtube"
-    if source in MOTION_SOURCES:
+    if name == "remotion-capcut-clean" or source in MOTION_SOURCES:
         return "motion-graphics"
     if source == "dylantarre/animation-principles":
         return "animation-principles"

@@ -7,10 +7,10 @@ The inventory summary and source tables below are generated automatically by `to
 <!-- AUTO-GENERATED:CREDITS:START -->
 ## Inventory Summary
 
-- **Total top-level skills (`skills/<name>/SKILL.md`):** 416
+- **Total top-level skills (`skills/<name>/SKILL.md`):** 417
 - **Skills from external sources (`skills-lock.json`):** 406 (from 31 unique sources)
 - **Skills marked local (`skills-lock.json`):** 0
-- **Skills without a `skills-lock.json` entry:** 10
+- **Skills without a `skills-lock.json` entry:** 11
 
 ## External Sources Summary (`skills-lock.json` — 406 Skills)
 
@@ -52,7 +52,7 @@ The inventory summary and source tables below are generated automatically by `to
 
 _No local entries recorded in `skills-lock.json`._
 
-## Skills Without a `skills-lock.json` Entry (10 Skills)
+## Skills Without a `skills-lock.json` Entry (11 Skills)
 
 These skills live at top level under `skills/` without a `skills-lock.json` entry. Absence of a lockfile entry does not imply upstream origin or license terms.
 
@@ -66,6 +66,7 @@ These skills live at top level under `skills/` without a `skills-lock.json` entr
 | `obs-replay-control` | MIT (`LICENSE`) |
 | `opensource-clipping` | MIT (`LICENSE`) |
 | `reaction-video-composer` | MIT (`LICENSE`) |
+| `remotion-capcut-clean` | MIT (`LICENSE`) |
 | `twitch-downloader` | MIT (`LICENSE`) |
 | `viral-video-clipper-suite` | MIT (`LICENSE`) |
 
