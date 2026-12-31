@@ -74,6 +74,14 @@ neon/glitch templates.
 - Never embed third-party copyrighted clips or fonts without proper rights.
 - Never hardcode machine-specific paths (`C:\...` or `/Users/...`) in
   reusable templates; pass asset paths via `staticFile()`-relative props.
+- **Multicam cut-boundary & anti-empty-wall rule:** When reframing 16:9
+  multi-camera podcasts to 9:16, detect visual hard cuts on the 30 fps CFR
+  stream and classify per continuous shot — **never** absorb or merge a short
+  real cutaway (e.g., a 0.5 s reaction shot) into the previous camera's crop
+  box, or the mismatched side crop will expose an empty studio wall. Always
+  slice with exact integer frame boundaries (`trim=start_frame=A:end_frame=B`),
+  align B-roll exits cleanly onto camera cuts, and visually audit `(cut-1, cut,
+  cut+1)` stills at every transition before final export.
 - Use **micro-shake** (`<= 7 px`, `<= 9` frames) and **white flash**
   (`<= 6` frames) sparingly on 1–2 punchlines per clip to keep high visual
   trust and avoid photosensitive discomfort.
